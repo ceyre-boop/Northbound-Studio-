@@ -47,8 +47,10 @@ export interface Profile {
 
 const clean = (v: unknown, max: number): string =>
   typeof v === 'string' ? v.replace(/[\u0000-\u001F\u007F\u200B-\u200F\u2028-\u202E\u2060-\u2064\uFEFF]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max) : '';
+/** List items are cut at a word, not mid-word: a clinic reads these as its own services. */
+const atWord = (s: string, max: number): string => (s.length <= max ? s : s.slice(0, max + 1).replace(/\s+\S*$/, '').replace(/[\s,;:(&-]+(and|or|for|with|the|a|of)?$/i, '').slice(0, max));
 const list = (v: unknown, n: number, max: number): string[] =>
-  Array.isArray(v) ? v.map((x) => clean(x, max)).filter(Boolean).slice(0, n) : [];
+  Array.isArray(v) ? v.map((x) => atWord(clean(x, 400), max)).filter(Boolean).slice(0, n) : [];
 
 /** Whatever came back, the profile that leaves here has known fields of known size. */
 export function tidyProfile(raw: unknown, business: string, host: string): Profile {

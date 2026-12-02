@@ -3,21 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Northbound Studio — Automations for small business</title>
-<meta name="description" content="Northbound builds automations for small businesses: the inbox, the follow-ups, the posting. And websites, live in 7 days.">
+<title>Northbound Studio — AI lead-responders for med spas and clinics</title>
+<meta name="description" content="We train an AI on your clinic and run it for you, so no lead ever goes cold. For med spas, aesthetic and cosmetic clinics, dermatology, cosmetic dentistry and wellness practices.">
 <link rel="canonical" href="https://northbound-dev.com/">
-<meta property="og:title" content="Northbound Studio — Automations for small business">
-<meta property="og:description" content="Automations for small businesses, and websites live in 7 days. From Grand Ledge, Michigan.">
+<meta property="og:title" content="Northbound Studio — AI lead-responders for med spas and clinics">
+<meta property="og:description" content="We train an AI on your clinic and run it for you, so no lead ever goes cold.">
 <meta property="og:url" content="https://northbound-dev.com/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://northbound-dev.com/brand/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:type" content="image/png">
-<meta property="og:image:alt" content="Northbound Studio — Automations for small business">
+<meta property="og:image:alt" content="Northbound Studio — AI lead-responders for med spas and clinics">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Northbound Studio — Automations for small business">
-<meta name="twitter:description" content="Automations for small businesses, and websites live in 7 days. From Grand Ledge, Michigan.">
+<meta name="twitter:title" content="Northbound Studio — AI lead-responders for med spas and clinics">
+<meta name="twitter:description" content="We train an AI on your clinic and run it for you, so no lead ever goes cold.">
 <meta name="twitter:image" content="https://northbound-dev.com/brand/og.png">
 <meta name="theme-color" content="#1F2228">
 <link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
@@ -40,6 +40,55 @@
   .ask-note { font-size: 13px; opacity: 0.7; margin: 12px 0 0; }
   .ask button.btn { border: 0; cursor: pointer; font: inherit; font-weight: 500; }
   .hero-note a, .offer-later a { color: inherit; }
+  /* The free-gift form in the hero. Its box is the same height in every state (form, working, done), so the page
+     below it never moves when the answer arrives. */
+  .gift { max-width: 30rem; margin: 0 auto; text-align: left; }
+  .gift .ask-field { margin-bottom: 12px; }
+  .gift button.btn { width: 100%; border: 0; cursor: pointer; font: inherit; font-weight: 500; min-height: 54px; }
+  .gift button.btn[disabled] { opacity: 0.6; cursor: progress; transform: none; }
+  .gift-note { font-size: 13px; opacity: 0.7; margin: 12px 0 0; text-align: center; }
+  .gift-status { margin: 12px 0 0; min-height: 4.6em; font-size: 15px; text-align: center; }
+  .gift-status[data-kind="error"] { color: #F4B6A6; }
+  .gift-done { text-align: center; padding: 26px 18px; border: 1px solid currentColor; border-radius: 14px; display: flex; flex-direction: column; justify-content: center; }
+  .gift-done h2 { font: 500 28px/1.15 "Fraunces", Georgia, serif; margin: 0 0 10px; }
+  .gift-done p { margin: 0; opacity: 0.85; }
+  .site-head .btn { white-space: nowrap; }
+  @media (min-width: 1100px) { .site-nav a { white-space: nowrap; } }
+  /* The hero on this page is the gift form, so the form has to be on the first screen. Wide screens: Buddy on the
+     left, the words and the form on the right. Phones: a shorter frame for Buddy so the form comes sooner. */
+  .gift-pair { display: grid; gap: 0; }
+  @media (min-width: 980px) {
+    .hero { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); align-items: stretch; }
+    .hero-media { aspect-ratio: 1 / 1; align-self: center; border-radius: var(--radius); }
+    .hero-media::after { content: none; }
+    /* Buddy's clip is square, and so is this frame, so it fills it exactly. No scroll drift here: nothing of the
+       clip may sit outside the frame, where a moving video layer can escape the rounded clip. */
+    .hero-video { inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; transform: none; will-change: auto; }
+    .hero-content { max-width: none; margin: 0; padding: 26px 8px 26px 52px; text-align: left; align-self: center; }
+    .hero-content .eyebrow { margin-bottom: 16px; }
+    .hero-title { font-size: clamp(44px, 4.7vw, 66px); margin-bottom: 18px; }
+    .hero-content .lede { margin: 0 0 22px; max-width: 34rem; font-size: 17px; }
+    .gift { margin: 0; max-width: 34rem; }
+    .gift-pair { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .gift-note, .gift-status { text-align: left; }
+    .gift-status { min-height: 3.2em; }
+  }
+  @media (max-width: 640px) {
+    .hero-media { aspect-ratio: 2 / 1; }
+    .hero-video { object-position: 50% 12%; }
+    .hero-content { padding-top: 26px; }
+    .hero-content .eyebrow { margin-bottom: 14px; }
+    .hero-title { margin-bottom: 16px; }
+    .hero-content .lede { font-size: 16.5px; margin-bottom: 22px; }
+  }
+  /* A sample conversation, labelled as a sample wherever it appears. */
+  .sample { max-width: 34rem; margin: 30px 0 0; border: 1px solid currentColor; border-radius: 14px; padding: 18px 18px 8px; }
+  .sample-tag { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; margin: 0 0 14px; }
+  .sample-msg { margin: 0 0 12px; padding: 11px 14px; border-radius: 14px; max-width: 88%; font-size: 15.5px; line-height: 1.45; }
+  .sample-msg small { display: block; font-size: 12px; opacity: 0.7; margin-bottom: 3px; }
+  .sample-lead { margin-left: auto; background: #2B2F36; }
+  .sample-ai { border: 1px solid #9DBAF7; }
+  .proof-empty { max-width: 34rem; border: 1px dashed currentColor; border-radius: 14px; padding: 20px; opacity: 0.85; }
 </style>
 <script>document.documentElement.classList.add('js');</script>
 <!--
@@ -141,21 +190,22 @@
     <img src="brand/wordmark.svg" alt="Northbound Studio" width="148" height="24">
   </a>
   <nav class="site-nav" aria-label="Sections">
-    <a href="#automations">Automations</a>
     <a href="#how">How it works</a>
+    <a href="#automations">Automations</a>
     <a href="#packages">Websites</a>
     <a href="templates.html">Templates</a>
     <a href="sites.html">Sample sites</a>
     <a href="#founder">Who's behind this</a>
   </nav>
-  <a class="btn btn-small" href="#contact">Tell us what slows you down</a>
+  <a class="btn btn-small" href="#gift">Get my free AI</a>
 </header>
 
 <main>
 
-  <!-- 1 · HERO. Automations lead; the website is the second offer.
-       Plans/DECISIONS.md #2. No price is printed anywhere on this page
-       (#21): tests/no-prices.spec.ts fails the build if one appears. -->
+  <!-- 1 · HERO. The free gift: a clinic gives its name, website and work email and gets a working AI
+       lead-responder, trained on its own website, by email (api/gift.ts). The audience is professional service
+       clinics, med spas first. No price is printed anywhere on this page (#21): tests/no-prices.spec.ts fails
+       the build if one appears. -->
   <section class="hero">
     <div class="hero-media" data-drift-wrap>
       <video class="hero-video" data-drift autoplay muted loop playsinline preload="metadata"
@@ -176,25 +226,84 @@
       </button>
     </div>
     <div class="hero-content">
-      <p class="eyebrow">Northbound Studio · Grand Ledge, Michigan</p>
+      <p class="eyebrow">For med spas and aesthetic clinics</p>
       <h1 class="hero-title">
-        <span class="line"><span class="line-in">We automate</span></span>
-        <span class="line"><span class="line-in">the work that</span></span>
-        <span class="line"><span class="line-in">slows you down.</span></span>
+        <span class="line"><span class="line-in">No lead</span></span>
+        <span class="line"><span class="line-in">ever goes</span></span>
+        <span class="line"><span class="line-in">cold.</span></span>
       </h1>
-      <p class="lede">The inbox, the follow-ups, the posting: whatever sits between you and the work you're good at. Tell us what it is and we build the automation that takes it off your hands. Need a website too? We build those, live in 7 days.</p>
-      <p class="hero-cta"><a class="btn" href="#contact">Tell us what slows you down</a></p>
-      <p class="hero-note">Or <a data-start-site href="checkout.html">start your site</a>. Live in 7 days, or $100 off.</p>
+      <p class="lede">We train an AI on your business and run it for you. Every inquiry gets an instant, personal reply, day or night. Try yours free, built from your own website.</p>
+      <div class="gift" id="gift">
+        <form class="gift-form" method="post" action="/api/gift" data-gift>
+          <div class="gift-pair">
+            <p class="ask-field"><label for="g-business">Business name</label><input id="g-business" name="business" type="text" autocomplete="organization" maxlength="160" required></p>
+            <p class="ask-field"><label for="g-website">Website</label><input id="g-website" name="website" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="yourclinic.com" maxlength="300" required></p>
+          </div>
+          <p class="ask-field"><label for="g-email">Work email</label><input id="g-email" name="email" type="email" autocomplete="email" maxlength="200" required></p>
+          <p class="ask-hp" aria-hidden="true"><label for="g-hp7">Leave this empty</label><input id="g-hp7" name="nb_hp_7" type="text" autocomplete="new-password" tabindex="-1"></p>
+          <p><button class="btn" type="submit">Get my free AI — in your inbox in 60 seconds</button></p>
+          <p class="gift-note">Free. No call, no card. We read your public website to train it, and use your email to send it.</p>
+          <p class="gift-status" data-gift-status role="status" aria-live="polite"></p>
+        </form>
+      </div>
     </div>
   </section>
 
-  <!-- 2 · AUTOMATIONS. Only things that exist: the two we run ourselves,
-       and the one we would build for the reader. No client counts, no
-       results we have not measured. -->
+  <!-- 2 · THE LEAD-RESPONDER. The product the page leads with. The conversation below is a SAMPLE and says
+       so on its face: a made-up clinic, not a client, not a result. No client names, counts or outcomes appear
+       here until there are real ones (README: the rule this repo is built around). -->
+  <section class="section" id="responder" data-reveal>
+    <p class="eyebrow">The lead-responder</p>
+    <h2 class="section-title">The first reply, in seconds.</h2>
+    <p class="section-lede">A new client asks about a treatment at 9pm. Whoever answers first usually gets the booking. Your AI answers right away, the way your front desk would: it knows your treatments, your hours and how you book, and it never makes up a price or gives medical advice. Anything it doesn't know, it hands to your team.</p>
+
+    <div class="sample" aria-label="Sample conversation">
+      <p class="sample-tag">Sample · a made-up clinic, not a client</p>
+      <p class="sample-msg sample-lead"><small>New inquiry, 9:14 pm</small>Hi, do you do lip filler? And are you open Saturdays?</p>
+      <p class="sample-msg sample-ai"><small>The clinic's AI, a few seconds later</small>Hi, thanks for reaching out! Yes, we offer dermal fillers, and we're open Saturdays from 10 to 2. Every plan starts with a free consultation with one of our nurse injectors. What's the best number to reach you to set that up?</p>
+    </div>
+    <p class="section-lede" style="margin-top:26px">We're new to clinics, so there are no client results on this page yet. Judge it on your own business instead: <a href="#gift" style="color:inherit">yours is free</a>.</p>
+  </section>
+
+  <!-- PROOF SLOT. Empty on purpose: client results, names and logos go here when there are real ones, and
+       not before. -->
+
+  <!-- 3 · HOW IT WORKS -->
+  <section class="section section-alt" id="how" data-reveal>
+    <p class="eyebrow">How it works</p>
+    <h2 class="section-title">Three steps. No mystery.</h2>
+
+    <ol class="steps">
+      <li class="step">
+        <span class="step-no">1</span>
+        <div>
+          <h3>Get your free AI.</h3>
+          <p>Give us your website and a work email. We train an AI on your clinic and email you a private link to try it: ask it anything a new client would.</p>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-no">2</span>
+        <div>
+          <h3>We connect it to your inquiries.</h3>
+          <p>We tune it with you, fix anything it got wrong, and connect it to where your leads arrive. You see it working on your own inquiries before you agree to anything.</p>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-no">3</span>
+        <div>
+          <h3>It runs. We keep it running.</h3>
+          <p>Every inquiry gets an instant reply, and your team picks up a warm lead instead of a cold one. Keeping it working is our job, not yours.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <!-- MORE AUTOMATIONS. Only things that exist: the two we run ourselves, and the one we would build for the
+       reader. No client counts, no results we have not measured. -->
   <section class="section" id="automations" data-reveal>
-    <p class="eyebrow">Automations</p>
-    <h2 class="section-title">Built for one business. Yours.</h2>
-    <p class="section-lede">Every business has one job that eats the owner's week, and it is never the work they love. We build the tool that does that job, test it, and keep it running. These are the ones we built for ourselves first.</p>
+    <p class="eyebrow">More automations</p>
+    <h2 class="section-title">Then the rest of the busywork.</h2>
+    <p class="section-lede">The lead-responder is where most clinics start. The same studio builds the tools for the other jobs that eat a front desk's week. These are the ones we built for ourselves first.</p>
 
     <ol class="program">
       <li class="program-row">
@@ -217,39 +326,9 @@
         <span class="program-no">No. 003</span>
         <div class="program-body">
           <h3>The one that's slowing you down</h3>
-          <p>Follow-ups, quotes, scheduling, reminders, reports. Tell us the job and we build the automation around how your business already works.</p>
+          <p>Reminders, follow-ups, reviews, intake, reports. Tell us the job and we build the automation around how your clinic already works.</p>
         </div>
         <span class="program-status"><a href="#contact">Tell us →</a></span>
-      </li>
-    </ol>
-  </section>
-
-  <!-- 3 · HOW IT WORKS -->
-  <section class="section section-alt" id="how" data-reveal>
-    <p class="eyebrow">How it works</p>
-    <h2 class="section-title">Three steps. No mystery.</h2>
-
-    <ol class="steps">
-      <li class="step">
-        <span class="step-no">1</span>
-        <div>
-          <h3>Tell us what slows you down.</h3>
-          <p>A few lines is enough: the job, how often it comes up, and what it costs you when it's late. We answer by email, usually the same day.</p>
-        </div>
-      </li>
-      <li class="step">
-        <span class="step-no">2</span>
-        <div>
-          <h3>We build the fix and show you.</h3>
-          <p>We design the automation for your business, build it and test it. Then you see it working, with the monthly price, before you agree to anything.</p>
-        </div>
-      </li>
-      <li class="step">
-        <span class="step-no">3</span>
-        <div>
-          <h3>It runs. We keep it running.</h3>
-          <p>Say yes and it goes to work. It's billed monthly, and keeping it working is our job, not yours.</p>
-        </div>
       </li>
     </ol>
   </section>
@@ -362,7 +441,7 @@
       <p class="eyebrow">Who's behind this</p>
       <h2 class="section-title">Built by someone<br>who needed it first.</h2>
       <p class="founder-name">Colin — founder, Grand Ledge, Michigan</p>
-      <p>Colin started Northbound after building tools to run his own work: one for the inbox, one for posting, one for everything he kept doing by hand. Now Northbound builds them for other small businesses. The robot is Buddy. He's who writes back when you get in touch, and he takes it very seriously.</p>
+      <p>Colin started Northbound after building tools to run his own work: one for the inbox, one for posting, one for everything he kept doing by hand. Now Northbound builds them for clinics and other service businesses. The robot is Buddy. He's who writes back when you get in touch, and he takes it very seriously.</p>
       <p class="founder-more"><a href="https://www.tiktok.com/@skylerclarkk" target="_blank" rel="noopener">TABOOST, live on TikTok</a></p>
     </div>
   </section>
@@ -371,8 +450,8 @@
        the studio inbox; with JavaScript off it is a plain form post. -->
   <section class="section handover" id="contact" data-reveal>
     <p class="eyebrow">Start here</p>
-    <h2 class="section-title">What slows your business down?</h2>
-    <p class="section-lede">Tell us the job you'd hand off tomorrow if you could. We'll write back by email with what we'd build.</p>
+    <h2 class="section-title">Something else slowing you down?</h2>
+    <p class="section-lede">The free AI above is the fastest way to start. If it's a different job you'd hand off tomorrow, tell us what it is and we'll write back by email with what we'd build.</p>
     <form class="ask" method="post" action="/api/quote">
       <p class="ask-field"><label for="q-need">The job that slows you down</label><textarea id="q-need" name="need" rows="4" maxlength="2000" required></textarea></p>
       <p class="ask-field"><label for="q-name">Your name</label><input id="q-name" name="name" type="text" autocomplete="name" required></p>
@@ -389,7 +468,7 @@
 
 <footer class="site-foot">
   <img src="brand/wordmark.svg" alt="Northbound Studio" width="148" height="24">
-  <p class="foot-line">Automations and websites, from Grand Ledge, Michigan.</p>
+  <p class="foot-line">AI lead-responders, automations and websites, from Grand Ledge, Michigan.</p>
   <p class="foot-links">
     <a href="mailto:hello@northbound-dev.com">hello@northbound-dev.com</a>
     <span aria-hidden="true">·</span>
@@ -410,5 +489,6 @@
 
 <script src="js/smoke.js" defer></script>
 <script src="js/dream.js" defer></script>
+<script src="js/gift.js" defer></script>
 </body>
 </html>

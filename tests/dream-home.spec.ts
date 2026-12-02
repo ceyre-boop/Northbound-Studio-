@@ -1,8 +1,9 @@
 /* The homepage, and its two doors.
  *
- * Plans/DECISIONS.md #2: automations are the main product and the website is
- * the second offer, so the page leads with automations and its first door is
- * the "what slows you down" form. #21: no price anywhere but checkout, so
+ * The page is aimed at professional service clinics (med spas first). Its hero
+ * is the free gift: a clinic's name, website and work email in, a working AI
+ * lead-responder in their inbox (api/gift.ts). Automations are still the
+ * product and the website is still the second offer, lower on the page. #21: no price anywhere but checkout, so
  * every "Start your site" door goes to checkout.html, the one page that
  * shows one. These specs pin both, and the two things found on the way: the
  * wordmark drawn in a cream that vanished on the cream page, and Buddy
@@ -12,13 +13,27 @@ import { test, expect } from '@playwright/test';
 import { START_SITE_HREF } from '../js/config.js';
 
 test.describe('homepage — automations first, the site second', () => {
-  test('the hero leads with automations and its button opens the form', async ({ page }) => {
+  test('the hero is the free-gift form for clinics, and the header button goes to it', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('h1.hero-title')).toContainText('We automate');
-    await expect(page.locator('.hero-cta a')).toHaveText('Tell us what slows you down');
-    await expect(page.locator('.hero-cta a')).toHaveAttribute('href', '#contact');
-    await expect(page.locator('header a.btn')).toHaveAttribute('href', '#contact');
-    await expect(page.locator('.hero-note a')).toHaveText('start your site');
+    await expect(page.locator('h1.hero-title')).toContainText('No lead');
+    await expect(page.locator('.hero .eyebrow')).toContainText('med spas');
+    const form = page.locator('.hero form[data-gift]');
+    await expect(form).toHaveAttribute('action', '/api/gift');
+    await expect(form).toHaveAttribute('method', 'post');
+    for (const name of ['business', 'website', 'email']) await expect(form.locator(`[name="${name}"]`)).toHaveAttribute('required', '');
+    await expect(form.locator('[name="nb_hp_7"]')).toHaveCount(1);
+    await expect(form.locator('button[type="submit"]')).toHaveText('Get my free AI — in your inbox in 60 seconds');
+    await expect(page.locator('header a.btn')).toHaveAttribute('href', '#gift');
+    // The website is the second offer now: no site door in the hero.
+    await expect(page.locator('.hero [data-start-site]')).toHaveCount(0);
+  });
+
+  test('the lead-responder leads, its example is labelled a sample, and websites come after', async ({ page }) => {
+    await page.goto('/');
+    const order = await page.locator('main section[id]').evaluateAll((els) => els.map((e) => e.id));
+    expect(order[0]).toBe('responder');
+    expect(order.indexOf('responder')).toBeLessThan(order.indexOf('packages'));
+    await expect(page.locator('#responder .sample-tag')).toContainText('made-up clinic, not a client');
   });
 
   test('the automations section comes before the website offer', async ({ page }) => {
@@ -33,7 +48,7 @@ test.describe('homepage — automations first, the site second', () => {
   test('every "Start your site" door goes to checkout, with or without JavaScript', async ({ page, browser }) => {
     await page.goto('/');
     const doors = page.locator('[data-start-site]');
-    expect(await doors.count()).toBeGreaterThanOrEqual(4);
+    expect(await doors.count()).toBeGreaterThanOrEqual(3);
     for (const a of await doors.all()) await expect(a).toHaveAttribute('href', START_SITE_HREF);
     expect(START_SITE_HREF).toBe('checkout.html');
     expect(await page.locator('a[href^="mailto:colineyre"]').count()).toBe(0);

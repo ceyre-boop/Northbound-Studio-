@@ -36,10 +36,9 @@
 
 import { offer, money, OFFER_NAME, CARE_NAME } from '../lib/price.js';
 import { clientIp, courtesyAllowed, formLimited, safeFirstName } from '../lib/guard.js';
+import { FALLBACK_FROM, send } from '../lib/mail.js';
 
 const PHONE = '470-573-8908';
-const RESEND_URL = 'https://api.resend.com/emails';
-const FALLBACK_FROM = 'Northbound Studio <quotes@northbound-dev.com>';
 
 /* Generous, but bounded: nothing on this form needs more, and an unbounded
    field is an invitation to paste a novel into someone's inbox. */
@@ -56,7 +55,6 @@ const LIMITS = {
 
 type Field = keyof typeof LIMITS;
 type Quote = Record<Field, string>;
-type Sent = { ok: true; id: string } | { ok: false; error: string };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -94,22 +92,6 @@ function problem(q: Quote): string | null {
   if (q.phone.replace(/\D/g, '').length < 7) return 'Please leave a phone number we can call.';
   if (!EMAIL_RE.test(q.email)) return 'Please check your email address.';
   return null;
-}
-
-async function send(key: string, email: Record<string, unknown>): Promise<Sent> {
-  try {
-    const res = await fetch(RESEND_URL, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify(email),
-      signal: AbortSignal.timeout(8000),
-    });
-    const data = (await res.json().catch(() => ({}))) as { id?: string; message?: string };
-    if (res.ok && data.id) return { ok: true, id: data.id };
-    return { ok: false, error: `${res.status} ${data.message ?? 'no message'}` };
-  } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : String(err) };
-  }
 }
 
 function notification(q: Quote, page: string): string {

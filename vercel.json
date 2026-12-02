@@ -74,12 +74,66 @@
           "value": "default-src 'none'; script-src 'sha256-suHuVApJvQdtnGOJFro+yaR0QjzOfwkFik3Ye8nULhI='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
         }
       ]
+    },
+    {
+      "source": "/gift",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        }
+      ]
+    },
+    {
+      "source": "/gift.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        }
+      ]
     }
   ],
   "rewrites": [
     {
       "source": "/free",
       "destination": "/free.html"
+    },
+    {
+      "source": "/gift",
+      "destination": "/gift.html"
     },
     {
       "source": "/demos/atlas",
@@ -108,7 +162,8 @@
   ],
   "functions": {
     "api/*.ts": {
-      "includeFiles": "data/price.json"
+      "includeFiles": "data/price.json",
+      "maxDuration": 60
     }
   },
   "redirects": [

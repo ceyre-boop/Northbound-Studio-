@@ -1,0 +1,14 @@
+# Northbound Studio — https://northbound-dev.com
+# Everyone may read the public pages, including AI assistants and their search crawlers.
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /account
+Disallow: /checkout
+Disallow: /order-
+Disallow: /thanks
+Disallow: /connect/
+Disallow: /demos/
+Disallow: /lab/
+
+Sitemap: https://northbound-dev.com/sitemap.xml

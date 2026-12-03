@@ -222,15 +222,26 @@ function commitArtifact() {
 
 async function verify(expectedCommit: string) {
   log('7/7', 'fetching both JSONs from production');
-  const [artifactRes, releaseRes] = await Promise.all([
-    fetch(`${PROD_URL}data/perf-budget.json?bust=${Date.now()}`, { cache: 'no-store' }),
-    fetch(`${PROD_URL}data/release.json?bust=${Date.now()}`, { cache: 'no-store' }),
-  ]);
-  if (!artifactRes.ok || !releaseRes.ok) {
-    fail(`could not fetch both JSONs from production (artifact: ${artifactRes.status}, release: ${releaseRes.status})`);
+  /* The second deploy has only just been aliased: the first fetch can still reach the previous one (2026-12-02 it
+     read the old artifact and failed a ship that was fine). Poll, as step 3 does, until both carry the commit. */
+  let artifact: any = {}, release: any = {};
+  const deadline = Date.now() + POLL_TIMEOUT_MS;
+  for (;;) {
+    const [artifactRes, releaseRes] = await Promise.all([
+      fetch(`${PROD_URL}data/perf-budget.json?bust=${Date.now()}`, { cache: 'no-store' }),
+      fetch(`${PROD_URL}data/release.json?bust=${Date.now()}`, { cache: 'no-store' }),
+    ]).catch(() => [null, null] as const);
+    if (artifactRes?.ok && releaseRes?.ok) {
+      artifact = await artifactRes.json();
+      release = await releaseRes.json();
+      if (artifact.codeCommit === expectedCommit && release.codeCommit === expectedCommit) break;
+    }
+    if (Date.now() > deadline) {
+      if (!artifactRes?.ok || !releaseRes?.ok) fail(`could not fetch both JSONs from production (artifact: ${artifactRes?.status ?? 'no answer'}, release: ${releaseRes?.status ?? 'no answer'})`);
+      break;
+    }
+    await new Promise((r) => setTimeout(r, POLL_INTERVAL_MS));
   }
-  const artifact = await artifactRes.json();
-  const release = await releaseRes.json();
 
   const match = artifact.codeCommit && artifact.codeCommit === release.codeCommit && artifact.codeCommit === expectedCommit;
   console.log('\n--- gates -------------------------------------------------------------');

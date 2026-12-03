@@ -16,7 +16,7 @@
   <rect width="1200" height="630" fill="url(#og-glow-signal)"/>
 
   <!-- eyebrow -->
-  <text x="90" y="110" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="20" letter-spacing="4" fill="#4fa8ff">GRAND LEDGE, MI &#183; DESIGN + ENGINEERING STUDIO</text>
+  <text x="90" y="110" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="20" letter-spacing="4" fill="#4fa8ff">DESIGN + ENGINEERING STUDIO</text>
 
   <!-- Needle mark -->
   <g transform="translate(90,150) scale(1.9)">
@@ -206,5 +206,5 @@
 
   <!-- footer -->
   <text x="90" y="560" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="18" letter-spacing="2" fill="#58525b">NORTHBOUND-DEV.COM</text>
-  <text x="1110" y="560" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="18" letter-spacing="2" fill="#58525b">BEACON $3,500 &#183; ENGINE $8,500</text>
+  <text x="1110" y="560" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="18" letter-spacing="2" fill="#58525b">AUTOMATIONS &#183; WEBSITES</text>
 </svg>

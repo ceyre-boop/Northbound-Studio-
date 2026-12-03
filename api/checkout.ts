@@ -191,7 +191,6 @@ function confirmation(o: Order, p: Offer, spec: Spec | null): string {
     `If it can't wait, call ${PHONE}.`,
     '',
     'Northbound Studio',
-    'Grand Ledge, Michigan',
   );
   return lines.join('\n');
 }

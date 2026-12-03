@@ -1,6 +1,6 @@
 # Northbound Studio — northbound-dev.com
 
-A two-person studio in Grand Ledge, Michigan. This repo is the studio's site,
+A small studio. This repo is the studio's site,
 and the site is the portfolio piece: four hand-written WebGL systems on one
 canvas, sharing one render loop, with no framework and no build step.
 

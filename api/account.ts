@@ -124,7 +124,6 @@ function confirmation(r: Request_, picks: string[]): string {
     `If it can't wait, call ${PHONE}.`,
     '',
     'Northbound Studio',
-    'Grand Ledge, Michigan',
   ].filter(Boolean).join('\n');
 }
 

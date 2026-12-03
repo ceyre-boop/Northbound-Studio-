@@ -254,7 +254,6 @@ export function keyEmail(o: { name: string; key: string; apps: string[] }): stri
     'Questions? Just reply to this email.',
     '',
     'Northbound Studio',
-    'Grand Ledge, Michigan',
   ].join('\n');
 }
 

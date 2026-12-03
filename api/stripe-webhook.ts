@@ -145,7 +145,6 @@ function confirmation(md: Meta): string {
     `If it can't wait, call ${PHONE}.`,
     '',
     'Northbound Studio',
-    'Grand Ledge, Michigan',
   );
   return lines.join('\n');
 }

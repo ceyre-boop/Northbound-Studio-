@@ -145,7 +145,6 @@ function autoReply(q: Quote): string {
     `If it can't wait, call ${PHONE}.`,
     '',
     'Northbound Studio',
-    'Grand Ledge, Michigan',
   ].join('\n');
 }
 

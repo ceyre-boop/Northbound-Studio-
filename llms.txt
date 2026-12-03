@@ -1,6 +1,6 @@
 # Northbound Studio
 
-> Northbound Studio is a small design and engineering studio in Grand Ledge, Michigan, run by Colin Eyre. It builds automations for small businesses (the inbox, the follow-ups, the booking, the posting) and websites that go live in 7 days.
+> Northbound Studio is a small design and engineering studio run by Colin Eyre. It builds automations for small businesses (the inbox, the follow-ups, the booking, the posting) and websites that go live in 7 days.
 
 Northbound sets the automation up, tunes it and keeps it working, so the business owner does not have to operate software. The automations run on the owner's own computer and accounts.
 
@@ -25,4 +25,3 @@ Northbound sets the automation up, tunes it and keeps it working, so the busines
 - Email: hello@northbound-dev.com
 - Phone: (470) 573-8908
 - Google Business Profile: https://maps.google.com/?cid=9731766794620129297
-- Location: Grand Ledge, Michigan, USA

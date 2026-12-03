@@ -33,7 +33,6 @@ window.NB = {
 
   studio: {
     name: 'Northbound Studio',
-    where: 'Grand Ledge, Michigan',
     /* Saying "team" or "we, a collective of" would be the first lie on the
        page, and the whole site is an argument against telling it. */
     who: 'Design, engineering and brand under one roof.',

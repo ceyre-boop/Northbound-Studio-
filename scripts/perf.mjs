@@ -402,8 +402,11 @@ function fmt(bytes) {
   return `${(bytes / 1024).toFixed(1)} KB`;
 }
 
-export async function run(url) {
-  const browser = await chromium.launch();
+/* `shared`: a browser the caller already launched and will close itself. Under Bun a second chromium.launch() in
+   one process can hang until its 180 s timeout ("Connection terminated while reading from pipe"), which is what
+   stalled `bun run ship` at step 4 on 2026-12-02; the --emit path now launches once and passes it in. */
+export async function run(url, shared) {
+  const browser = shared ?? (await chromium.launch());
   const results = {};
   const rows = [];
 
@@ -467,7 +470,7 @@ export async function run(url) {
     const programs = await measureProgramsBeforeFCP(browser, url);
     results.report.programsBeforeFCP = programs;
   } finally {
-    await browser.close();
+    if (!shared) await browser.close();
   }
 
   return { results, rows };
@@ -649,7 +652,9 @@ async function main() {
   const url = args.find((a) => !a.startsWith('--')) || 'https://northbound-dev.com/studio.html';
 
   console.log(`Layer 5 perf harness — ${url}\n`);
-  const { results, rows } = await run(url);
+  const browser = await chromium.launch(); // one browser for the whole run, including the frame budget below
+  let results, rows;
+  try { ({ results, rows } = await run(url, browser)); } catch (err) { await browser.close(); throw err; }
   printTable(rows);
   printReport(results.report);
   const failed = rows.filter((r) => !r.pass);
@@ -658,7 +663,6 @@ async function main() {
     const { mkdirSync, writeFileSync } = await import('node:fs');
     const { execSync } = await import('node:child_process');
     console.log('\nMeasuring frame budget (this scrolls the whole page so every act runs)...');
-    const browser = await chromium.launch();
     let budget;
     /* Bounded, because this step has hung twice — both times mid-scroll, both
        times holding the repo lock until it was killed by hand, and both times
@@ -704,6 +708,8 @@ async function main() {
     }
     console.log('\nThis file is the ONLY place the published number comes from.');
     console.log('Commit it. Never edit it by hand — re-run this to change it.');
+  } else {
+    await browser.close();
   }
 
   console.log('');

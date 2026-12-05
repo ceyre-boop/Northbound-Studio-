@@ -138,15 +138,20 @@ export async function loadBuddy(T, loader, url = '/brand/3d/buddy.glb') {
   // is in front of him on the desk, the monitor beyond it.
   const KEYS = new T.Vector3(0, 0.955, 0.47);
 
-  function pose({ t = 0, sit = 0, walk = 0, phase = 0 }) {
+  // look: { yaw, pitch } in radians, yaw > 0 toward his left (+X), pitch > 0 up.
+  // The head takes most of it and the chest and waist the rest, so a glance
+  // reads as the whole body turning, not a head on a stick.
+  // wave: 0..1, his left hand (L, +X) up and waving; waveT drives the wave.
+  function pose({ t = 0, sit = 0, walk = 0, phase = 0, look = null, wave = 0, waveT = 0 }) {
+    const yaw = look ? look.yaw : 0, pitch = look ? look.pitch : 0;
     // Pelvis: in the chair when seated, standing height otherwise, with a
     // small bob twice per step when walking.
     const bob = Math.abs(Math.cos(phase)) * 0.03 * walk;
     J.pelvis.position.set(0, lerp(lerp(seatHip - 0.02, seatHip - 0.06 + bob, walk), 0.6, sit), lerp(0, -0.04, sit));
-    J.waist.rotation.set(lerp(0.03 * walk, 0.1, sit), 0, 0);
-    J.chest.rotation.set(lerp(0, 0.04, sit), Math.sin(phase) * 0.06 * walk, 0);
+    J.waist.rotation.set(lerp(0.03 * walk, 0.1, sit), yaw * 0.12, 0);
+    J.chest.rotation.set(lerp(0, 0.04, sit) - pitch * 0.12, Math.sin(phase) * 0.06 * walk + yaw * 0.22, -wave * 0.05);
     // Head: on the monitor while typing, a little life in it.
-    J.head.rotation.set(lerp(0.02, 0.12 + Math.sin(t * 0.8) * 0.03, sit), Math.sin(t * 0.37) * 0.05 * sit, 0);
+    J.head.rotation.set(lerp(0.02, 0.12 + Math.sin(t * 0.8) * 0.03, sit) - pitch * 0.8, Math.sin(t * 0.37) * 0.05 * sit + yaw * 0.62, wave * 0.08);
     object.updateMatrixWorld(true);
 
     for (const s of ['L', 'R']) {
@@ -176,13 +181,27 @@ export async function loadBuddy(T, loader, url = '/brand/3d/buddy.glb') {
       const hangHand = new T.Vector3(side * 0.33, shoulderP.y - 0.68, 0.06);
       const swing = Math.cos(ph + Math.PI) * 0.22;
       const walkHand = new T.Vector3(side * 0.31, shoulderP.y - 0.66, 0.05 + swing);
-      const hand = mix(mix(hangHand, walkHand, walk), keyHand, sit);
-      const elbowPole = shoulderP.clone().add(new T.Vector3(side * 0.9, -0.3, -0.9));
+      let hand = mix(mix(hangHand, walkHand, walk), keyHand, sit);
+      let elbowPole = shoulderP.clone().add(new T.Vector3(side * 0.9, -0.3, -0.9));
+      // Waving (left hand only): the hand up beside the head, swinging side
+      // to side from the elbow; the elbow points out and down.
+      const w = s === 'L' ? wave : 0;
+      const sw = Math.sin(waveT * 8.5);
+      if (w > 0) {
+        const waveHand = shoulderP.clone().add(new T.Vector3(side * (0.36 + sw * 0.1), 0.42, 0.2));
+        hand = mix(hand, waveHand, w);
+        elbowPole = mix(elbowPole, shoulderP.clone().add(new T.Vector3(side * 1.2, -1.0, 0.3)), w);
+      }
       twoBone(J['shoulder_' + s], J['elbow_' + s], rest['upper' + s], rest['fore' + s], hand, elbowPole);
-      // Palms down on the keys; relaxed and inward when not typing.
+      // Palms down on the keys; relaxed and inward when not typing. Waving,
+      // the hand follows the forearm up, palm out, with a flick of the wrist.
       const qType = qFrom(-0.25, 0, side * 0.1);
-      const qRest = qFrom(0, 0, 0);
-      netRotation(J['wrist_' + s], qRest.slerp(qType, sit));
+      const qRest = qFrom(0, 0, 0).slerp(qType, sit);
+      if (w > 0) {
+        const qWave = rigQuat(J['elbow_' + s], new T.Quaternion()).multiply(qFrom(0, 0, sw * 0.35));
+        qRest.slerp(qWave, w);
+      }
+      netRotation(J['wrist_' + s], qRest);
     }
   }
 

@@ -39,6 +39,7 @@
 
 import { offer, money, logQuote, OFFER_NAME, CARE_NAME, type Offer } from '../lib/price.js';
 import { clientIp, courtesyAllowed, formLimited, safeFirstName } from '../lib/guard.js';
+import { checkDomain, domainTable, ownedHostname, parseDomain, type DomainTable } from '../lib/domain.js';
 
 const PHONE = '470-573-8908';
 const RESEND_URL = 'https://api.resend.com/emails';
@@ -58,6 +59,12 @@ const LIMITS = {
   why_not: 500,
   benefit: 500,
   why_us: 500,
+  /* The free-site offer (buy=free-site). `answers` is the questionnaire as
+     plain text lines; `addon` is the automation they asked about, or empty. */
+  domain: 80,
+  has_domain: 4,
+  answers: 1200,
+  addon: 120,
 } as const;
 
 type Field = keyof typeof LIMITS;
@@ -70,7 +77,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
    page posted before the menu became one item, kept so a cached copy of the
    old page still orders the same thing. The retired tiers are refused rather
    than quietly sold as something else. */
-const BUYABLE = ['', 'site', 'clean'] as const;
+const BUYABLE = ['', 'site', 'clean', 'free-site'] as const;
 
 /* Characters with no width: zero-width space and friends, the bidi marks,
    the word joiner, the BOM. String.trim() does not remove them. */
@@ -398,6 +405,10 @@ async function createCheckoutSession(key: string, o: Order, p: Offer, specText: 
   if (o.why_not) params['metadata[nb_why_not]'] = clip(o.why_not, 500);
   if (o.benefit) params['metadata[nb_benefit]'] = clip(o.benefit, 500);
   if (o.why_us) params['metadata[nb_why_us]'] = clip(o.why_us, 500);
+  return stripeSession(key, params);
+}
+
+async function stripeSession(key: string, params: Record<string, string>): Promise<SessionResult> {
   try {
     const res = await fetch(STRIPE_SESSIONS_URL, {
       method: 'POST',
@@ -411,6 +422,152 @@ async function createCheckoutSession(key: string, o: Order, p: Offer, specText: 
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : String(err) };
   }
+}
+
+/* ---- the free-site offer ----------------------------------------------------
+ *
+ * "Your website is free." The visitor pays only the first-year registration of
+ * the domain they picked (price from data/domain-price.json); we register it by
+ * hand after payment. A domain they already own costs nothing, so that order is
+ * emailed like the no-Stripe path. No deposit, no care plan, no promo codes.
+ * Automations they asked about are quoted later, never charged here. */
+
+function freeSiteDetails(o: Order, spec: Spec | null): string[] {
+  const lines: string[] = [];
+  if (o.addon) lines.push(`Automation they asked about: ${o.addon} (to quote later, not charged)`);
+  if (o.answers) lines.push('What they told us:', ...o.answers.split('\n').map((l) => `  ${l}`));
+  if (spec) lines.push(...specLines(spec));
+  return lines;
+}
+
+function freeSiteNotification(o: Order, spec: Spec | null, page: string, owned: boolean, dueCents: number): string {
+  const lines = [
+    `Name:      ${o.name}`,
+    `Business:  ${o.business}`,
+    `Phone:     ${o.phone}`,
+    `Email:     ${o.email}`,
+    '',
+    'Order: a free website.',
+    owned ? `Their own domain: ${o.domain} (nothing to register, nothing to charge)` : `Domain to register: ${o.domain}, 1 year`,
+  ];
+  if (!owned) lines.push(`NOT PAID: Stripe was not available. Send a payment link for ${money(dueCents)}, then register it.`);
+  const details = freeSiteDetails(o, spec);
+  if (details.length) lines.push('', ...details);
+  lines.push('', `Sent from: ${page || 'unknown'}`);
+  return lines.join('\n');
+}
+
+function freeSiteConfirmation(o: Order, owned: boolean): string {
+  const lines = [
+    `Hi ${safeFirstName(o.name)},`,
+    '',
+    'We have your order for a free website.',
+    '',
+    owned ? `Your domain: ${o.domain} (you already own it, so there is nothing to pay).` : `Your domain: ${o.domain}`,
+  ];
+  if (!owned) lines.push('Nothing has been charged yet. We\'ll email you a secure payment link for the domain, and once that is paid we register it for you.');
+  /* No free text from the form is repeated here: this goes to an address a
+     stranger typed, so echoing their words would let anyone send a message
+     through us. The studio copy carries the answers and the automation. */
+  if (o.addon) lines.push('', "You also asked about an automation. We'll quote that separately. It is not part of this order.");
+  lines.push('', "We'll be in touch by email.", '', `If it can't wait, call ${PHONE}.`, '', 'Northbound Studio');
+  return lines.join('\n');
+}
+
+async function freeSite(request: Request, o: Order): Promise<Response> {
+  const owned = o.has_domain === '1';
+  let table: DomainTable | null = null;
+  if (owned) {
+    const host = ownedHostname(o.domain);
+    if (!host) return failed(request, 422, 'Please check the domain you already own.');
+    o.domain = host;
+  } else {
+    const parsed = parseDomain(o.domain);
+    if (!parsed.ok || !parsed.tld) return failed(request, 422, 'Please pick a domain, like yourbusiness.com.');
+    try {
+      table = domainTable();
+    } catch (err) {
+      console.error('[checkout] domain prices unreadable; order refused', err instanceof Error ? err.message : err, { name: o.name, phone: o.phone });
+      return failed(request, 503, 'Our checkout is not ready right now.');
+    }
+    if (!(parsed.tld in table.tlds)) return failed(request, 422, 'We register .com, .net and .org.');
+    o.domain = `${parsed.label}.${parsed.tld}`;
+    /* Never charge for a domain we could not confirm. */
+    const status = await checkDomain(o.domain);
+    if (status === 'taken') return failed(request, 409, 'That domain was just taken. Pick another one.');
+    if (status === 'unknown') return failed(request, 503, `We couldn't check that domain just now. Try again in a minute, or call ${PHONE}.`);
+  }
+
+  const spec = decodeSpec(o.spec);
+  const dueCents = table ? table.tlds[o.domain.slice(o.domain.lastIndexOf('.') + 1)].cents : 0;
+
+  const stripeKey = process.env.STRIPE_SECRET_KEY;
+  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+  if (!owned && stripeKey && webhookSecret) {
+    const referer = request.headers.get('referer') ?? '';
+    const params: Record<string, string> = {
+      mode: 'payment',
+      'line_items[0][price_data][currency]': 'usd',
+      'line_items[0][price_data][unit_amount]': String(dueCents),
+      'line_items[0][price_data][product_data][name]': `Domain: ${o.domain}`,
+      'line_items[0][price_data][product_data][description]': 'Registered for you for 1 year, at cost. Your website is free.',
+      'line_items[0][quantity]': '1',
+      customer_email: o.email,
+      allow_promotion_codes: 'false',
+      success_url: `${SITE}/order-paid.html?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: sameSite(referer) ? referer : `${SITE}/checkout.html`,
+      'metadata[nb_kind]': 'free-site',
+      'metadata[nb_name]': o.name,
+      'metadata[nb_business]': o.business,
+      'metadata[nb_phone]': o.phone,
+      'metadata[nb_email]': o.email,
+      'metadata[nb_domain]': o.domain,
+      'metadata[nb_due]': String(dueCents),
+      'metadata[nb_addon]': clip(o.addon, 500),
+      'metadata[nb_answers]': clip(o.answers, 500),
+    };
+    if (spec) params['metadata[nb_spec]'] = clip(specLines(spec).join(' | '), 500);
+    const session = await stripeSession(stripeKey, params);
+    if (session.ok) {
+      return wantsJson(request)
+        ? Response.json({ ok: true, url: session.url })
+        : new Response(null, { status: 303, headers: { Location: session.url } });
+    }
+    console.error('[checkout] stripe session failed (free-site); falling back to email capture', session.error, { name: o.name });
+  }
+
+  const key = process.env.RESEND_API_KEY;
+  const to = process.env.QUOTE_TO;
+  const from = process.env.QUOTE_FROM || FALLBACK_FROM;
+  if (!key || !to) {
+    console.error('[checkout] RESEND_API_KEY or QUOTE_TO is not set; order not delivered', { name: o.name, phone: o.phone });
+    return failed(request, 503, 'Our inbox is not connected right now.');
+  }
+  const studio = await send(key, {
+    from,
+    to: [to],
+    reply_to: o.email,
+    subject: `Order: free website, ${o.domain} — ${o.business}`.slice(0, 180),
+    text: freeSiteNotification(o, spec, request.headers.get('referer') ?? '', owned, dueCents),
+  });
+  if (!studio.ok) {
+    console.error('[checkout] notification failed; order not delivered', studio.error, { name: o.name, phone: o.phone });
+    return failed(request, 502, 'Something went wrong on our side.');
+  }
+  if (!courtesyAllowed(o.email)) {
+    console.warn('[checkout] delivered; confirmation skipped (this address already had one today, or the hourly ceiling)', { notification: studio.id });
+    return done(request);
+  }
+  const courtesy = await send(key, {
+    from,
+    to: [o.email],
+    reply_to: to,
+    subject: 'Your free website — Northbound Studio',
+    text: freeSiteConfirmation(o, owned),
+  });
+  if (courtesy.ok) console.log('[checkout] delivered', { notification: studio.id, confirmation: courtesy.id });
+  else console.error('[checkout] confirmation failed (order was delivered)', courtesy.error, { notification: studio.id });
+  return done(request);
 }
 
 function wantsJson(request: Request): boolean {
@@ -474,6 +631,8 @@ export async function POST(request: Request): Promise<Response> {
 
   const bad = problem(o);
   if (bad) return failed(request, 422, bad);
+
+  if (o.buy === 'free-site') return freeSite(request, o);
 
   /* The price, read fresh for every order. If the file cannot be read there
      is no number to charge, and guessing one is worse than refusing. */

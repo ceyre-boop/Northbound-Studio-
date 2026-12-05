@@ -39,6 +39,7 @@ If this file conflicts with any other plan, **this file wins.** Detail lives in 
 26. **Refund rule (the only one):** the client's **full deposit back — whatever they actually paid** (the deposit is half their quoted price, so it varies; it is NOT a flat $250) — if they cancel before the build starts. No refund once the site is live. The $49/mo cancels with 30 days' notice, and the client keeps their words and photos. Buddy may issue this refund through Stripe; it moves no other money.
 27. **Non-payment:** reminders on day 1, 3 and 7, then the site or automation **pauses at day 14**.
 28. **Guarantee:** live in 7 days or $100 off. **The clock counts only Northbound's working days**; it pauses while the client reviews or replies.
+55. **The website is free (decided by Colin 2026-12-05 on the dev branch; in force once he says merge).** Anyone can get a website, built and hosted free: no setup price, no deposit, no care plan, no monthly fee for the site. If they need a new domain, Northbound registers it for them and charges exactly what it costs Northbound, through Stripe, so their card is already on file with us; we make nothing on it. A domain they already own costs nothing, and Site Builder connects it as in #54. Automations are the product and are quoted separately (#24). This replaces the website price, care plan, deposit and refund in #22, #23 and #26, the guarantee in #28, and, for a new domain, "the client buys their own" in #20 and #54.
 
 ## Delivery
 29. **Unlimited revisions** until the client is happy.

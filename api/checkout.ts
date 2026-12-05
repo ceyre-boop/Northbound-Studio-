@@ -440,7 +440,7 @@ function freeSiteDetails(o: Order, spec: Spec | null): string[] {
   return lines;
 }
 
-function freeSiteNotification(o: Order, spec: Spec | null, page: string, owned: boolean, dueCents: number): string {
+function freeSiteNotification(o: Order, spec: Spec | null, page: string, owned: boolean, dueCents: number, unconfirmed = false): string {
   const lines = [
     `Name:      ${o.name}`,
     `Business:  ${o.business}`,
@@ -450,7 +450,9 @@ function freeSiteNotification(o: Order, spec: Spec | null, page: string, owned: 
     'Order: a free website.',
     owned ? `Their own domain: ${o.domain} (nothing to register, nothing to charge)` : `Domain to register: ${o.domain}, 1 year`,
   ];
-  if (!owned) lines.push(`NOT PAID: Stripe was not available. Send a payment link for ${money(dueCents)}, then register it.`);
+  if (!owned) lines.push(unconfirmed
+    ? `NOT PAID: the registry didn't answer, so ${o.domain} is not confirmed free. Check it, send a payment link for ${money(dueCents)}, then register it.`
+    : `NOT PAID: Stripe was not available. Send a payment link for ${money(dueCents)}, then register it.`);
   const details = freeSiteDetails(o, spec);
   if (details.length) lines.push('', ...details);
   lines.push('', `Sent from: ${page || 'unknown'}`);
@@ -477,6 +479,7 @@ function freeSiteConfirmation(o: Order, owned: boolean): string {
 async function freeSite(request: Request, o: Order): Promise<Response> {
   const owned = o.has_domain === '1';
   let table: DomainTable | null = null;
+  let unconfirmed = false;
   if (owned) {
     const host = ownedHostname(o.domain);
     if (!host) return failed(request, 422, 'Please check the domain you already own.');
@@ -492,10 +495,11 @@ async function freeSite(request: Request, o: Order): Promise<Response> {
     }
     if (!(parsed.tld in table.tlds)) return failed(request, 422, 'We register .com, .net and .org.');
     o.domain = `${parsed.label}.${parsed.tld}`;
-    /* Never charge for a domain we could not confirm. */
+    /* Never charge for a domain we could not confirm. If the registry does not
+       answer, the order still reaches us by email, unpaid, and we check by hand. */
     const status = await checkDomain(o.domain);
     if (status === 'taken') return failed(request, 409, 'That domain was just taken. Pick another one.');
-    if (status === 'unknown') return failed(request, 503, `We couldn't check that domain just now. Try again in a minute, or call ${PHONE}.`);
+    unconfirmed = status === 'unknown';
   }
 
   const spec = decodeSpec(o.spec);
@@ -503,7 +507,7 @@ async function freeSite(request: Request, o: Order): Promise<Response> {
 
   const stripeKey = process.env.STRIPE_SECRET_KEY;
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
-  if (!owned && stripeKey && webhookSecret) {
+  if (!owned && !unconfirmed && stripeKey && webhookSecret) {
     const referer = request.headers.get('referer') ?? '';
     const params: Record<string, string> = {
       mode: 'payment',
@@ -514,7 +518,7 @@ async function freeSite(request: Request, o: Order): Promise<Response> {
       'line_items[0][quantity]': '1',
       customer_email: o.email,
       allow_promotion_codes: 'false',
-      success_url: `${SITE}/order-paid.html?session_id={CHECKOUT_SESSION_ID}`,
+      success_url: `${SITE}/domain-paid.html?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: sameSite(referer) ? referer : `${SITE}/checkout.html`,
       'metadata[nb_kind]': 'free-site',
       'metadata[nb_name]': o.name,
@@ -548,7 +552,7 @@ async function freeSite(request: Request, o: Order): Promise<Response> {
     to: [to],
     reply_to: o.email,
     subject: `Order: free website, ${o.domain} — ${o.business}`.slice(0, 180),
-    text: freeSiteNotification(o, spec, request.headers.get('referer') ?? '', owned, dueCents),
+    text: freeSiteNotification(o, spec, request.headers.get('referer') ?? '', owned, dueCents, unconfirmed),
   });
   if (!studio.ok) {
     console.error('[checkout] notification failed; order not delivered', studio.error, { name: o.name, phone: o.phone });
@@ -580,8 +584,8 @@ function failurePage(message: string): Response {
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>That didn't send — Northbound Studio</title>
-<style>body{margin:0;padding:48px 20px;background:#05090C;color:#E8EFF2;font:18px/1.5 system-ui,-apple-system,sans-serif}
-main{max-width:34rem;margin:0 auto}a{color:#4FD8C4}</style></head>
+<style>body{margin:0;padding:48px 20px;background:#1F2228;color:#ECEEF2;font:18px/1.5 system-ui,-apple-system,sans-serif}
+main{max-width:34rem;margin:0 auto}a{color:#9DBAF7}</style></head>
 <body><main><h1>That didn't send.</h1><p>${message}</p>
 <p>Call <a href="tel:+14705738908">${PHONE}</a> and we'll take your order over the phone.</p>
 <p><a href="/checkout.html">Back to checkout</a></p></main></body></html>`;

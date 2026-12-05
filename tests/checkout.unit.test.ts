@@ -325,13 +325,14 @@ describe('POST /api/checkout — buy=free-site', () => {
     expect(stripeBodies).toHaveLength(0);
   });
 
-  test('unknown: 503 and never charged', async () => {
+  test('unknown: never charged, and the order still reaches the studio to check by hand', async () => {
     rdapStatus = 500;
     const res = await post(free());
-    expect(res.status).toBe(503);
-    expect(((await res.json()) as { error: string }).error).toContain("couldn't check that domain");
-    expect(sent).toHaveLength(0);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true });
     expect(stripeBodies).toHaveLength(0);
+    expect(sent[0].text).toContain("NOT PAID: the registry didn't answer");
+    expect(sent[1].text).toContain("We'll email you a secure payment link");
   });
 
   test('available + Stripe: one session for exactly the domain price, no promo codes', async () => {
@@ -347,6 +348,7 @@ describe('POST /api/checkout — buy=free-site', () => {
     expect(p['line_items[0][price_data][product_data][description]']).toBe('Registered for you for 1 year, at cost. Your website is free.');
     expect(p['line_items[0][quantity]']).toBe('1');
     expect(p.allow_promotion_codes).toBe('false');
+    expect(p.success_url).toBe('https://northbound-dev.com/domain-paid.html?session_id={CHECKOUT_SESSION_ID}');
     expect(p['metadata[nb_kind]']).toBe('free-site');
     expect(p['metadata[nb_due]']).toBe(String(T.tlds.com.cents));
     expect(p['metadata[nb_domain]']).toBe('riveraroofing.com');

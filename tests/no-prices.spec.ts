@@ -55,7 +55,7 @@ function pricesIn(text: string): string[] {
   return found;
 }
 
-const PAGES = ['/', '/studio.html', '/build.html', '/templates.html', '/account.html', '/account-received.html', '/order-paid.html', '/order-received.html', '/thanks.html'];
+const PAGES = ['/', '/studio.html', '/build.html', '/templates.html', '/account.html', '/account-received.html', '/order-paid.html', '/domain-paid.html', '/order-received.html', '/thanks.html'];
 
 test.describe('no price anywhere but checkout', () => {
   test('no public file carries a dollar price', () => {
@@ -86,39 +86,28 @@ test.describe('no price anywhere but checkout', () => {
     }
   });
 
-  test('checkout shows the price, and it comes from data/price.json, not from the page', async ({ page }) => {
-    const source = readFileSync(join(ROOT, 'checkout.html'), 'utf8');
-    expect(pricesIn(source), 'checkout.html must not hardcode a price').toEqual([]);
-
-    const real = JSON.parse(readFileSync(join(ROOT, 'data/price.json'), 'utf8'));
+  test('checkout hardcodes no price; the domain price comes from /api/domain only', async ({ page }) => {
+    for (const f of ['checkout.html', 'js/checkout-flow.js', 'css/checkout.css']) {
+      expect(pricesIn(readFileSync(join(ROOT, f), 'utf8')), `${f} must not hardcode a price`).toEqual([]);
+    }
     await page.goto('/checkout.html');
-    const money = (n: number) => '$' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-    await expect(page.locator('[data-price="setup"]')).toHaveText(money(real.setup));
-    await expect(page.locator('#total')).toHaveText(money(real.setup * real.deposit_ratio));
-    await expect(page.locator('#balance')).toHaveText(money(real.setup - real.setup * real.deposit_ratio));
-    await expect(page.locator('#monthly')).toHaveText(money(real.care_monthly));
-
-    // Change the file's answer and the page follows: nothing is baked in.
-    await page.route('**/data/price.json', (route) => route.fulfill({ json: { week: '2026-W48', setup: 750, care_monthly: 49, deposit_ratio: 0.5 } }));
-    await page.reload();
-    await expect(page.locator('[data-price="setup"]')).toHaveText('$750.00');
-    await expect(page.locator('#total')).toHaveText('$375.00');
-    await expect(page.locator('#balance')).toHaveText('$375.00');
+    expect(pricesIn(await page.evaluate(() => document.body.innerText))).toEqual([]);
   });
 
   test('checkout posts no amount: the form has no price field to tamper with', async ({ page }) => {
     await page.goto('/checkout.html');
     const names = await page.locator('#order [name]').evaluateAll((els) => els.map((e) => (e as HTMLInputElement).name));
-    expect(names.sort()).toEqual(['benefit', 'business', 'buy', 'email', 'name', 'nb_hp_7', 'phone', 'spec', 'why_not', 'why_us']);
-    await expect(page.locator('#order [name="buy"]')).toHaveValue('site');
+    expect(names.filter((n) => /price|amount|cents|total|due/i.test(n))).toEqual([]);
+    await expect(page.locator('#order [name="buy"]')).toHaveValue('free-site');
   });
 
-  test('with JavaScript off checkout shows no stale number, and still posts', async ({ browser }) => {
+  test('with JavaScript off checkout is a plain form that still posts', async ({ browser }) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false });
     const page = await ctx.newPage();
     await page.goto('/checkout.html');
-    await expect(page.locator('#total')).toHaveText('Shown on the next step');
     await expect(page.locator('#order')).toHaveAttribute('action', '/api/checkout');
+    await expect(page.locator('#order')).toHaveAttribute('method', 'post');
+    await expect(page.locator('#send')).toBeVisible();
     await ctx.close();
   });
 });

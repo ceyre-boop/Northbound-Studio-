@@ -248,6 +248,7 @@ describe('the webhook, free-site orders', () => {
     const [studio, customer] = emails();
     expect(studio.subject).toBe('Paid: domain riveraroofing.com — Rivera Roofing');
     expect(studio.text.split('\n')[0]).toBe('Register riveraroofing.com for 1 year.');
+    expect(studio.text).toContain('Paid: $11.90\n');
     expect(studio.text).toContain('Missed-call text back');
     expect(studio.text).toContain('Trade: roofing');
     expect(customer.to).toEqual(['jamie@example.com']);
@@ -258,8 +259,9 @@ describe('the webhook, free-site orders', () => {
     expect(errSpy.mock.calls.some((c) => String(c[0]).includes('amount mismatch'))).toBe(false);
   });
 
-  test('an amount that differs from nb_due is logged', async () => {
+  test('an amount that differs from nb_due is logged, and the email shows what Stripe took', async () => {
     await webhookPOST(signed(completed(FREE, 100)));
     expect(errSpy.mock.calls.some((c) => String(c[0]).includes('amount mismatch'))).toBe(true);
+    expect(emails()[0].text).toContain('Paid: $1.00 (we asked $11.90: check Stripe before registering)');
   });
 });

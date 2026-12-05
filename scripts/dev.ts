@@ -23,7 +23,14 @@ if (dry) {
   globalThis.fetch = async (input: unknown, init?: { body?: unknown }) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : (input as Request).url;
     if (url.startsWith('https://api.stripe.com/')) {
-      return Response.json({ id: `cs_dev_${rand()}`, url: `/order-paid.html?session_id=cs_dev_${rand()}` });
+      // Like Stripe: the payer lands on the session's own success page, here on localhost.
+      const id = `cs_dev_${rand()}`;
+      const success = new URLSearchParams(String(init?.body ?? '')).get('success_url');
+      let next = `/order-paid.html?session_id=${id}`;
+      try {
+        if (success) { const u = new URL(success.replace('{CHECKOUT_SESSION_ID}', id)); next = u.pathname + u.search; }
+      } catch { /* keep the default */ }
+      return Response.json({ id, url: next });
     }
     if (url.startsWith('https://api.resend.com/')) {
       try {

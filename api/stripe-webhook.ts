@@ -100,6 +100,45 @@ function pauseLines(md: Meta): string[] {
   return lines;
 }
 
+/* The free-site offer: the visitor paid only the domain's first-year cost. */
+function freeSiteNotification(md: Meta, sessionId: string, paidCents: number): string {
+  const domain = md.nb_domain ?? '';
+  const expected = md.nb_due && String(paidCents) !== md.nb_due ? ` (we asked ${money(Number(md.nb_due))}: check Stripe before registering)` : '';
+  const lines = [
+    `Register ${domain} for 1 year.`,
+    "Check the registrar's price first: a premium name can cost more than was paid.",
+    '',
+    `Name:      ${md.nb_name ?? ''}`,
+    `Business:  ${md.nb_business ?? ''}`,
+    `Phone:     ${md.nb_phone ?? ''}`,
+    `Email:     ${md.nb_email ?? ''}`,
+    '',
+    'Order (PAID via Stripe): a free website, plus the domain at cost.',
+    `  Domain: ${domain}`,
+    `  Paid: ${money(paidCents)}${expected}`,
+  ];
+  if (md.nb_addon) lines.push('', `Automation they asked about: ${md.nb_addon} (to quote later, not charged)`);
+  if (md.nb_answers) lines.push('', 'What they told us:', ...md.nb_answers.split('\n').map((l) => `  ${l}`));
+  if (md.nb_spec) lines.push('', ...md.nb_spec.split(' | ').map((l) => `  ${l}`));
+  lines.push('', `Stripe session: ${sessionId}`);
+  return lines.join('\n');
+}
+
+function freeSiteConfirmation(md: Meta): string {
+  const first = (md.nb_name ?? '').split(/\s+/)[0] || 'there';
+  return [
+    `Hi ${first},`,
+    '',
+    `Your domain, ${md.nb_domain ?? ''}, is paid for — thank you. Your website is free.`,
+    '',
+    "What happens next: we register your domain and start building your site. We'll be in touch by email.",
+    '',
+    `If it can't wait, call ${PHONE}.`,
+    '',
+    'Northbound Studio',
+  ].join('\n');
+}
+
 function notification(md: Meta, sessionId: string): string {
   const lines = [
     `Name:      ${md.nb_name ?? ''}`,
@@ -200,12 +239,15 @@ export async function POST(request: Request): Promise<Response> {
     return Response.json({ ok: false }, { status: 503 });
   }
 
+  const free = md.nb_kind === 'free-site';
   const studio = await send(resendKey, {
     from,
     to: [to],
     reply_to: md.nb_email,
-    subject: `Paid order: ${md.nb_item ?? 'Northbound'} — ${md.nb_business ?? ''}`.slice(0, 180),
-    text: notification(md, sessionId),
+    subject: (free
+      ? `Paid: domain ${md.nb_domain ?? ''} — ${md.nb_business ?? ''}`
+      : `Paid order: ${md.nb_item ?? 'Northbound'} — ${md.nb_business ?? ''}`).slice(0, 180),
+    text: free ? freeSiteNotification(md, sessionId, paid) : notification(md, sessionId),
   });
   if (!studio.ok) {
     /* Non-2xx makes Stripe retry the event; a retry after the emails went
@@ -219,8 +261,8 @@ export async function POST(request: Request): Promise<Response> {
       from,
       to: [md.nb_email],
       reply_to: to,
-      subject: 'Your deposit is paid — Northbound Studio',
-      text: confirmation(md),
+      subject: free ? 'Your domain is paid — Northbound Studio' : 'Your deposit is paid — Northbound Studio',
+      text: free ? freeSiteConfirmation(md) : confirmation(md),
     });
     if (customer.ok) {
       console.log('[stripe-webhook] paid order emailed', { notification: studio.id, confirmation: customer.id, session: sessionId });

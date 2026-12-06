@@ -19,6 +19,7 @@ import { POST, decodeSpec, specLines, specParts } from '../api/checkout.ts';
 import { POST as quotePOST } from '../api/quote.ts';
 import { POST as accountPOST } from '../api/account.ts';
 import { offer, offerFrom, validate, money } from '../lib/price.ts';
+import { domainTable } from '../lib/domain.ts';
 
 const ROOT = join(import.meta.dir, '..');
 const CONFIG = JSON.parse(readFileSync(join(ROOT, 'data/price.json'), 'utf8'));
@@ -285,5 +286,120 @@ describe('POST /api/account', () => {
     await account({ ...a(), want_cancel: '1' });
     expect(sent[0].text).toContain('Wants:     Drop a plan');
     expect(sent[0].text).not.toMatch(/\$\d/);
+  });
+});
+
+describe('POST /api/checkout — buy=free-site', () => {
+  const T = domainTable();
+  let rdapCalls: string[] = [];
+  let stripeBodies: string[] = [];
+  let rdapStatus = 404;
+
+  function free(over: Record<string, string> = {}): Record<string, string> {
+    return { ...baseFields(), buy: 'free-site', domain: 'riveraroofing.com', answers: 'Trade: roofing\nWants: more calls', addon: 'Missed-call text back', ...over };
+  }
+
+  beforeEach(() => {
+    rdapCalls = [];
+    stripeBodies = [];
+    rdapStatus = 404;
+    process.env.STRIPE_SECRET_KEY = 'sk_test_unit';
+    process.env.STRIPE_WEBHOOK_SECRET = 'whsec_unit';
+    // @ts-expect-error — test double
+    global.fetch = mock(async (url: string, init: { body: string }) => {
+      const u = String(url);
+      if (u.includes('/domain/')) { rdapCalls.push(u); return new Response('{}', { status: rdapStatus }); }
+      if (u.includes('stripe.com')) { stripeBodies.push(init.body); return Response.json({ id: 'cs_test_free', url: 'https://checkout.stripe.com/c/pay/cs_test_free' }); }
+      sent.push(JSON.parse(init.body));
+      return Response.json({ id: `email_${sent.length}` });
+    });
+  });
+  afterEach(() => { delete process.env.STRIPE_SECRET_KEY; delete process.env.STRIPE_WEBHOOK_SECRET; });
+
+  test('taken: 409, nothing sent, no Stripe call', async () => {
+    rdapStatus = 200;
+    const res = await post(free());
+    expect(res.status).toBe(409);
+    expect(((await res.json()) as { error: string }).error).toBe('That domain was just taken. Pick another one.');
+    expect(sent).toHaveLength(0);
+    expect(stripeBodies).toHaveLength(0);
+  });
+
+  test('unknown: never charged, and the order still reaches the studio to check by hand', async () => {
+    rdapStatus = 500;
+    const res = await post(free());
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true });
+    expect(stripeBodies).toHaveLength(0);
+    expect(sent[0].text).toContain("NOT PAID: the registry didn't answer");
+    expect(sent[1].text).toContain("We'll email you a secure payment link");
+  });
+
+  test('available + Stripe: one session for exactly the domain price, no promo codes', async () => {
+    const res = await post(free());
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true, url: 'https://checkout.stripe.com/c/pay/cs_test_free' });
+    expect(stripeBodies).toHaveLength(1);
+    expect(sent).toHaveLength(0);
+    const p = Object.fromEntries(new URLSearchParams(stripeBodies[0]));
+    expect(p.mode).toBe('payment');
+    expect(p['line_items[0][price_data][unit_amount]']).toBe(String(T.tlds.com.cents));
+    expect(p['line_items[0][price_data][product_data][name]']).toBe('Domain: riveraroofing.com');
+    expect(p['line_items[0][price_data][product_data][description]']).toBe('Registered for you for 1 year, at cost. Your website is free.');
+    expect(p['line_items[0][quantity]']).toBe('1');
+    expect(p.allow_promotion_codes).toBe('false');
+    expect(p.success_url).toBe('https://northbound-dev.com/domain-paid.html?session_id={CHECKOUT_SESSION_ID}');
+    expect(p['metadata[nb_kind]']).toBe('free-site');
+    expect(p['metadata[nb_due]']).toBe(String(T.tlds.com.cents));
+    expect(p['metadata[nb_domain]']).toBe('riveraroofing.com');
+    expect(p['metadata[nb_addon]']).toBe('Missed-call text back');
+    expect(Object.keys(p).some((k) => /promotion|nb_week|nb_balance/.test(k) && k !== 'allow_promotion_codes')).toBe(false);
+  });
+
+  test('a posted amount never changes the charge', async () => {
+    await post(free({ amount: '1', nb_due: '1', 'line_items[0][price_data][unit_amount]': '1' }));
+    expect(new URLSearchParams(stripeBodies[0]).get('line_items[0][price_data][unit_amount]')).toBe(String(T.tlds.com.cents));
+  });
+
+  test('metadata answers are clipped to 500 characters', async () => {
+    await post(free({ answers: 'x'.repeat(900) }));
+    expect(Array.from(new URLSearchParams(stripeBodies[0]).get('metadata[nb_answers]')!).length).toBe(500);
+  });
+
+  test('has_domain=1: two emails, no Stripe, no RDAP', async () => {
+    const res = await post(free({ has_domain: '1', domain: 'https://www.MyShop.co.uk/home' }));
+    expect(res.status).toBe(200);
+    expect(stripeBodies).toHaveLength(0);
+    expect(rdapCalls).toHaveLength(0);
+    expect(sent).toHaveLength(2);
+    expect(sent[0].text).toContain('myshop.co.uk');
+    expect(sent[1].to).toEqual(['jamie@example.com']);
+    expect(sent[1].text).toContain('free website');
+    expect(sent[1].text).not.toMatch(/7 days|\$/);
+    expect(sent[1].text).not.toContain('payment link');
+  });
+
+  test('Stripe not configured: email path, a payment link follows', async () => {
+    delete process.env.STRIPE_SECRET_KEY;
+    const res = await post(free());
+    expect(res.status).toBe(200);
+    expect(sent).toHaveLength(2);
+    expect(sent[0].text).toContain('NOT PAID');
+    expect(sent[1].text).toContain('payment link');
+    expect(sent[1].text).not.toMatch(/7 days|\$100/);
+  });
+
+  test('unsupported tld is refused before any lookup', async () => {
+    const res = await post(free({ domain: 'riveraroofing.io' }));
+    expect(res.status).toBe(422);
+    expect(rdapCalls).toHaveLength(0);
+    expect(stripeBodies).toHaveLength(0);
+  });
+
+  test('the old offer is untouched', async () => {
+    const res = await post(baseFields());
+    expect(res.status).toBe(200);
+    expect(stripeBodies).toHaveLength(1);
+    expect(new URLSearchParams(stripeBodies[0]).get('allow_promotion_codes')).toBe('true');
   });
 });

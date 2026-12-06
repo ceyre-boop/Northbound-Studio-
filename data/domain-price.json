@@ -1,0 +1,10 @@
+{
+  "checked": "2026-12-05",
+  "source": "Vercel registrar, 1-year purchase price",
+  "years": 1,
+  "tlds": {
+    "com": { "cents": 1190, "renewal_cents": 1190, "rdap": "https://rdap.verisign.com/com/v1/" },
+    "net": { "cents": 1350, "renewal_cents": 1350, "rdap": "https://rdap.verisign.com/net/v1/" },
+    "org": { "cents": 999, "renewal_cents": 1099, "rdap": "https://rdap.publicinterestregistry.org/rdap/" }
+  }
+}

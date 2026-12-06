@@ -1,46 +1,40 @@
 /* The homepage, and its two doors.
  *
- * Plans/DECISIONS.md #2: automations are the main product and the website is
- * the second offer, so the page leads with automations and its first door is
- * the "what slows you down" form. #21: no price anywhere but checkout, so
- * every "Start your site" door goes to checkout.html, the one page that
- * shows one. These specs pin both, and the two things found on the way: the
- * wordmark drawn in a cream that vanished on the cream page, and Buddy
- * paused by the reduced-motion setting on the one machine he is built on.
+ * Plans/DECISIONS.md #2: automations are the main product. The page says so
+ * first (what Northbound is, the bottleneck, what we build), and its way in
+ * is the free website (decided 2026-12-05), which leads to checkout. #21: no
+ * price anywhere but checkout, so every door to the free website goes to
+ * checkout.html, the one page that shows a figure. The other door is the
+ * "what slows you down" form. These specs pin both, and one thing found on
+ * the way: the wordmark drawn in a cream that vanished on the cream page.
+ * The hero itself (live Buddy, the four things) is pinned in home.spec.ts.
  */
 import { test, expect } from '@playwright/test';
 import { START_SITE_HREF } from '../js/config.js';
 
-test.describe('homepage — automations first, the site second', () => {
-  test('the hero leads with automations and its button opens the form', async ({ page }) => {
-    await page.goto('/');
-    await expect(page.locator('h1.hero-title')).toContainText('We automate');
-    await expect(page.locator('.hero-cta a')).toHaveText('Tell us what slows you down');
-    await expect(page.locator('.hero-cta a')).toHaveAttribute('href', '#contact');
-    await expect(page.locator('header a.btn')).toHaveAttribute('href', '#contact');
-    await expect(page.locator('.hero-note a')).toHaveText('start your site');
-  });
-
-  test('the automations section comes before the website offer', async ({ page }) => {
+test.describe('homepage — automations are the product, the free website is the door', () => {
+  test('what we build comes before the free website', async ({ page }) => {
     await page.goto('/');
     const order = await page.locator('main section[id]').evaluateAll((els) => els.map((e) => e.id));
-    expect(order.indexOf('automations')).toBeGreaterThanOrEqual(0);
-    expect(order.indexOf('automations')).toBeLessThan(order.indexOf('packages'));
-    const nav = await page.locator('.site-nav a').allTextContents();
-    expect(nav.indexOf('Automations')).toBeLessThan(nav.indexOf('Websites'));
+    for (const id of ['bottleneck', 'automations', 'free-website', 'contact']) expect(order, id).toContain(id);
+    expect(order.indexOf('automations')).toBeLessThan(order.indexOf('free-website'));
   });
 
-  test('every "Start your site" door goes to checkout, with or without JavaScript', async ({ page, browser }) => {
-    await page.goto('/');
-    const doors = page.locator('[data-start-site]');
-    expect(await doors.count()).toBeGreaterThanOrEqual(4);
-    for (const a of await doors.all()) await expect(a).toHaveAttribute('href', START_SITE_HREF);
+  test('every door to the free website goes to checkout, with or without JavaScript', async ({ page, browser }) => {
     expect(START_SITE_HREF).toBe('checkout.html');
+    // the "I want this" tiles add ?need=<their job> so checkout starts at question 2
+    const door = /^checkout\.html(\?need=(inbox|followups|scheduling|social|paperwork|site|other))?$/;
+    await page.goto('/');
+    const doors = page.locator('a[href*="checkout"]');
+    const n = await doors.count();
+    expect(await page.locator(`a[href="${START_SITE_HREF}"]`).count()).toBeGreaterThanOrEqual(4);
+    for (const a of await doors.all()) await expect(a).toHaveAttribute('href', door);
     expect(await page.locator('a[href^="mailto:colineyre"]').count()).toBe(0);
     const ctx = await browser.newContext({ javaScriptEnabled: false });
     const plain = await ctx.newPage();
     await plain.goto('/');
-    for (const a of await plain.locator('[data-start-site]').all()) await expect(a).toHaveAttribute('href', 'checkout.html');
+    await expect(plain.locator('a[href*="checkout"]')).toHaveCount(n);
+    for (const a of await plain.locator('a[href*="checkout"]').all()) await expect(a).toHaveAttribute('href', door);
     await ctx.close();
   });
 
@@ -52,12 +46,6 @@ test.describe('homepage — automations first, the site second', () => {
     for (const name of ['need', 'name', 'email', 'phone']) await expect(form.locator(`[name="${name}"]`)).toHaveAttribute('required', '');
     await expect(form.locator('[name="business"]')).toHaveCount(1);
     await expect(form.locator('[name="nb_hp_7"]')).toHaveCount(1);
-  });
-
-  test('the work is shown without a client name', async ({ page }) => {
-    await page.goto('/');
-    await expect(page.locator('#builds')).toContainText('A construction company');
-    await expect(page.locator('body')).not.toContainText('Keystone');
   });
 
   test('the wordmark is drawn in a colour that shows on the page', async ({ page }) => {
@@ -96,31 +84,8 @@ test.describe('homepage — automations first, the site second', () => {
   });
 });
 
-test.describe('homepage — Buddy', () => {
-  test('Buddy waves on arrival, and the pause control stops and restarts him', async ({ page }) => {
-    await page.goto('/');
-    const video = page.locator('.hero-video');
-    await expect.poll(() => video.evaluate((v: HTMLVideoElement) => !v.paused)).toBe(true);
-    const pause = page.locator('[data-hero-pause]');
-    await expect(pause).toHaveAttribute('aria-pressed', 'false');
-    await pause.click();
-    await expect(pause).toHaveAttribute('aria-pressed', 'true');
-    expect(await video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
-    await pause.click();
-    await expect(pause).toHaveAttribute('aria-pressed', 'false');
-    await expect.poll(() => video.evaluate((v: HTMLVideoElement) => !v.paused)).toBe(true);
-  });
-
-  test('the mp4 is offered first, so Safari never commits to the VP9 WebM it cannot reliably decode', async ({ page }) => {
-    await page.goto('/');
-    const types = await page.locator('.hero-video source').evaluateAll((els) => els.map((s) => (s as HTMLSourceElement).type));
-    expect(types[0]).toBe('video/mp4');
-    expect(types).toContain('video/webm');
-  });
-});
-
 test.describe('the questions, the counter and the landing pages wear the same clothes', () => {
-  for (const path of ['/build.html', '/checkout.html', '/account.html', '/account-received.html', '/order-paid.html', '/order-received.html']) {
+  for (const path of ['/build.html', '/checkout.html', '/account.html', '/account-received.html', '/order-paid.html', '/domain-paid.html', '/order-received.html']) {
     test(`${path}: the homepage's ground and wordmark, email instead of a phone number`, async ({ page }) => {
       await page.goto('/');
       const homeBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
@@ -143,44 +108,18 @@ test.describe('the questions, the counter and the landing pages wear the same cl
   });
 });
 
-test.describe('the website offer — one item, no price', () => {
-  test('one card, one button, the care plan beside it; no price and nothing from the old menu', async ({ page }) => {
+test.describe('the free website — free, and no price on the page', () => {
+  test('the offer says free, hosted free, the domain at cost; nothing from the old menu', async ({ page }) => {
     await page.goto('/');
-    const offer = page.locator('#packages');
-    await expect(offer.locator('.offer-card--site .offer-name')).toHaveText('The Northbound Site');
-    await expect(offer.locator('.offer-card--site .offer-price')).toContainText('Live in 7 days, or $100 off');
-    await expect(offer.locator('.offer-card--site .offer-terms')).toHaveText('Half to start, half at launch.');
-    await expect(offer.locator('.offer-card--site .offer-list li')).toHaveText([
-      'Up to 5 pages, built from our template around your business',
-      'Fast and phone-ready',
-      'Your domain connected. You buy it, we walk you through it and set it up.',
-      'Contact form and click-to-call',
-      "Revisions until you're happy with it",
-    ]);
-    await expect(offer.locator('.offer-card--care .offer-list li')).toHaveText([
-      'Hosting, security, updates',
-      'Small edits, up to 30 minutes a month',
-      "Cancel with 30 days' notice. Your words and photos stay yours.",
-    ]);
-    await expect(offer.locator('a.btn')).toHaveCount(1);
-    await expect(offer.locator('a.btn')).toHaveText('Start your site');
-    await expect(offer.locator('a.btn')).toHaveAttribute('href', START_SITE_HREF);
+    const offer = page.locator('#free-website');
+    await expect(offer.locator('h2')).toHaveText('Your website is on us.');
+    await expect(offer).toContainText('hosted free');
+    await expect(offer).toContainText('exactly what it costs us');
+    await expect(offer.locator('a[href="checkout.html"]')).toHaveCount(1);
+    await expect(offer.locator('a[href="sites.html"]')).toHaveCount(1);
 
     const body = await page.locator('body').innerText();
-    for (const gone of ['Beacon', 'Bearing', 'Engine', 'Cheap and Clean', 'founding', '$500', '$250', '$49', '$79']) expect(body, gone).not.toContain(gone);
-    // The guarantee is the only dollar figure the page may carry.
-    expect(body.match(/\$\s?\d[\d,.]*/g)?.every((m) => m === '$100') ?? true).toBe(true);
-  });
-
-  test('the care plan sits beside the site on desktop and under it on a phone, without overflow', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 844 });
-    await page.goto('/');
-    const box = async (sel: string) => (await page.locator(sel).boundingBox())!;
-    let site = await box('.offer-card--site'); let care = await box('.offer-card--care');
-    expect(care.x).toBeGreaterThan(site.x + site.width - 1);
-    await page.setViewportSize({ width: 390, height: 844 });
-    site = await box('.offer-card--site'); care = await box('.offer-card--care');
-    expect(care.y).toBeGreaterThan(site.y + site.height - 1);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    for (const gone of [/\bBeacon\b/, /\bBearing\b/, /\bEngine\b/, /Cheap and Clean/, /Keystone/, /care plan/i, /Live in 7 days/i, /\$100 off/, /Half to start/]) expect(body, String(gone)).not.toMatch(gone);
+    expect(body.match(/\$\s?\d[\d,.]*/g), 'a dollar figure on the homepage').toBeNull();
   });
 });

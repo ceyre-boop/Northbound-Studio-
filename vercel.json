@@ -108,7 +108,7 @@
   ],
   "functions": {
     "api/*.ts": {
-      "includeFiles": "data/price.json"
+      "includeFiles": "data/*price.json"
     }
   },
   "redirects": [

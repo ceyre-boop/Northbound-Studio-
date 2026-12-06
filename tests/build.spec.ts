@@ -312,7 +312,7 @@ test.describe('guided build — saved and restored', () => {
 });
 
 test.describe('guided build — into checkout', () => {
-  test('"Start your site" carries the spec into checkout, and checkout shows what they told us', async ({ page }) => {
+  test('"Start your site" carries the spec into checkout, in the hidden spec field', async ({ page }) => {
     await fresh(page);
     await walk(page, ROOFER);
     const href = await page.locator('#reserve').getAttribute('href');
@@ -321,31 +321,18 @@ test.describe('guided build — into checkout', () => {
     await page.locator('#reserve').click();
     await expect(page).toHaveURL(/checkout\.html\?s=1tc33ny5c/);
     await expect(page.locator('#spec')).toHaveValue(/^1tc33ny5c\.Rivera/);
-    await expect(page.locator('#build-card')).toBeVisible();
-    const parts = await page.locator('#build-parts li').allInnerTexts();
-    expect(parts).toContain('A custom site');
-    expect(parts).toContain('Booking flow');
-    await expect(page.locator('#build-extra')).toBeVisible();
-    await expect(page.locator('#build-extra')).toContainText('Quoted separately: Booking flow, Quote flow');
-    await expect(page.locator('#build-answers')).toContainText('Rivera Roofing');
-    await expect(page.locator('#build-card')).not.toContainText(OLD_MENU);
-    await expect(page.locator('#build-change')).toHaveAttribute('href', /build\.html\?s=1tc33ny5c/);
-    await expect(page.locator('.back')).toHaveAttribute('href', /build\.html\?s=/);
   });
 
-  test('a site-only build reaches checkout with nothing to quote separately', async ({ page }) => {
+  test('a site-only build reaches checkout with its code', async ({ page }) => {
     await fresh(page);
     await walk(page, SHOP);
     await page.locator('#reserve').click();
     await expect(page).toHaveURL(/checkout\.html\?s=1rc01mm2c/);
-    await expect(page.locator('#build-card')).toBeVisible();
-    expect(await page.locator('#build-parts li').allInnerTexts()).toEqual(['A custom site']);
-    await expect(page.locator('#build-extra')).toBeHidden();
+    await expect(page.locator('#spec')).toHaveValue(/^1rc01mm2c/);
   });
 
-  test('checkout without a spec shows no build card and carries no code', async ({ page }) => {
+  test('checkout without a spec carries no code', async ({ page }) => {
     await page.goto('/checkout.html');
-    await expect(page.locator('#build-card')).toBeHidden();
     await expect(page.locator('#spec')).toHaveValue('');
   });
 });

@@ -60,7 +60,7 @@ test.describe('templates — the page and the table agree', () => {
     await expect(page.locator('#atlas a.tpl-demo')).toHaveAttribute('href', '/demos/atlas');
     await expect(page.locator('#vector a.tpl-demo')).toHaveAttribute('href', '/demos/vector/');
     await page.goto('/');
-    await expect(page.locator('.site-nav a[href="templates.html"]')).toHaveCount(1);
+    // The homepage's header nav lists its own sections; the footer carries the other pages.
     await expect(page.locator('footer a[href="templates.html"]')).toHaveCount(1);
   });
 

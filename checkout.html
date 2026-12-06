@@ -3,38 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Checkout — Northbound Studio</title>
+<title>Your free website — Northbound Studio</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
-<!-- The two faces are self-hosted and preloaded so the first paint is in
-     them: a swap from a fallback face is a layout shift, and the build page
-     holds itself to zero. -->
 <link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <!--
-  THE COUNTER.
-
-  This page exists because "send a request into the abyss" is how every other
-  small-studio site ends, and it is why people don't believe anything will
-  happen. Here they see the one thing we sell, what it costs, and what
-  happens next. This is the only page on the site that shows a price, and the
-  price is not written in this file: it is read from data/price.json, the
-  same file /api/checkout charges from. Stripe is wired up: a validated order
-  becomes a Stripe Checkout Session and the visitor pays the deposit on
-  Stripe's hosted page. No card details touch this site.
-
-  JavaScript only fills in the amounts. With it off, the form still posts to
-  /api/checkout and the server prices it.
-
-  THE GUIDED BUILD. build.html sends people here with ?s=<code>.
-  js/checkout-build.js shows what they told us and carries the code in a
-  hidden field so the order emails can repeat it. The code decides nothing
-  about the price.
-
-  THE TWELVE ON THE HOMEPAGE arrive the same way — index.html's panels send
-  ?buy=<package>&s=<version-2 code> — and the build card lists exactly the
-  parts that were clicked, naming any the package does not cover.
+  THE QUESTIONNAIRE. A real form that posts to /api/checkout: with JavaScript
+  off it is one long page of fieldsets and still works. js/checkout-flow.js
+  adds the class "js" to <html> and turns it into one question at a time, with
+  a live "Your build" sheet beside it. No price is written in this file: the
+  domain price comes from /api/domain, the same table /api/checkout charges.
+  If that script never runs (blocked, failed to load, too old a browser),
+  "flow-on" is missing when the page finishes parsing, so "js" comes off
+  again and the plain form shows instead of an empty page.
 -->
+<script>(function (h) { h.classList.add('js'); document.addEventListener('DOMContentLoaded', function () { if (!h.classList.contains('flow-on')) h.classList.remove('js'); }); })(document.documentElement);</script>
 <!--
   THE WAY OUT. Twelve bands close over the page, left to right, and the next
   page opens from behind them. Twelve because that is how many things are on
@@ -126,99 +110,7 @@
     }, true);
   })();
 </script>
-<style>
-  @font-face { font-family: 'Fraunces'; src: url('fonts/fraunces.woff2') format('woff2'); font-weight: 400 600; font-display: swap; }
-  @font-face { font-family: 'Inter'; src: url('fonts/inter.woff2') format('woff2'); font-weight: 400 600; font-display: swap; }
-  /* The dream rebuild's tokens (css/dream.css): cream, espresso, taupe,
-     one dusty red. The old names are kept so the rules below read as
-     they always did; only the values changed. */
-  :root {
-    --ink: #ECEEF2; --ink-soft: #B4B9C2; --line: #3E434C; --bg: #1F2228;
-    --panel: #2B2F36; --accent: #9DBAF7; --accent-dark: #B5CCFA; --red: #9DBAF7; --taupe: #8B919C;
-    --display: 'Fraunces', Georgia, serif;
-    --body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
-    --mono: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
-    --gutter: clamp(20px, 5vw, 40px);
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: var(--body); color: var(--ink); background: var(--bg); line-height: 1.6; -webkit-font-smoothing: antialiased; }
-  a { color: inherit; }
-  .wrap { max-width: 720px; margin: 0 auto; padding: 0 var(--gutter); }
-  .site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 22px 10px; max-width: 1080px; }
-  .brand { display: inline-flex; }
-  .brand img { display: block; height: 22px; width: auto; }
-  .mail-link { display: inline-flex; align-items: center; min-height: 40px; padding: 8px 18px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 14px; font-weight: 500; text-decoration: none; white-space: nowrap; transition: transform .35s cubic-bezier(.22, 1, .36, 1), background .35s cubic-bezier(.22, 1, .36, 1); }
-  .mail-link:hover { transform: translateY(-2px); background: var(--accent-dark); }
-  .mail-short { display: none; }
-  /* The address does not fit beside the wordmark at 390px; the pill says
-     what it does instead, and the href still carries the address. */
-  @media (max-width: 560px) { .mail-long { display: none; } .mail-short { display: inline; } }
-  /* Syne at weight 800 runs wide: "Northbound Studio" plus the phone pill
-     overflow at 390px on one line (pre-existing, same fix as index.html). */
-  @media (max-width: 480px) {
-    .site-header .wrap { flex-wrap: wrap; row-gap: 10px; }
-    /* Three nested paddings left the add-on text ~160px wide at 390px. The
-       price is already in each add-on's title, so the separate column goes. */
-    .card { padding: 18px; }
-    .addon { padding: 14px; }
-    .addon .p { display: none; }
-  }
-
-  main { padding: clamp(32px, 6vw, 64px) 0 80px; }
-  h1 { font-family: var(--display); font-weight: 500; font-size: clamp(28px, 4.5vw, 40px); letter-spacing: -0.01em; margin: 0 0 6px; }
-  .step { font-family: var(--mono); font-weight: 600; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 18px; }
-
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 24px; margin-bottom: 18px; }
-  .line { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; }
-  .line h2 { font-family: var(--display); font-weight: 500; font-size: 22px; margin: 0; }
-  .line .amt { font-family: var(--display); font-size: 22px; white-space: nowrap; }
-  .line .amt span { font-family: var(--body); font-size: 13px; color: var(--ink-soft); }
-  .desc { color: var(--ink-soft); margin: 6px 0 0; }
-  .includes { margin: 14px 0 0; padding-left: 1.1em; color: var(--ink-soft); font-size: 15px; }
-  .includes li { margin-bottom: 5px; }
-
-  .addon { display: flex; gap: 14px; align-items: flex-start; padding: 18px; border: 1px solid var(--line); border-radius: 12px; margin-top: 14px; background: var(--panel); cursor: pointer; }
-  .addon[hidden] { display: none; }
-  .addon input { margin-top: 4px; width: 20px; height: 20px; accent-color: var(--accent); flex: none; }
-  .addon > span:not(.p) { flex: 1 1 auto; min-width: 0; }  /* the text column was shrinking to a third of the row at 390px, leaving the price alone on the right */
-  .addon .t { font-weight: 700; display: block; }
-  .addon .d { color: var(--ink-soft); font-size: 15px; }
-  .addon .p { font-family: var(--display); white-space: nowrap; margin-left: auto; }
-
-
-  .totals { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 16px; }
-  .totals .row { display: flex; justify-content: space-between; color: var(--ink-soft); }
-  /* .totals .row's own display:flex outranks the plain [hidden] UA rule
-     (two classes beat one attribute), so a hidden row rendered anyway —
-     pre-existing, caught while testing the monthly row's visibility here. */
-  .totals .row[hidden] { display: none; }
-  .totals .row.total { color: var(--ink); font-weight: 700; font-size: 19px; margin-top: 8px; }
-  .totals .row.total .v { font-family: var(--display); font-size: 24px; }
-  .then { font-size: 14px; color: var(--ink-soft); margin-top: 6px; }
-
-  .field { display: grid; gap: 6px; margin: 0 0 14px; }
-  .field label { font-family: var(--mono); font-weight: 600; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
-  .field input, .field textarea { padding: 13px 15px; border: 1px solid var(--line); border-radius: 10px; font-family: inherit; font-size: 16px; min-height: 46px; }
-  .field input:focus, .field textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
-  .field textarea { resize: vertical; }
-
-  .pause { margin: 0 0 22px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
-  .pause h2 { font-family: var(--display); font-weight: 500; font-size: 20px; margin: 0 0 6px; }
-  .pause-lede { color: var(--ink-soft); font-size: 15px; margin: 0 0 16px; }
-  .pay { width: 100%; min-height: 54px; border: none; border-radius: 999px; background: var(--accent); color: var(--bg); font-family: inherit; font-weight: 500; font-size: 17px; cursor: pointer; transition: transform .35s cubic-bezier(.22, 1, .36, 1), background .35s cubic-bezier(.22, 1, .36, 1); }
-  .pay:hover { background: var(--accent-dark); transform: translateY(-2px); }
-  .reassure { font-size: 13px; color: var(--ink-soft); margin: 12px 0 0; }
-  .reassure strong { color: var(--ink); }
-  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-  .back { display: inline-block; margin-bottom: 18px; font-size: 14px; color: var(--ink-soft); }
-  .build-card[hidden] { display: none; }
-  .build-card h2 { font-family: var(--display); font-weight: 500; font-size: 18px; margin: 0 0 8px; }
-  .build-card .parts { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 15px; }
-  .build-card .parts li::before { content: '·'; color: var(--red); margin-right: 8px; font-weight: 700; }
-  .build-card .answers { margin: 12px 0 0; font-size: 14px; color: var(--ink-soft); }
-  .build-card .change { display: inline-block; margin-top: 12px; font-size: 14px; }
-  .totals .row.balance { margin-top: 4px; }
-</style>
+<link rel="stylesheet" href="css/checkout.css">
 </head>
 <body>
 
@@ -230,131 +122,102 @@
 </header>
 
 <main>
-  <div class="wrap">
-    <a class="back" href="/#packages">← Back to the offer</a>
-    <p class="step">Step 1 of 2 · your order</p>
-    <h1>The Northbound Site</h1>
+  <div class="layout">
+    <div class="col">
+      <div class="progress js-only" aria-hidden="true"><i id="bar"></i></div>
+      <p class="kicker js-only" id="kicker"></p>
+      <h1 class="nojs">Your free website</h1>
+      <p class="lead nojs">The website is free. Hosting is free. There is no monthly fee. Tell us a little and we will be in touch by email.</p>
 
-    <section class="card build-card" id="build-card" hidden aria-label="What you told us">
-      <h2>What you told us</h2>
-      <ul class="parts" id="build-parts"></ul>
-      <p class="answers" id="build-extra" hidden></p>
-      <p class="answers" id="build-answers"></p>
-      <a class="change" id="build-change" href="build.html">Change it</a>
-    </section>
-
-    <!--
-      THE PRICE. Not written in this file. It is fetched from data/price.json,
-      the same file api/checkout.ts charges from, and filled into the
-      [data-price] elements below. This page is the only place on the site a
-      price is shown. With JavaScript off the amounts read "shown on the next
-      step": Stripe's page states the exact deposit before any card is
-      entered, so nobody pays a number they have not seen.
-    -->
-    <form class="card" method="post" action="/api/checkout" id="order">
-      <input type="hidden" name="buy" value="site">
-      <input type="hidden" name="spec" value="" id="spec">
-
-      <div class="pause">
-        <h2>Before you pay, pause.</h2>
-        <p class="pause-lede">Think about this purchase for a minute. We'd rather build the site you actually need. All three are optional.</p>
-        <p class="field"><label for="f-why-not">Every reason you don't need us to build this</label><textarea id="f-why-not" name="why_not" rows="3" maxlength="500"></textarea></p>
-        <p class="field"><label for="f-benefit">What will it actually bring you and your business?</label><textarea id="f-benefit" name="benefit" rows="3" maxlength="500"></textarea></p>
-        <p class="field"><label for="f-why-us">Why are you coming to Northbound?</label><textarea id="f-why-us" name="why_us" rows="2" maxlength="500"></textarea></p>
-        <p class="reassure pause-note">We read every word of this before we start your build, and it shapes what we make.</p>
-      </div>
-
-      <div class="line">
-        <h2>The Northbound Site</h2>
-        <p class="amt"><span data-price="setup">Shown on the next step</span></p>
-      </div>
-      <p class="desc">Your business online, live in 7 days or $100 off.</p>
-      <ul class="includes">
-        <li>Up to 5 pages, built from our template around your business</li>
-        <li>Fast and phone-ready</li>
-        <li>Your domain connected (you buy it; we walk you through it and set it up)</li>
-        <li>Contact form and click-to-call</li>
-        <li>Revisions until you're happy with it</li>
-      </ul>
-
-      <div class="line" style="margin-top:22px">
-        <h2>Care plan</h2>
-        <p class="amt"><span data-price="care">Shown on the next step</span></p>
-      </div>
-      <p class="desc">Starts the day your site goes live. Nothing for it is charged today.</p>
-      <ul class="includes">
-        <li>Hosting, security and updates</li>
-        <li>Small edits, up to 30 minutes a month</li>
-        <li>Cancel with 30 days' notice. Your words and photos stay yours.</li>
-      </ul>
-
-      <!--
-        Three numbers, and they are not the same number. Half is charged now,
-        half at launch, and the care plan starts at launch. A combined
-        "total" would not match what api/checkout.ts bills today.
-      -->
-      <div class="totals">
-        <div class="row total"><span>Due today (deposit)</span><span class="v" id="total" data-price="deposit">Shown on the next step</span></div>
-        <div class="row balance" id="balance-row"><span>Then at launch</span><span class="v" id="balance" data-price="balance">Shown on the next step</span></div>
-        <div class="row" id="monthly-row"><span>Then monthly, from launch</span><span class="v" id="monthly" data-price="care-row">Shown on the next step</span></div>
-        <p class="then" id="then">If you cancel before we start building, your deposit is refunded in full. The 7-day clock starts when we have your info, and it counts the days we are working, not the days we are waiting on you.</p>
-      </div>
-
-      <div style="margin-top:24px">
-        <p class="field"><label for="f-name">Your name</label><input id="f-name" name="name" type="text" autocomplete="name" required></p>
-        <p class="field"><label for="f-business">Business name</label><input id="f-business" name="business" type="text" autocomplete="organization" required></p>
-        <p class="field"><label for="f-email">Email for the receipt</label><input id="f-email" name="email" type="email" autocomplete="email" required></p>
-        <p class="field"><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required></p>
+      <form id="order" method="post" action="/api/checkout" novalidate>
+        <input type="hidden" name="buy" value="free-site">
+        <input type="hidden" name="spec" id="spec" value="">
         <p class="hp" aria-hidden="true"><label for="f-hp7">Leave this empty</label><input id="f-hp7" name="nb_hp_7" type="text" autocomplete="new-password" tabindex="-1"></p>
-        <button class="pay" type="submit">Continue to secure payment</button>
-        <p class="reassure">No card details are entered on this site. The next step takes you to Stripe to pay the deposit securely. Nothing is charged until you complete payment there.</p>
+
+        <fieldset class="step" id="s-need" data-id="need">
+          <legend><h2 class="q" id="q-need" tabindex="-1">What's eating your week?</h2></legend>
+          <div class="opts js-only" id="need-opts" role="radiogroup" aria-labelledby="q-need"></div>
+          <div class="field nojs"><label for="f-answers">Tell us in a few words</label><textarea id="f-answers" name="answers" rows="3" maxlength="1200"></textarea></div>
+        </fieldset>
+
+        <fieldset class="step js-only" id="s-f1" data-id="f1">
+          <legend><h2 class="q" id="q-f1" tabindex="-1"></h2></legend>
+          <div class="body" id="f1-body"></div>
+        </fieldset>
+
+        <fieldset class="step js-only" id="s-f2" data-id="f2">
+          <legend><h2 class="q" id="q-f2" tabindex="-1"></h2></legend>
+          <div class="body" id="f2-body"></div>
+        </fieldset>
+
+        <fieldset class="step" id="s-domain" data-id="domain">
+          <legend><h2 class="q" id="q-domain" tabindex="-1"><span class="js-only">Your website is free. Do you already have a domain?</span><span class="nojs">Your domain</span></h2></legend>
+          <p class="hint">Hosting is free too, and there is no monthly fee.</p>
+          <div class="opts js-only" id="mode-opts" role="radiogroup" aria-labelledby="q-domain"></div>
+          <div class="field nojs"><label class="check"><input type="checkbox" name="has_domain" value="1"> I already own this domain</label></div>
+          <div class="panel" id="panel-own">
+            <div class="field">
+              <label for="domain">Your domain</label>
+              <input id="domain" name="domain" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" maxlength="80" placeholder="yourbusiness.com">
+              <small class="nojs">Need one? Type the name you want, like yourbusiness.com (.com, .net or .org). We register it for you for one year at exactly what it costs us, and you pay that on the next page.</small>
+              <small class="js-only" id="own-hint">Nothing to pay. Type it the way you'd say it, like yourbusiness.com.</small>
+            </div>
+          </div>
+          <div class="panel js-only" id="panel-need" hidden>
+            <p class="hint">We register it for you for one year at exactly what it costs us. We make nothing on it. You pay that on the next page, through Stripe.</p>
+            <div class="field">
+              <label for="dom-q">Your business name</label>
+              <input id="dom-q" type="text" autocomplete="organization" autocapitalize="none" spellcheck="false" maxlength="80" placeholder="Rivera Roofing" aria-describedby="dom-status">
+            </div>
+            <p class="status" id="dom-status" aria-live="polite"></p>
+            <div class="opts doms" id="dom-results" role="radiogroup" aria-label="Domain names"></div>
+          </div>
+        </fieldset>
+
+        <fieldset class="step" id="s-addon" data-id="addon">
+          <legend><h2 class="q" id="q-addon" tabindex="-1"><span class="js-only" id="addon-q">Want us to quote an automation too?</span><span class="nojs">An automation?</span></h2></legend>
+          <div class="field nojs"><label for="f-addon">Want a quote on an automation too? Say which (optional)</label><input id="f-addon" name="addon" type="text" maxlength="120"></div>
+          <div class="opts js-only" id="addon-opts" role="radiogroup" aria-labelledby="q-addon"></div>
+          <p class="hint">Automations are quoted separately. Nothing for them is charged at checkout.</p>
+        </fieldset>
+
+        <fieldset class="step" id="s-contact" data-id="contact">
+          <legend><h2 class="q" id="q-contact" tabindex="-1">Who should we write to?</h2></legend>
+          <div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" type="text" autocomplete="name" required></div>
+          <div class="field"><label for="f-business">Business name</label><input id="f-business" name="business" type="text" autocomplete="organization" required></div>
+          <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
+          <div class="field"><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required></div>
+        </fieldset>
+
+        <fieldset class="step js-only" id="s-review" data-id="review">
+          <legend><h2 class="q" id="q-review" tabindex="-1">Look right?</h2></legend>
+          <dl class="review" id="review-list"></dl>
+          <p class="hint" id="pay-note"></p>
+        </fieldset>
+
+        <p class="msg" id="msg" role="status" aria-live="polite"></p>
+
+        <div class="actions">
+          <button type="button" class="ghost js-only" id="back">Back</button>
+          <button type="button" class="go js-only" id="next">Continue</button>
+          <button type="submit" class="go nojs" id="send">Send my order</button>
+        </div>
+        <p class="fine nojs">Your website is free. If you need a domain, you pay for it on the next page, through Stripe. Automations are quoted separately and never charged here.</p>
+      </form>
+    </div>
+
+    <aside class="sheet js-only" id="sheet" aria-label="Your build">
+      <button type="button" class="sheet-toggle" id="sheet-toggle" aria-expanded="false" aria-controls="sheet-body">
+        <span class="sheet-name">Your build</span><span class="sheet-peek" id="sheet-peek"></span><span class="chev" aria-hidden="true"></span>
+      </button>
+      <div class="sheet-body" id="sheet-body">
+        <h2 class="sheet-title">Your build</h2>
+        <dl id="sheet-list"></dl>
       </div>
-    </form>
+    </aside>
   </div>
 </main>
 
-<script>
-  /* The amounts shown here are a convenience only. They are read from
-     data/price.json, the file the server charges from; the form posts no
-     amount, and nothing a visitor can edit decides what they pay. */
-  (function () {
-    var money = function (n) { return '$' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
-    var set = function (name, text) {
-      document.querySelectorAll('[data-price="' + name + '"]').forEach(function (el) { el.textContent = text; });
-    };
-    fetch('data/price.json', { cache: 'no-store' })
-      .then(function (r) { if (!r.ok) throw new Error('price ' + r.status); return r.json(); })
-      .then(function (p) {
-        var setup = Math.round(p.setup * 100);
-        var deposit = Math.round(setup * p.deposit_ratio);
-        if (!(setup > 0) || !(deposit > 0) || !(p.care_monthly > 0)) throw new Error('price out of range');
-        set('setup', money(setup / 100));
-        set('deposit', money(deposit / 100));
-        set('balance', money((setup - deposit) / 100));
-        set('care', money(p.care_monthly) + '/mo');
-        set('care-row', money(p.care_monthly));
-        document.documentElement.setAttribute('data-price-week', p.week);
-      })
-      .catch(function () { /* the fallback text stays: Stripe shows the amount before any card is entered */ });
-  })();
-</script>
-<script>
-  /* Arrived from a sample site (sites.html, sites/*.html, the two concept builds): note which one on the
-     order, in "Why are you coming to Northbound?", which the order email carries. Only when it's empty. */
-  (function () {
-    var names = {
-      plumber: 'Ledge Line Plumbing (plumber)', hvac: 'Northstar Heating & Air (heating and cooling)',
-      electrician: 'Brightwire Electric (electrician)', cleaner: 'Fresh Nest Cleaning (house cleaning)',
-      landscaper: 'Greenfield Lawn & Landscape (lawn and landscaping)', bakery: 'Morning Crumb Bakery (bakery and café)',
-      salon: 'Velvet Chair Salon (hair salon)', atlas: 'Atlas (trades site with booking)', vector: 'Vector (small shop with a cart)'
-    };
-    var d = new URLSearchParams(location.search).get('demo');
-    if (!d || !Object.prototype.hasOwnProperty.call(names, d)) return;
-    var why = document.getElementById('f-why-us');
-    if (why && !why.value) why.value = 'I would like the ' + names[d] + ' sample site as my starting point.';
-  })();
-</script>
-<script type="module" src="js/checkout-build.js"></script>
-
+<script type="module" src="js/checkout-flow.js"></script>
 </body>
 </html>

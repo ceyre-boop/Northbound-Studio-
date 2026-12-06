@@ -235,3 +235,33 @@ describe('checkout to webhook, joined up', () => {
     expect(errSpy.mock.calls.some((c) => String(c[0]).includes('amount mismatch'))).toBe(false);
   });
 });
+
+describe('the webhook, free-site orders', () => {
+  const FREE = {
+    nb_kind: 'free-site', nb_name: 'Jamie Rivera', nb_business: 'Rivera Roofing', nb_phone: '5551234567', nb_email: 'jamie@example.com',
+    nb_domain: 'riveraroofing.com', nb_due: '1190', nb_addon: 'Missed-call text back', nb_answers: 'Trade: roofing',
+  };
+
+  test('a paid free-site session emails the studio to register the domain and tells the customer', async () => {
+    const res = await webhookPOST(signed(completed(FREE, 1190)));
+    expect(res.status).toBe(200);
+    const [studio, customer] = emails();
+    expect(studio.subject).toBe('Paid: domain riveraroofing.com — Rivera Roofing');
+    expect(studio.text.split('\n')[0]).toBe('Register riveraroofing.com for 1 year.');
+    expect(studio.text).toContain('Paid: $11.90\n');
+    expect(studio.text).toContain('Missed-call text back');
+    expect(studio.text).toContain('Trade: roofing');
+    expect(customer.to).toEqual(['jamie@example.com']);
+    expect(customer.text).toContain('riveraroofing.com');
+    expect(customer.text).toContain('Your website is free');
+    expect(customer.text).toContain('in touch by email');
+    expect(customer.text).not.toMatch(/7-day|deposit/i);
+    expect(errSpy.mock.calls.some((c) => String(c[0]).includes('amount mismatch'))).toBe(false);
+  });
+
+  test('an amount that differs from nb_due is logged, and the email shows what Stripe took', async () => {
+    await webhookPOST(signed(completed(FREE, 100)));
+    expect(errSpy.mock.calls.some((c) => String(c[0]).includes('amount mismatch'))).toBe(true);
+    expect(emails()[0].text).toContain('Paid: $1.00 (we asked $11.90: check Stripe before registering)');
+  });
+});

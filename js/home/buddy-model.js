@@ -1,21 +1,21 @@
 /* js/home/buddy-model.js — the real Buddy, rigged and moving.
  *
- * brand/3d/buddy.glb is Colin's Buddy (brand-src/buddy/animationsss.obj,
- * converted by scripts/buddy-obj-to-glb.ts): a rigid-part robot with a ball
- * at every joint, plus his desk, chair, keyboard, monitor and mug. The file
- * holds one pose; the motion is made here. Each part is hung on a pivot at
- * its joint's ball, and the limbs are solved with two-bone IK against real
- * targets, so his hands land on his own keyboard and his feet stay planted:
+ * brand/3d/buddy.glb is the artist's Buddy (Robot_typeA), rebuilt from the
+ * artist's renders by brand-src/buddy/build_buddy.py: rigid armour parts,
+ * each named for the joint it rides on. The file holds one pose, standing
+ * with his arms down; the motion is made here. Each part is hung on a pivot
+ * at its joint, and the limbs are solved with two-bone IK against real
+ * targets, so his feet stay planted and his hands land where they are sent:
  *
  *   const buddy = await loadBuddy(T, loader);
  *   buddy.object        Buddy (origin between his feet, facing +Z)
- *   buddy.props         desk, keyboard, monitor, mug and chair, rotated so the
- *                       desk is in front of him (+Z); buddy.chair moves alone
- *   buddy.pose({ t, sit, walk, phase })   same contract as the old graybox
- *   buddy.STRIDE, buddy.HEIGHT, buddy.screen, buddy.screenGlow
+ *   buddy.pose({ t, sit, walk, phase, look, wave, waveT })
+ *   buddy.STRIDE, buddy.HEIGHT, buddy.joints
+ *   buddy.props, buddy.chair, buddy.screen, buddy.screenGlow
  *
- * The file's own layout puts the desk at Buddy's side (+X); turning the
- * props -90° about Y puts it in front of him, which is how he sits to type.
+ * The last four are for parts named prop_* (the old model's desk, chair and
+ * monitor, which stood at his side, +X, and are turned -90° about Y to put
+ * the desk in front of him). This model has none, so they are empty.
  */
 
 export async function loadBuddy(T, loader, url = '/brand/3d/buddy.glb') {
@@ -178,9 +178,9 @@ export async function loadBuddy(T, loader, url = '/brand/3d/buddy.glb') {
       // Standing: hands hang a little forward of the hips. Walking: they swing
       // against the legs.
       const shoulderP = rigPos(J['shoulder_' + s], new T.Vector3());
-      const hangHand = new T.Vector3(side * 0.33, shoulderP.y - 0.68, 0.06);
-      const swing = Math.cos(ph + Math.PI) * 0.22;
-      const walkHand = new T.Vector3(side * 0.31, shoulderP.y - 0.66, 0.05 + swing);
+      const hangHand = new T.Vector3(side * 0.44, shoulderP.y - 0.975, 0.07);
+      const swing = Math.cos(ph + Math.PI) * 0.2;
+      const walkHand = new T.Vector3(side * 0.43, shoulderP.y - 0.94, 0.06 + swing);
       let hand = mix(mix(hangHand, walkHand, walk), keyHand, sit);
       let elbowPole = shoulderP.clone().add(new T.Vector3(side * 0.9, -0.3, -0.9));
       // Waving (left hand only): the hand up beside the head, swinging side
@@ -188,18 +188,27 @@ export async function loadBuddy(T, loader, url = '/brand/3d/buddy.glb') {
       const w = s === 'L' ? wave : 0;
       const sw = Math.sin(waveT * 8.5);
       if (w > 0) {
-        const waveHand = shoulderP.clone().add(new T.Vector3(side * (0.36 + sw * 0.1), 0.42, 0.2));
+        const waveHand = shoulderP.clone().add(new T.Vector3(side * (0.33 + sw * 0.09), 0.34, 0.17));
         hand = mix(hand, waveHand, w);
         elbowPole = mix(elbowPole, shoulderP.clone().add(new T.Vector3(side * 1.2, -1.0, 0.3)), w);
       }
       twoBone(J['shoulder_' + s], J['elbow_' + s], rest['upper' + s], rest['fore' + s], hand, elbowPole);
       // Palms down on the keys; relaxed and inward when not typing. Waving,
-      // the hand follows the forearm up, palm out, with a flick of the wrist.
+      // the fingers run up the forearm and the palm, which hangs facing his
+      // thigh, turns to face you, the wrist wagging side to side.
       const qType = qFrom(-0.25, 0, side * 0.1);
       const qRest = qFrom(0, 0, 0).slerp(qType, sit);
       if (w > 0) {
-        const qWave = rigQuat(J['elbow_' + s], new T.Quaternion()).multiply(qFrom(0, 0, sw * 0.35));
-        qRest.slerp(qWave, w);
+        const d0 = piv['wrist_' + s].clone().sub(piv['elbow_' + s]).normalize();
+        const n0 = new T.Vector3(-side, 0, 0).addScaledVector(d0, side * d0.x).normalize();
+        const d1 = rigPos(J['wrist_' + s], new T.Vector3()).sub(rigPos(J['elbow_' + s], new T.Vector3())).normalize();
+        const n1 = new T.Vector3(0, 0, 1).addScaledVector(d1, -d1.z).normalize();
+        d1.applyAxisAngle(n1, sw * 0.35);
+        // Fingers onto d1, then roll about d1 until the palm lands on n1.
+        const qA = new T.Quaternion().setFromUnitVectors(d0, d1);
+        const n0a = n0.applyQuaternion(qA);
+        const roll = Math.atan2(new T.Vector3().crossVectors(n0a, n1).dot(d1), n0a.dot(n1));
+        qRest.slerp(new T.Quaternion().setFromAxisAngle(d1, roll).multiply(qA), w);
       }
       netRotation(J['wrist_' + s], qRest);
     }

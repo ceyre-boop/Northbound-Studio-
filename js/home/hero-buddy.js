@@ -38,7 +38,7 @@ if (!hero || !stage) throw new Error('hero-buddy: missing .hero or .hero-stage')
 // metres (origin between his feet).
 const DIST = 7, YC = 1.35;
 const WINDOW = { x0: -1.1, x1: 1.1, y0: -0.05, y1: 2.4 };
-const HEAD_Y = 2.06;                                   // his eyes, measured
+const HEAD_Y = 2.14;                                   // his eyes, measured
 
 const canvas = document.createElement('canvas');
 canvas.className = 'hero-canvas';
@@ -259,7 +259,7 @@ async function start() {
     eyes.geometry.translate(-c.x, -c.y, -c.z);
     eyes.position.add(c.multiply(eyes.scale).applyQuaternion(eyes.quaternion));
     eyeHome = eyes.position.clone();
-    eyeScaleY = eyes.scale.y;                        // the model is exported at 0.066, not 1
+    eyeScaleY = eyes.scale.y;                        // the compressed model stores parts scaled, not at 1
   }
   buddy.object.traverse((o) => {
     const m = o.isMesh && o.material;

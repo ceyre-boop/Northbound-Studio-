@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "measuredAt": "2026-12-03T04:32:22.525Z",
-  "commit": "b6951cf",
-  "codeCommit": "be3b034",
+  "measuredAt": "2026-12-06T05:20:32.328Z",
+  "commit": "b235ce7",
+  "codeCommit": "b235ce7",
   "url": "https://northbound-dev.com/studio.html",
   "harness": {
     "cpuThrottleRate": 4,
@@ -20,28 +20,28 @@
   "frame": {
     "p50Ms": 8.3,
     "p95Ms": 9.3,
-    "p99Ms": 33.4,
-    "samples": 788
+    "p99Ms": 34.1,
+    "samples": 787
   },
   "acts": {
     "northlight": {
       "label": "Northlight",
       "p50Ms": 0,
-      "p95Ms": 0.2
+      "p95Ms": 0.1
     },
     "drift": {
       "label": "Drift",
-      "p50Ms": 0,
-      "p95Ms": 0.8
+      "p50Ms": 0.1,
+      "p95Ms": 0.7
     },
     "solution": {
       "label": "Solution",
       "p50Ms": 0,
-      "p95Ms": 0.5
+      "p95Ms": 0.6
     },
     "offerings": {
       "label": "The offerings",
-      "p50Ms": 0,
+      "p50Ms": 0.1,
       "p95Ms": 0.6
     }
   },
@@ -55,13 +55,13 @@
     {
       "key": "lcp4g",
       "label": "LCP — regular 4G (9 Mbps / 85ms RTT), 4x CPU",
-      "detail": "628ms (samples: 764, 628, 508)",
+      "detail": "512ms (samples: 712, 512, 508)",
       "pass": true
     },
     {
       "key": "lcpSlow4g",
       "label": "LCP — slow 4G (1.6 Mbps / 150ms RTT), 4x CPU",
-      "detail": "952ms (samples: 952, 924, 1028)",
+      "detail": "992ms (samples: 992, 964, 992)",
       "pass": true
     },
     {
@@ -73,19 +73,19 @@
     {
       "key": "fpsMedian",
       "label": "FPS — median at 4x CPU, 390x844",
-      "detail": "120fps (samples: 118, 120, 120, 120, 120, 120)",
+      "detail": "120fps (samples: 120, 120, 120, 120, 120, 121)",
       "pass": true
     },
     {
       "key": "fpsMin",
       "label": "FPS — minimum at 4x CPU, 390x844",
-      "detail": "118fps",
+      "detail": "120fps",
       "pass": true
     },
     {
       "key": "jsBytes",
       "label": "JS bytes gzipped over the wire",
-      "detail": "92.3 KB",
+      "detail": "92.2 KB",
       "pass": true
     },
     {
@@ -115,30 +115,30 @@
   ],
   "report": {
     "tti": {
-      "fcp": 492,
-      "tti": 1407.5999999940395,
+      "fcp": 404,
+      "tti": 1485.4000000357628,
       "longtaskCount": 1
     },
     "scrollLongTasks": {
       "count": 2,
-      "totalMs": 385,
-      "windowMs": 3540.2999999821186
+      "totalMs": 413,
+      "windowMs": 3834.399999976158
     },
     "programsBeforeFCP": {
-      "fcp": 432,
+      "fcp": 464,
       "total": 3,
       "beforeFCP": 0,
       "programs": [
         {
-          "time": 701.7000000178814,
+          "time": 709.8000000119209,
           "type": "WebGL2RenderingContext"
         },
         {
-          "time": 748.9000000059605,
+          "time": 770,
           "type": "WebGL2RenderingContext"
         },
         {
-          "time": 749.8000000119209,
+          "time": 770.6999999880791,
           "type": "WebGL2RenderingContext"
         }
       ]

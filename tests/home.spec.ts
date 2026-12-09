@@ -92,7 +92,7 @@ test.describe('the hero: four things', () => {
     await expect(page.locator('.hero-poster')).toBeVisible();
     await expect(page.locator('h1.hero-title')).toBeVisible();
     await expect(page.locator('.hero a.hero-cta')).toBeVisible();
-    await expect(page.locator('.hero canvas')).toHaveCount(0);
+    await expect(page.locator('.hero canvas.hero-canvas')).toHaveCount(0);
   });
 });
 
@@ -125,7 +125,7 @@ test.describe('who gets the live Buddy', () => {
       await page.goto(BASE + '/', { waitUntil: 'networkidle' });
       await expect(page.locator('html')).not.toHaveClass(/\bhero3d\b/);
       await expect(page.locator('.hero-poster')).toBeVisible();
-      await expect(page.locator('.hero canvas')).toHaveCount(0);
+      await expect(page.locator('.hero canvas.hero-canvas')).toHaveCount(0);
       expect(fetched).toEqual([]);
     });
   }
@@ -134,7 +134,7 @@ test.describe('who gets the live Buddy', () => {
     const fetched = watchFiles(page);
     await page.goto('/', { waitUntil: 'networkidle' });
     await expect(page.locator('html')).not.toHaveClass(/\bhero3d\b/);
-    await expect(page.locator('.hero canvas')).toHaveCount(0);
+    await expect(page.locator('.hero canvas.hero-canvas')).toHaveCount(0);
     expect(fetched).toEqual([]);
   });
 
@@ -149,6 +149,32 @@ test.describe('who gets the live Buddy', () => {
     const a = await page.evaluate(() => (window as any).NB_HERO.frames);
     await page.waitForTimeout(1500);
     expect(await page.evaluate(() => (window as any).NB_HERO.frames), 'frames drawn with nobody moving').toBe(a);
+  });
+
+  /* The system he runs (js/home/hero-system.js) is a flat canvas for everyone:
+     it plays its intro once, then only moves when the visitor does (WCAG 2.2.2). */
+  test('the system around him plays once, then holds still', async ({ page }, info) => {
+    test.skip(info.project.name === 'desktop-reduced', 'phone and desktop');
+    await page.goto('/', { waitUntil: 'load' });
+    await expect(page.locator('.hero canvas.hero-system')).toHaveCount(1);
+    await page.waitForFunction(() => (window as any).NB_SYSTEM?.state === 'settled', null, { timeout: 12_000, polling: 250 });
+    expect(await page.evaluate(() => (window as any).NB_SYSTEM.handled), 'no work reached Buddy in the intro').toBeGreaterThan(0);
+    const a = await page.evaluate(() => (window as any).NB_SYSTEM.frames);
+    await page.waitForTimeout(1500);
+    expect(await page.evaluate(() => (window as any).NB_SYSTEM.frames), 'the system kept drawing with nobody moving').toBe(a);
+  });
+
+  test('reduced motion: the system is one still frame', async ({ browser }, info) => {
+    const page = await visit(browser, info, { reducedMotion: 'reduce' });
+    await page.goto(BASE + '/', { waitUntil: 'load' });
+    await page.waitForTimeout(800);
+    expect(await page.evaluate(() => (window as any).NB_SYSTEM.state)).toBe('still');
+    const painted = await page.locator('.hero canvas.hero-system').evaluate((c: HTMLCanvasElement) => {
+      const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
+      for (let i = 3; i < d.length; i += 4) if (d[i]) return true;
+      return false;
+    });
+    expect(painted, 'the still frame is blank').toBe(true);
   });
 });
 

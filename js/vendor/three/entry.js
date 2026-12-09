@@ -11,7 +11,7 @@ export {
   AnimationMixer, LoopOnce, LoopRepeat, Clock,
   Color, Vector2, Vector3, Box3, MathUtils, Quaternion, Euler,
   CanvasTexture, TextureLoader, SRGBColorSpace, ACESFilmicToneMapping,
-  DoubleSide, Fog, LinearFilter,
+  DoubleSide, Fog, LinearFilter, BufferAttribute,
 } from 'three';
 export { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 export { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';

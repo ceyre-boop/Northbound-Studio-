@@ -160,8 +160,9 @@
 <main id="main">
 
   <!-- 1 · THE HERO. Four things and no more: Buddy (the product, live, in
-       the background), what Northbound is, the bottleneck, and one banner
-       that goes straight to checkout. No price is printed on this page:
+       the background, standing in the system diagram drawn by
+       js/home/hero-system.js), what Northbound is, the bottleneck, and one
+       banner that goes straight to checkout. No price is printed on this page:
        tests/no-prices.spec.ts fails the build if one appears. -->
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-stage" aria-hidden="true">
@@ -175,7 +176,6 @@
     </div>
     <div class="hero-action">
       <a class="hero-cta" href="checkout.html">
-        <span class="cta-tag">Free</span>
         <span class="cta-text">Get your free website <span class="cta-sub">Built and hosted free. A new domain at our cost.</span></span>
         <span class="cta-arrow" aria-hidden="true">→</span>
       </a>
@@ -215,7 +215,7 @@
        when it comes into view, and holds still after. -->
   <section class="section" id="automations" aria-labelledby="build-title">
     <div class="wrap">
-      <p class="kicker">what we build</p>
+      <p class="kicker"><b>01</b>What we build</p>
       <h2 id="build-title" class="section-title">We built these for ourselves first.</h2>
       <p class="section-lede">AI that runs in production, not demos. Here's what's on the bench right now.</p>
 
@@ -270,6 +270,7 @@
        written there; never rounded up and never added to. -->
   <section class="section proof" id="proof" aria-labelledby="proof-title">
     <div class="wrap">
+      <p class="kicker"><b>02</b>Running in production</p>
       <h2 id="proof-title" class="section-title">You don't need another hire.<br>You need the problem gone.</h2>
       <p class="ledger-note">The receipts. Exact figures, never rounded up.</p>
       <div class="stats">
@@ -283,20 +284,23 @@
   <!-- 5 · HOW IT WORKS -->
   <section class="section" id="how" aria-labelledby="how-title">
     <div class="wrap how-wrap">
-      <h2 id="how-title" class="section-title">What happens after you click the button.</h2>
+      <div class="how-head">
+        <p class="kicker"><b>03</b>How it works</p>
+        <h2 id="how-title" class="section-title">What happens after you click the button.</h2>
+      </div>
       <ol class="steps">
         <li class="step">
-          <span class="step-no">1</span>
+          <span class="step-no">01</span>
           <h3>Tell us what slows you down.</h3>
           <p>A few quick questions about where your week goes. Your website comes with it, free.</p>
         </li>
         <li class="step">
-          <span class="step-no">2</span>
+          <span class="step-no">02</span>
           <h3>We build it and show you it working.</h3>
           <p>We design the system around how your business already runs, build it and test it. You see it working, and the price, before you agree to anything.</p>
         </li>
         <li class="step">
-          <span class="step-no">3</span>
+          <span class="step-no">03</span>
           <h3>It runs. We keep it running.</h3>
           <p>Say yes and it goes to work. Keeping it working is our job, not yours.</p>
         </li>
@@ -308,9 +312,8 @@
        money in it is the domain, at cost, and that is shown at checkout. -->
   <section class="section free" id="free-website" aria-labelledby="free-title">
     <div class="wrap free-wrap">
-      <span class="stamp" aria-hidden="true">on us</span>
       <div class="free-body">
-        <p class="kicker">the free website</p>
+        <p class="kicker"><b>04</b>The free website</p>
         <h2 id="free-title" class="section-title">Your website is on us.</h2>
         <p>A fast, phone-ready site built around your business, and hosted free. If you need a domain, we register it for you and charge exactly what it costs us. We make nothing on it.</p>
         <p>Why free? A good website is how we meet. The systems that win back your week are how we earn our keep.</p>
@@ -333,7 +336,7 @@
         <figcaption>Colin. A real photo, not a stock one.</figcaption>
       </figure>
       <div class="founder-body">
-        <p class="kicker">who's behind this</p>
+        <p class="kicker"><b>05</b>Who's behind this</p>
         <h2 id="founder-title" class="section-title">Built by someone who needed it first.</h2>
         <p>Colin Eyre is a software engineer and AI specialist. As the founding AI engineer at a creator agency, he designed and shipped a production AI system that handles more than 200 partnership emails a day across 16 inboxes. He built and launched a live quantitative trading system at 18.</p>
         <p>He earned his Eagle Scout at 13 and his black belt after six years of training, and he brings the same stubbornness to engineering: he doesn't walk away from a problem until it's solved.</p>
@@ -348,7 +351,7 @@
   <section class="section handover" id="contact" aria-labelledby="contact-title">
     <div class="wrap handover-wrap">
       <div>
-        <p class="kicker">start here</p>
+        <p class="kicker"><b>06</b>Start here</p>
         <h2 id="contact-title" class="section-title">What slows your business down?</h2>
         <p class="section-lede">Tell us the job you'd hand off tomorrow if you could. We'll write back by email with what we'd build.</p>
         <p class="handover-alt">Or skip the email: <a href="checkout.html">get your free website</a>.</p>
@@ -393,6 +396,7 @@
   <p class="foot-small">© 2026 Northbound Studio</p>
 </footer>
 
+<script src="js/home/hero-system.js" defer></script>
 <script src="js/home/home.js" defer></script>
 </body>
 </html>

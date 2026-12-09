@@ -68,8 +68,10 @@ def other(joint):
 
 
 # --- materials ------------------------------------------------------------------
-# Picked off the renders: royal-blue plates, warm dark-grey body, light-blue
-# light. Emissive parts get a dark base so they read the same in any light.
+# Picked off the renders (sampled from Robot_typeA_1_0000.mp4 and matched on
+# the site's lights): matte painted royal-blue plates, a warm mid-grey body
+# with a hint of plum, light-blue light. Emissive parts get a dark base so
+# they read the same in any light.
 def linear(hexv):
     out = []
     for shift in (16, 8, 0):
@@ -79,10 +81,10 @@ def linear(hexv):
 
 
 MATERIALS = {
-    'armor_blue':  dict(base=0x1f3a8c, metal=0.25, rough=0.5),
-    'armor_grey':  dict(base=0x403e43, metal=0.25, rough=0.6),
-    'joint_dark':  dict(base=0x29282d, metal=0.35, rough=0.5),
-    'trim_light':  dict(base=0x7d7972, metal=0.2, rough=0.6),
+    'armor_blue':  dict(base=0x1f2d6c, metal=0.05, rough=0.72),
+    'armor_grey':  dict(base=0x433f45, metal=0.05, rough=0.8),
+    'joint_dark':  dict(base=0x332f33, metal=0.1, rough=0.7),
+    'trim_light':  dict(base=0x8a857e, metal=0.05, rough=0.75),
     'visor_glass': dict(base=0x0d1530, emit=0x9cbcff, metal=0.0, rough=0.3),
     'eye_light':   dict(base=0x121a30, emit=0xf1f5ff, metal=0.0, rough=0.3),
     'glow_strip':  dict(base=0x0d1530, emit=0x94b8ff, metal=0.0, rough=0.4),
@@ -267,7 +269,10 @@ for _k in list(P):
     if _k.endswith('_L'):
         P[_k[:-2] + '_R'] = mx(P[_k])
 HAND = Bone(P['wrist_L'], P['wrist_L'] + V(0.004, -0.155, 0.02))
-HAND_TIP_L = HAND.Bp
+# His hands are big in the renders, as wide as two thirds of the forearm: the
+# hand below is drawn at the old size and scaled up about the wrist.
+HAND_SCALE = 1.3
+HAND_TIP_L = P['wrist_L'] + (HAND.Bp - P['wrist_L']) * HAND_SCALE
 FOOT_TIP_L = V(P['ankle_L'].x, 0.0, 0.02)
 
 
@@ -376,9 +381,11 @@ def build_chest():
         y = 1.738 - i * 0.017
         strip(J, ts, [V(0.18, y, 1), V(0.218, y, 1)], V(0, 0, -1), w=0.008, th=0.001)
     # Sternum plate hanging down the middle to a point.
-    piece(J, 'armor_grey', [V(0.07, 1.725, 0.215), V(-0.07, 1.725, 0.215), V(0.068, 1.56, 0.205), V(-0.068, 1.56, 0.205),
-                            V(0, 1.445, 0.178), V(0, 1.7, 0.238), V(0, 1.5, 0.205),
-                            V(0.07, 1.72, 0.1), V(-0.07, 1.72, 0.1), V(0, 1.47, 0.1)], 0.005)
+    # (In the video it is as wide as his head and runs down into the belly.)
+    piece(J, 'armor_grey', [V(0.07, 1.735, 0.215), V(-0.07, 1.735, 0.215), V(0.092, 1.66, 0.218), V(-0.092, 1.66, 0.218),
+                            V(0.088, 1.5, 0.198), V(-0.088, 1.5, 0.198), V(0.05, 1.45, 0.185), V(-0.05, 1.45, 0.185),
+                            V(0, 1.7, 0.24), V(0, 1.5, 0.21),
+                            V(0.09, 1.72, 0.1), V(-0.09, 1.72, 0.1), V(0.08, 1.46, 0.1), V(-0.08, 1.46, 0.1)], 0.006)
     # Back plate and a low backpack (no render shows his back).
     piece(J, 'armor_grey', sect(1.93, 0.2, -0.12, -0.23, 0.03, 0.05) + sect(1.64, 0.17, -0.1, -0.2, 0.03, 0.05), 0.006)
     piece(J, 'joint_dark', sect(1.9, 0.12, -0.18, -0.27, 0.02, 0.04) + sect(1.7, 0.1, -0.16, -0.25, 0.02, 0.04), 0.005)
@@ -427,11 +434,13 @@ def build_arm():
     # line along the top edge. It rides the upper arm, as in the salute.
     J = 'shoulder_L'
     pair(J, 'joint_dark', ball(sh, 0.075), 0.005)
-    shell = [V(0.27, 2.0, 0.17), V(0.27, 2.0, -0.18), V(0.29, 1.83, 0.2), V(0.29, 1.83, -0.2),
+    # (Deep: in the video it comes down over the top of the upper arm, deepest
+    # on the inside.)
+    shell = [V(0.27, 2.0, 0.17), V(0.27, 2.0, -0.18), V(0.3, 1.76, 0.2), V(0.3, 1.76, -0.2),
              V(0.42, 2.045, 0.15), V(0.42, 2.045, -0.16), V(0.55, 2.04, 0.14), V(0.55, 2.04, -0.15),
-             V(0.635, 1.985, 0.13), V(0.635, 1.985, -0.14), V(0.665, 1.9, 0.12), V(0.665, 1.9, -0.13),
-             V(0.64, 1.84, 0.1), V(0.64, 1.84, -0.12), V(0.45, 1.94, 0.225), V(0.36, 1.88, 0.225),
-             V(0.57, 1.93, 0.19), V(0.45, 1.82, 0.19), V(0.45, 1.82, -0.19), V(0.58, 1.83, 0.14)]
+             V(0.64, 1.985, 0.13), V(0.64, 1.985, -0.14), V(0.675, 1.88, 0.12), V(0.675, 1.88, -0.13),
+             V(0.66, 1.82, 0.1), V(0.66, 1.82, -0.12), V(0.45, 1.94, 0.225), V(0.36, 1.86, 0.225),
+             V(0.57, 1.92, 0.19), V(0.46, 1.73, 0.19), V(0.46, 1.73, -0.19), V(0.6, 1.79, 0.14)]
     pair(J, 'armor_blue', shell, 0.008)
     cap = [V(0.3, 2.005, 0.19), V(0.4, 2.062, 0.165), V(0.56, 2.058, 0.15), V(0.625, 2.0, 0.16),
            V(0.6, 1.955, 0.205), V(0.44, 1.958, 0.238), V(0.33, 1.92, 0.226),
@@ -461,9 +470,12 @@ def build_arm():
           [(-0.03, 0.028), (0.03, 0.028), (0.038, 0), (0.03, -0.028), (-0.03, -0.028), (-0.038, 0)], th=0.012)
     # Wrist and hand: a blocky palm, three-segment fingers curled toward it.
     J = 'wrist_L'
+
+    def hpair(mat, pts, bevel):
+        pair(J, mat, [wr + (p - wr) * HAND_SCALE for p in pts], bevel)
     pair(J, 'joint_dark', ring(wr + V(0, 0.01, 0), 0.042) + ring(wr + V(0, -0.025, 0), 0.04), 0.004)
     h = HAND
-    pair(J, 'armor_grey', h.sect(0.02, 0.03, -0.028, 0.048, -0.046, 0.012) + h.sect(0.088, 0.028, -0.03, 0.052, -0.05, 0.012), 0.004)
+    hpair('armor_grey', h.sect(0.02, 0.03, -0.028, 0.048, -0.046, 0.012) + h.sect(0.088, 0.028, -0.03, 0.052, -0.05, 0.012), 0.004)
     for f0 in (0.036, 0.012, -0.012, -0.036):
         p = h.p(0.088, 0.0, f0)
         ang = 0.0
@@ -474,7 +486,7 @@ def build_arm():
             nrm = dirv.cross(side).normalized()
             q = p + dirv * length
             pts = [c + side * sf + nrm * sn for c in (p, q) for sf in (0.0105, -0.0105) for sn in (0.012, -0.012)]
-            pair(J, 'armor_grey', pts, 0.002)
+            hpair('armor_grey', pts, 0.002)
             p = q - dirv * 0.004
     p = h.p(0.035, -0.022, 0.05)
     for length, dirv in ((0.042, (h.d * 0.55 + h.f * 0.6 - h.l * 0.25)), (0.032, (h.d * 0.7 + h.f * 0.2 - h.l * 0.6))):
@@ -483,7 +495,7 @@ def build_arm():
         nrm = dirv.cross(side).normalized()
         q = p + dirv * length
         pts = [c + side * sf + nrm * sn for c in (p, q) for sf in (0.012, -0.012) for sn in (0.012, -0.012)]
-        pair(J, 'armor_grey', pts, 0.002)
+        hpair('armor_grey', pts, 0.002)
         p = q - dirv * 0.004
 
 

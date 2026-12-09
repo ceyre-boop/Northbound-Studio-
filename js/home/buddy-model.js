@@ -142,14 +142,17 @@ export async function loadBuddy(T, loader, url = '/brand/3d/buddy.glb') {
   // The head takes most of it and the chest and waist the rest, so a glance
   // reads as the whole body turning, not a head on a stick.
   // wave: 0..1, his left hand (L, +X) up and waving; waveT drives the wave.
-  function pose({ t = 0, sit = 0, walk = 0, phase = 0, look = null, wave = 0, waveT = 0 }) {
+  // work: 0..1, standing at a console, hands forward at CONSOLE height, palms
+  // down; hands: { L, R } optional targets (rig metres) that replace the
+  // console's rest spots, for working the cards (js/home/hero-buddy.js).
+  function pose({ t = 0, sit = 0, walk = 0, phase = 0, look = null, wave = 0, waveT = 0, work = 0, hands = null }) {
     const yaw = look ? look.yaw : 0, pitch = look ? look.pitch : 0;
     // Pelvis: in the chair when seated, standing height otherwise, with a
     // small bob twice per step when walking.
     const bob = Math.abs(Math.cos(phase)) * 0.03 * walk;
-    J.pelvis.position.set(0, lerp(lerp(seatHip - 0.02, seatHip - 0.06 + bob, walk), 0.6, sit), lerp(0, -0.04, sit));
-    J.waist.rotation.set(lerp(0.03 * walk, 0.1, sit), yaw * 0.12, 0);
-    J.chest.rotation.set(lerp(0, 0.04, sit) - pitch * 0.12, Math.sin(phase) * 0.06 * walk + yaw * 0.22, -wave * 0.05);
+    J.pelvis.position.set(0, lerp(lerp(seatHip - 0.02, seatHip - 0.06 + bob, walk), 0.6, sit) - 0.03 * work, lerp(0, -0.04, sit));
+    J.waist.rotation.set(lerp(0.03 * walk, 0.1, sit) + 0.05 * work, yaw * 0.12, 0);
+    J.chest.rotation.set(lerp(0, 0.04, sit) + 0.04 * work - pitch * 0.12, Math.sin(phase) * 0.06 * walk + yaw * 0.22, -wave * 0.05);
     // Head: on the monitor while typing, a little life in it.
     J.head.rotation.set(lerp(0.02, 0.12 + Math.sin(t * 0.8) * 0.03, sit) - pitch * 0.8, Math.sin(t * 0.37) * 0.05 * sit + yaw * 0.62, wave * 0.08);
     object.updateMatrixWorld(true);
@@ -183,6 +186,11 @@ export async function loadBuddy(T, loader, url = '/brand/3d/buddy.glb') {
       const walkHand = new T.Vector3(side * 0.43, shoulderP.y - 0.94, 0.06 + swing);
       let hand = mix(mix(hangHand, walkHand, walk), keyHand, sit);
       let elbowPole = shoulderP.clone().add(new T.Vector3(side * 0.9, -0.3, -0.9));
+      if (work > 0) {
+        const at = (hands && hands[s]) || consoleHand(s);
+        hand = mix(hand, at, work);
+        elbowPole = mix(elbowPole, shoulderP.clone().add(new T.Vector3(side * 0.8, -0.6, -0.7)), work);
+      }
       // Waving (left hand only): the hand up beside the head, swinging side
       // to side from the elbow; the elbow points out and down.
       const w = s === 'L' ? wave : 0;
@@ -197,7 +205,7 @@ export async function loadBuddy(T, loader, url = '/brand/3d/buddy.glb') {
       // the fingers run up the forearm and the palm, which hangs facing his
       // thigh, turns to face you, the wrist wagging side to side.
       const qType = qFrom(-0.25, 0, side * 0.1);
-      const qRest = qFrom(0, 0, 0).slerp(qType, sit);
+      const qRest = qFrom(0, 0, 0).slerp(qType, Math.max(sit, work));
       if (w > 0) {
         const d0 = piv['wrist_' + s].clone().sub(piv['elbow_' + s]).normalize();
         const n0 = new T.Vector3(-side, 0, 0).addScaledVector(d0, side * d0.x).normalize();
@@ -214,6 +222,10 @@ export async function loadBuddy(T, loader, url = '/brand/3d/buddy.glb') {
     }
   }
 
+  // The console: where his hands rest when he works standing, in rig metres.
+  const CONSOLE = { y: piv.shoulder_L.y - 0.8, z: 0.28, x: 0.33 };
+  function consoleHand(s) { return new T.Vector3((s === 'L' ? 1 : -1) * CONSOLE.x, CONSOLE.y, CONSOLE.z); }
+
   pose({ sit: 1 });
-  return { object, props, chair, screen, screenGlow, pose, STRIDE, HEIGHT, joints: J };
+  return { object, props, chair, screen, screenGlow, pose, STRIDE, HEIGHT, joints: J, CONSOLE, consoleHand };
 }

@@ -128,6 +128,7 @@ function frame(now) {
   const goal = visible && !document.hidden ? (calm ? 0.8 : 1) : 0;
   amp += (goal - amp) * Math.min(1, dt * 4);
   beat += dt * BPM / 60;
+  api.beat = beat; // the page grooves on this beat too (js/playbook.js)
 
   const f = dancer.update(beat, dt);
   api.phrase = f.name;

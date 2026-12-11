@@ -15,6 +15,7 @@
     if (pb && pb.state === 'live' && typeof pb.beat === 'number') return pb.beat;
     return (performance.now() - t0) / BEAT;
   }
+  window.NB_BEAT = beatNow;   // the bottleneck's system box keeps time on it (js/playbook-story.js)
   // Milliseconds until the next half beat.
   function untilNextHalf() {
     var b = beatNow() * 2;

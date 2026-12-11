@@ -11,7 +11,7 @@ Northbound. Not linked from anywhere and never indexed. -->
 <link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/brick-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/playbook.css?v=groove1">
+<link rel="stylesheet" href="css/playbook.css?v=groove2">
 <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -58,6 +58,32 @@ Northbound. Not linked from anywhere and never indexed. -->
     <span>The inbox</span><i></i><span>Follow-ups</span><i></i><span>Quotes</span><i></i><span>Booking</span><i></i><span>Reminders</span><i></i><span>Reports</span><i></i>
   </div>
 </div>
+
+<!-- 2b · THE BOTTLENECK, told by scrolling (ported from the live homepage).
+     Drawn by js/playbook-story.js: work arrives, jams at one narrow point,
+     then a system is built around it and the jam clears. Scroll is the clock. -->
+<section class="story" id="bottleneck" aria-labelledby="story-title">
+  <div class="story-pin">
+    <div class="story-frame">
+      <canvas class="story-canvas" aria-hidden="true"></canvas>
+      <div class="story-labels" aria-hidden="true">
+        <span class="lbl lbl-in">Coming in</span>
+        <span class="lbl lbl-you"><i class="led led-live"></i>You</span>
+        <span class="lbl lbl-sys">The system</span>
+        <span class="lbl lbl-done">Handled</span>
+      </div>
+    </div>
+    <div class="story-text">
+      <h2 id="story-title" class="story-title">The bottleneck</h2>
+      <ol class="beats">
+        <li class="beat" data-beat="0"><span class="beat-no">01</span><p>Work comes in all day. Emails, calls, quotes, bookings.</p></li>
+        <li class="beat" data-beat="1"><span class="beat-no">02</span><p>All of it squeezes through one narrow point. Usually, that's you.</p></li>
+        <li class="beat" data-beat="2"><span class="beat-no">03</span><p>We find that point and engineer a system around it.</p></li>
+        <li class="beat" data-beat="3"><span class="beat-no">04</span><p>The work flows again. The system handles it, every day, and you get your week back.</p></li>
+      </ol>
+    </div>
+  </div>
+</section>
 
 <!-- 3 · PICK ONE. Three offers, one word each, one button each. -->
 <section class="section" id="paths" aria-labelledby="paths-title">
@@ -177,7 +203,8 @@ invented testimonial until a real client gives one. -->
   <p class="foot-line"><i class="led led-live" aria-hidden="true"></i>AI and automation engineering for companies that have outgrown doing it by hand.</p>
 </footer>
 
-<script src="js/playbook.js?v=groove1" defer></script>
-<script type="module" src="js/playbook-buddy.js?v=groove1"></script>
+<script src="js/playbook.js?v=groove2" defer></script>
+<script src="js/playbook-story.js?v=groove2" defer></script>
+<script type="module" src="js/playbook-buddy.js?v=groove2"></script>
 </body>
 </html>

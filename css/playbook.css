@@ -253,6 +253,60 @@ ol, ul { list-style: none; }
 .js [data-stagger] li { opacity: 0; transform: translateX(-14px); transition: opacity var(--beat) var(--ease), transform var(--beat) var(--hit); transition-delay: calc(var(--i, 0) * var(--beat) / 2 + var(--beat) / 2); }
 .js .in [data-stagger] li { opacity: 1; transform: none; }
 
+/* -------------------------------------------------- the bottleneck --- */
+/* Ported from the live homepage. Pinned while you scroll through it; the
+   canvas (js/playbook-story.js) runs on the scroll. Paper, ink, royal. */
+.story { position: relative; height: 330svh; border-bottom: 1px solid var(--ink); }
+.story-pin {
+  position: sticky; top: 0; height: 100svh; min-height: 560px;
+  display: grid; grid-template-rows: 1fr auto; gap: 8px;
+  width: var(--page); margin: 0 auto;
+  padding: calc(var(--head-h) + 8px) 0 28px;
+}
+.story-frame { position: relative; min-height: 0; overflow: hidden; background: #EAE3D9; border: 1px solid var(--ink); }
+.story-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.story-labels .lbl {
+  position: absolute; transform: translate(-50%, 0); display: flex; align-items: center; gap: 8px;
+  font: 600 11px/1 var(--sans); letter-spacing: .32em; text-transform: uppercase; color: var(--muted); white-space: nowrap;
+  transition: opacity .5s var(--ease), color .5s;
+}
+.lbl .led { display: none; }
+.lbl-in { left: 12%; top: 9%; }
+.lbl-you { left: 50%; top: 9%; }
+.lbl-sys { left: 50%; bottom: 9%; opacity: 0; }
+.story-labels .lbl-sys { color: var(--royal); font: 900 15px/1 var(--brick); letter-spacing: .08em; }
+.lbl-done { left: 89.5%; top: 9%; }
+.story[data-beat="2"] .lbl-sys, .story[data-beat="3"] .lbl-sys { opacity: 1; }
+.story[data-beat="1"] .lbl-you { color: var(--ink); }
+.story[data-beat="1"] .lbl-you .led { display: inline-block; background: var(--ink); }
+.story[data-beat="3"] .lbl-done { color: var(--royal); }
+
+.story-title { font: 900 clamp(34px, 3.6vw, 56px)/.95 var(--brick); font-synthesis: none; text-transform: uppercase; letter-spacing: .01em; margin: 6px 0 10px; }
+.beats { display: grid; gap: 6px; list-style: none; padding: 0; margin: 0; }
+.beat { display: flex; gap: 14px; align-items: baseline; opacity: .28; transition: opacity calc(var(--beat) * .75) var(--ease); }
+.beat.is-on { opacity: 1; }
+.beat-no { flex: none; font: 900 15px/1 var(--brick); letter-spacing: .08em; color: var(--royal); }
+.beat p { margin: 0; font: 500 15px/1.45 var(--sans); color: var(--ink); }
+
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  .story-pin { grid-template-rows: none; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); gap: 56px; align-items: center; padding: calc(var(--head-h) + 24px) 0 40px; }
+  .story-frame { height: min(70svh, 620px); }
+  .story-title { margin-bottom: 30px; }
+  .beats { gap: 24px; }
+  .beat p { font-size: 18px; }
+}
+/* A frame taller than it is wide (a phone) runs the flow top to bottom. */
+.story-frame.is-tall .lbl-in { left: 50%; top: 2.5%; }
+.story-frame.is-tall .lbl-you { left: 10%; top: calc(51% - 30px); transform: none; }
+.story-frame.is-tall .lbl-sys { left: 21%; top: calc(39% - 24px); bottom: auto; transform: none; }
+.story-frame.is-tall .lbl-done { left: 50%; top: auto; bottom: 2.5%; }
+.story[data-beat="2"] .is-tall .lbl-you, .story[data-beat="3"] .is-tall .lbl-you { opacity: 0; }
+/* Without the script, the four lines are a plain list. */
+html:not(.js) .story { height: auto; }
+html:not(.js) .story-pin { position: relative; height: auto; min-height: 0; }
+html:not(.js) .story-frame { display: none; }
+html:not(.js) .beat { opacity: 1; }
+
 /* Reduce Motion: calmer, never dead. Nothing travels or bounces, but the
    LEDs still blink on the beat, the diamonds still pulse (colour, not size),
    reveals are fades on the beat and the quote still lands word by word. */

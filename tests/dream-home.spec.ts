@@ -13,11 +13,12 @@ import { test, expect } from '@playwright/test';
 import { START_SITE_HREF } from '../js/config.js';
 
 test.describe('homepage — automations are the product, the free website is the door', () => {
-  test('what we build comes before the free website', async ({ page }) => {
+  test('the bottleneck, then what we build, then the proof', async ({ page }) => {
+    // Since 2026-12-10 the homepage is the playbook page: no separate offer
+    // section or quote form; every way in is the free website (checkout).
     await page.goto('/');
     const order = await page.locator('main section[id]').evaluateAll((els) => els.map((e) => e.id));
-    for (const id of ['bottleneck', 'automations', 'free-website', 'contact']) expect(order, id).toContain(id);
-    expect(order.indexOf('automations')).toBeLessThan(order.indexOf('free-website'));
+    expect(order).toEqual(['bottleneck', 'paths', 'receipts', 'founder']);
   });
 
   test('every door to the free website goes to checkout, with or without JavaScript', async ({ page, browser }) => {
@@ -27,7 +28,7 @@ test.describe('homepage — automations are the product, the free website is the
     await page.goto('/');
     const doors = page.locator('a[href*="checkout"]');
     const n = await doors.count();
-    expect(await page.locator(`a[href="${START_SITE_HREF}"]`).count()).toBeGreaterThanOrEqual(4);
+    expect(await page.locator(`a[href="${START_SITE_HREF}"]`).count()).toBeGreaterThanOrEqual(3);   // header, hero, footer
     for (const a of await doors.all()) await expect(a).toHaveAttribute('href', door);
     expect(await page.locator('a[href^="mailto:colineyre"]').count()).toBe(0);
     const ctx = await browser.newContext({ javaScriptEnabled: false });
@@ -38,32 +39,16 @@ test.describe('homepage — automations are the product, the free website is the
     await ctx.close();
   });
 
-  test('the form posts to the quote endpoint and asks only for what an answer needs', async ({ page }) => {
-    await page.goto('/');
-    const form = page.locator('#contact form');
-    await expect(form).toHaveAttribute('action', '/api/quote');
-    await expect(form).toHaveAttribute('method', 'post');
-    for (const name of ['need', 'name', 'email', 'phone']) await expect(form.locator(`[name="${name}"]`)).toHaveAttribute('required', '');
-    await expect(form.locator('[name="business"]')).toHaveCount(1);
-    await expect(form.locator('[name="nb_hp_7"]')).toHaveCount(1);
-  });
-
   test('the wordmark is drawn in a colour that shows on the page', async ({ page }) => {
-    // The ground has changed colour before (cream, then smoky grey) and the
-    // wordmark once vanished into it. Whatever the palette, the mark's fill
-    // must contrast with the body behind it.
+    // The ground has changed colour before and the wordmark once vanished
+    // into it. It is text now (Montserrat); its colour must contrast with the body.
     await page.goto('/');
-    const marks = page.locator('img[alt="Northbound Studio"]');
+    const marks = page.locator('.wordmark');
     expect(await marks.count()).toBe(2);
-    const src = await marks.first().getAttribute('src');
-    const svg = await (await page.request.get(src!)).text();
-    const fill = (svg.match(/fill="(?:var\([^,]+,\s*)?(#[0-9a-fA-F]{6})/) || [])[1];
-    expect(fill, 'the wordmark has a hex fill').toBeTruthy();
+    const lum = (rgb: string) => { const [r, g, b] = rgb.match(/\d+/g)!.map(Number); return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255; };
+    const fg = await marks.first().evaluate((e) => getComputedStyle(e).color);
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    const lum = (hex: string) => { const n = parseInt(hex.slice(1), 16); return (0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255; };
-    const [r, g, b] = bg.match(/\d+/g)!.map(Number);
-    const bgLum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-    expect(Math.abs(lum(fill!) - bgLum), `wordmark ${fill} on ${bg}`).toBeGreaterThan(0.4);
+    expect(Math.abs(lum(fg) - lum(bg)), `wordmark ${fg} on ${bg}`).toBeGreaterThan(0.4);
   });
 
   test('no horizontal scroll at 390 or 1280', async ({ page }) => {
@@ -86,8 +71,10 @@ test.describe('homepage — automations are the product, the free website is the
 
 test.describe('the questions, the counter and the landing pages wear the same clothes', () => {
   for (const path of ['/build.html', '/checkout.html', '/account.html', '/account-received.html', '/order-paid.html', '/domain-paid.html', '/order-received.html']) {
-    test(`${path}: the homepage's ground and wordmark, email instead of a phone number`, async ({ page }) => {
-      await page.goto('/');
+    test(`${path}: checkout's ground and wordmark, email instead of a phone number`, async ({ page }) => {
+      // The questions and landing pages match each other (checkout.html is the
+      // reference); the homepage moved to the paper look on 2026-12-10.
+      await page.goto('/checkout.html');
       const homeBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
       const homeMark = await page.locator('header img[alt="Northbound Studio"]').getAttribute('src');
       await page.goto(path);
@@ -98,8 +85,8 @@ test.describe('the questions, the counter and the landing pages wear the same cl
       await expect(page.locator('header a[href^="mailto:"]')).toHaveCount(1);
     });
   }
-  test('/thanks.html: the homepage\'s ground, no phone number', async ({ page }) => {
-    await page.goto('/');
+  test('/thanks.html: checkout\'s ground, no phone number', async ({ page }) => {
+    await page.goto('/checkout.html');
     const homeBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     await page.goto('/thanks.html');
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)).toBe(homeBg);
@@ -109,15 +96,10 @@ test.describe('the questions, the counter and the landing pages wear the same cl
 });
 
 test.describe('the free website — free, and no price on the page', () => {
-  test('the offer says free, hosted free, the domain at cost; nothing from the old menu', async ({ page }) => {
+  test('the offer says free and hosted free; nothing from the old menu', async ({ page }) => {
     await page.goto('/');
-    const offer = page.locator('#free-website');
-    await expect(offer.locator('h2')).toHaveText('Your website is on us.');
-    await expect(offer).toContainText('hosted free');
-    await expect(offer).toContainText('exactly what it costs us');
-    await expect(offer.locator('a[href="checkout.html"]')).toHaveCount(1);
-    await expect(offer.locator('a[href="sites.html"]')).toHaveCount(1);
-
+    await expect(page.locator('.hero-action a.btn')).toHaveText(/free website/i);
+    await expect(page.locator('.hero-sub')).toContainText('hosted free');
     const body = await page.locator('body').innerText();
     for (const gone of [/\bBeacon\b/, /\bBearing\b/, /\bEngine\b/, /Cheap and Clean/, /Keystone/, /care plan/i, /Live in 7 days/i, /\$100 off/, /Half to start/]) expect(body, String(gone)).not.toMatch(gone);
     expect(body.match(/\$\s?\d[\d,.]*/g), 'a dollar figure on the homepage').toBeNull();

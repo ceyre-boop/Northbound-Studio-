@@ -20,383 +20,206 @@
 <meta name="twitter:description" content="We find the job slowing your business down and build the AI system that does it. Your website is free.">
 <meta name="twitter:image" content="https://northbound-dev.com/brand/og.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"ProfessionalService","@id":"https://northbound-dev.com/#studio","name":"Northbound Studio","url":"https://northbound-dev.com/","logo":"https://northbound-dev.com/brand/logo.svg","image":"https://northbound-dev.com/brand/og.png","description":"Northbound Studio is an AI and automation engineering firm. It finds the job that slows a business down (the inbox, the follow-ups, the booking, the posting) and builds the system that removes it. Websites are free.","email":"hello@northbound-dev.com","founder":{"@type":"Person","name":"Colin Eyre"},"knowsAbout":["AI systems","Business process automation","Lead response automation","Email automation","Appointment reminders","Small business websites"],"telephone":"+1-470-573-8908","hasMap":"https://maps.google.com/?cid=9731766794620129297","sameAs":["https://maps.google.com/?cid=9731766794620129297"]},{"@type":"WebSite","@id":"https://northbound-dev.com/#site","url":"https://northbound-dev.com/","name":"Northbound Studio","publisher":{"@id":"https://northbound-dev.com/#studio"}}]}</script>
-<meta name="theme-color" content="#1F2228">
+<!-- The homepage (was playbook.html on branch playbook): paper, Brick Sans +
+     Montserrat, and the whole page grooves on Buddy's beat. -->
+<meta name="theme-color" content="#F2EDE6">
 <link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
-<!-- The two faces are self-hosted and preloaded so the first paint is in
-     them: a swap from a fallback face is a layout shift. -->
-<link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<!-- Buddy's still is the largest thing on the first screen, so it is asked
-     for first. The live Buddy (js/home/hero-buddy.js) replaces it later, at
-     the same spot, and never competes with it for the network. -->
-<link rel="preload" as="image" href="brand/hero/buddy-1200.webp" imagesrcset="brand/hero/buddy-800.webp 800w, brand/hero/buddy-1200.webp 1200w" imagesizes="(min-aspect-ratio: 1/1) 88vh, (min-aspect-ratio: 1/2) 80vh, 64vh" fetchpriority="high">
-<link rel="stylesheet" href="css/home.css">
-<!-- Who gets the live Buddy, decided before the first paint so nothing
-     shifts: a browser with WebGL2, a visitor who has not asked for less
-     motion (?motion=full overrides that, for checking), no Save-Data, and no
-     nb_gl=off cookie (the test suite's switch). Everyone else keeps the still,
-     which is the same picture. -->
-<script>
-  (function () {
-    var d = document.documentElement, q = location.search;
-    d.classList.add('js');
-    var full = /[?&]motion=full\b/.test(q);
-    if (full) d.classList.add('motion-full');
-    var reduced = !full && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var save = !!(navigator.connection && navigator.connection.saveData);
-    var off = /(?:^|;\s*)nb_gl=off\b/.test(document.cookie) && !/[?&]gl=on\b/.test(q);
-    if (!reduced && !save && !off && 'WebGL2RenderingContext' in window) d.classList.add('hero3d');
-  })();
-</script>
-<!--
-  THE WAY OUT. Twelve bands close over the page, left to right, and the next
-  page opens from behind them. Twelve because that is how many things are on
-  the homepage: the transition is made of the site's own count, not a stock
-  wipe.
-
-  Inline and in the head on purpose. The arrival half has to be applied
-  before the first paint — loaded any later and you would see the page, then
-  the bands arrive, then they leave, which is worse than no transition at
-  all. It is about 1.2KB gzipped and costs no request.
-
-  It never delays the sale. The href is followed at 85% of the close, the
-  destination is prefetched the moment a pointer touches the link, and under
-  prefers-reduced-motion none of it runs and a link is just a link. The three
-  pages carry identical copies; tests/checkout.unit.test.ts asserts they stay
-  identical.
--->
-<style>
-  :root { --nb-leave-ms: 620; --nb-arrive-ms: 700; --nb-veil-cells: 12; }
-  .nb-veil { position: fixed; inset: 0; z-index: 2147483647; pointer-events: none; display: grid; grid-template-columns: repeat(12, 1fr); }
-  .nb-veil i { display: block; background: #1F2228; transform: translateY(-101%); animation: nb-drop 300ms cubic-bezier(0.5, 0, 0.2, 1) forwards; }
-  .nb-veil i:nth-child(1) { animation-delay: 0ms; }
-  .nb-veil i:nth-child(2) { animation-delay: 26ms; }
-  .nb-veil i:nth-child(3) { animation-delay: 52ms; }
-  .nb-veil i:nth-child(4) { animation-delay: 78ms; }
-  .nb-veil i:nth-child(5) { animation-delay: 104ms; }
-  .nb-veil i:nth-child(6) { animation-delay: 130ms; }
-  .nb-veil i:nth-child(7) { animation-delay: 156ms; }
-  .nb-veil i:nth-child(8) { animation-delay: 182ms; }
-  .nb-veil i:nth-child(9) { animation-delay: 208ms; }
-  .nb-veil i:nth-child(10) { animation-delay: 234ms; }
-  .nb-veil i:nth-child(11) { animation-delay: 260ms; }
-  .nb-veil i:nth-child(12) { animation-delay: 286ms; }
-  @keyframes nb-drop { to { transform: none; } }
-  html.nb-arriving::before, html.nb-arriving::after { content: ''; position: fixed; inset: 0; z-index: 2147483647; pointer-events: none; background: #1F2228; }
-  html.nb-arriving::before { animation: nb-open-l 700ms cubic-bezier(0.76, 0, 0.24, 1) forwards; }
-  html.nb-arriving::after { animation: nb-open-r 700ms 60ms cubic-bezier(0.76, 0, 0.24, 1) forwards; }
-  @keyframes nb-open-l { from { clip-path: inset(0 50% 0 0); } to { clip-path: inset(0 100% 0 0); } }
-  @keyframes nb-open-r { from { clip-path: inset(0 0 0 50%); } to { clip-path: inset(0 0 0 100%); } }
-  html.nb-arriving body { animation: nb-up 700ms 180ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
-  @keyframes nb-up { from { transform: translateY(24px); opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .nb-veil { display: none; } html.nb-arriving::before, html.nb-arriving::after, html.nb-arriving body { animation: none; } }
-</style>
-<script>
-  (function () {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var root = document.documentElement;
-    var LINKS = 'a[href^="checkout.html"], a[href^="/checkout.html"], a[href^="build.html"], a[href^="/build.html"]';
-    var ms = function (name, fallback) {
-      var n = parseFloat(getComputedStyle(root).getPropertyValue(name));
-      return isNaN(n) ? fallback : n;
-    };
-    try {
-      if (sessionStorage.getItem('nb-transit') === '1') {
-        sessionStorage.removeItem('nb-transit');
-        root.classList.add('nb-arriving');
-        setTimeout(function () { root.classList.remove('nb-arriving'); }, ms('--nb-arrive-ms', 700) + 160);
-      }
-    } catch (e) {}
-    var warmed = {};
-    document.addEventListener('pointerover', function (e) {
-      var a = e.target.closest && e.target.closest(LINKS);
-      if (!a || warmed[a.href]) return;
-      warmed[a.href] = 1;
-      var l = document.createElement('link');
-      l.rel = 'prefetch';
-      l.href = a.href;
-      document.head.appendChild(l);
-    }, true);
-    var going = false;
-    document.addEventListener('click', function (e) {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      var a = e.target.closest && e.target.closest(LINKS);
-      if (!a || going) return;
-      e.preventDefault();
-      going = true;
-      try { sessionStorage.setItem('nb-transit', '1'); } catch (err) {}
-      var veil = document.createElement('div');
-      veil.className = 'nb-veil';
-      veil.setAttribute('aria-hidden', 'true');
-      var cells = ms('--nb-veil-cells', 12);
-      for (var i = 0; i < cells; i++) veil.appendChild(document.createElement('i'));
-      /* On <html>: a transformed <body> would become the containing block for
-         a fixed child and the bands would size to the whole document. */
-      root.appendChild(veil);
-      var leave = ms('--nb-leave-ms', 620);
-      setTimeout(function () { location.href = a.href; }, leave * 0.85);
-      setTimeout(function () { location.href = a.href; }, leave + 700);
-    }, true);
-  })();
-</script>
+<link rel="preload" href="fonts/brick-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/playbook.css?v=groove3">
+<script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
-
 <a class="skip" href="#main">Skip to the page</a>
 
-<header class="site-head">
-  <a class="brand" href="/" aria-label="Northbound Studio — home">
-    <img src="brand/wordmark.svg" alt="Northbound Studio" width="148" height="24">
+<header class="head">
+  <a class="head-brand" href="/" aria-label="Northbound Studio — home">
+    <span class="wordmark"><b>NorthBound</b><small>Studio</small></span>
+    <i class="led led-live" aria-hidden="true"></i>
   </a>
-  <nav class="site-nav" aria-label="Sections">
-    <a href="#bottleneck">The bottleneck</a>
-    <a href="#automations">What we build</a>
-    <a href="#how">How it works</a>
-    <a href="#founder">Who's behind this</a>
+  <nav class="head-nav" aria-label="Sections">
+    <a href="#paths">What we build</a>
+    <a href="#receipts">Receipts</a>
+    <a href="#founder">Who's behind it</a>
   </nav>
-  <a class="head-cta" href="checkout.html">Free website</a>
+  <a class="btn btn-sm" href="checkout.html"><span>Free website</span></a>
 </header>
 
 <main id="main">
 
-  <!-- 1 · THE HERO. Four things and no more: Buddy (the product, live, in
-       the background, standing in the system diagram drawn by
-       js/home/hero-system.js), what Northbound is, the bottleneck, and one
-       banner that goes straight to checkout. No price is printed on this page:
-       tests/no-prices.spec.ts fails the build if one appears. -->
-  <section class="hero" aria-labelledby="hero-title">
-    <div class="hero-stage" aria-hidden="true">
-      <img class="hero-poster" src="brand/hero/buddy-1200.webp"
-           srcset="brand/hero/buddy-800.webp 800w, brand/hero/buddy-1200.webp 1200w" sizes="(min-aspect-ratio: 1/1) 88vh, (min-aspect-ratio: 1/2) 80vh, 64vh"
-           alt="" width="1200" height="1336" fetchpriority="high" decoding="async">
-    </div>
-    <div class="hero-copy">
-      <h1 id="hero-title" class="hero-title">Northbound builds AI that clears your <em>bottleneck.</em></h1>
-      <p class="hero-lede">Every business has one job that slows everything else down: the inbox, the follow-ups, the booking. We find yours, engineer the system that does it, and keep it running.</p>
-    </div>
+<!-- 1 · HERO. About the visitor, not the company. -->
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-buddy" aria-hidden="true"></div>
+  <p class="label hero-label" data-reveal><i class="led led-live" aria-hidden="true"></i>Northbound Studio <span>/</span> Private engineering firm</p>
+  <h1 id="hero-title" class="hero-title" data-reveal>
+    <span class="line">You don't need</span>
+    <span class="line">another hire.</span>
+    <span class="line">You need the</span>
+    <span class="line"><em>problem gone.</em><svg class="measure" viewBox="0 0 600 24" preserveAspectRatio="none" aria-hidden="true"><path d="M1 2 V22 M1 12 H599 M599 2 V22"/></svg></span>
+  </h1>
+  <div class="hero-foot" data-reveal>
+    <p class="hero-lede">We find the one job slowing your business down, engineer the system that does it, and keep it running.</p>
     <div class="hero-action">
-      <a class="hero-cta" href="checkout.html">
-        <span class="cta-text">Get your free website <span class="cta-sub">Built and hosted free. A new domain at our cost.</span></span>
-        <span class="cta-arrow" aria-hidden="true">→</span>
-      </a>
+      <a class="btn" href="checkout.html"><span>Get your free website</span></a>
+      <p class="hero-sub">Built and hosted free. A new domain at our cost.</p>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- 2 · THE BOTTLENECK, told by scrolling. The picture is drawn by js/home/home.js:
-       work arrives, jams at one narrow point, then a system is built around
-       that point and the jam clears. It moves only while the visitor
-       scrolls; with less motion asked for, it is two still frames. -->
-  <section class="story" id="bottleneck" aria-labelledby="story-title">
-    <div class="story-pin">
-      <div class="story-frame">
-        <canvas class="story-canvas" aria-hidden="true"></canvas>
-        <div class="story-labels" aria-hidden="true">
-          <span class="lbl lbl-in">Coming in</span>
-          <span class="lbl lbl-you">You</span>
-          <span class="lbl lbl-sys">The system</span>
-          <span class="lbl lbl-done">Handled</span>
-        </div>
-      </div>
-      <div class="story-text">
-        <h2 id="story-title" class="story-title">The bottleneck</h2>
-        <ol class="beats">
-          <li class="beat" data-beat="0"><span class="beat-no">01</span><p>Work comes in all day. Emails, calls, quotes, bookings.</p></li>
-          <li class="beat" data-beat="1"><span class="beat-no">02</span><p>All of it squeezes through one narrow point. Usually, that's you.</p></li>
-          <li class="beat" data-beat="2"><span class="beat-no">03</span><p>We find that point and engineer a system around it.</p></li>
-          <li class="beat" data-beat="3"><span class="beat-no">04</span><p>The work flows again. The system handles it, every day, and you get your week back.</p></li>
-        </ol>
+<!-- 2 · MARQUEE. The jobs we clear, instead of a section about them. -->
+<div class="marquee" aria-label="Jobs we take off your hands: the inbox, follow-ups, quotes, booking, reminders, reports">
+  <div class="marquee-track" aria-hidden="true">
+    <span>The inbox</span><i></i><span>Follow-ups</span><i></i><span>Quotes</span><i></i><span>Booking</span><i></i><span>Reminders</span><i></i><span>Reports</span><i></i>
+    <span>The inbox</span><i></i><span>Follow-ups</span><i></i><span>Quotes</span><i></i><span>Booking</span><i></i><span>Reminders</span><i></i><span>Reports</span><i></i>
+  </div>
+</div>
+
+<!-- 2b · THE BOTTLENECK, told by scrolling (ported from the live homepage).
+     Drawn by js/playbook-story.js: work arrives, jams at one narrow point,
+     then a system is built around it and the jam clears. Scroll is the clock. -->
+<section class="story" id="bottleneck" aria-labelledby="story-title">
+  <div class="story-pin">
+    <div class="story-frame">
+      <canvas class="story-canvas" aria-hidden="true"></canvas>
+      <div class="story-labels" aria-hidden="true">
+        <span class="lbl lbl-in">Coming in</span>
+        <span class="lbl lbl-you"><i class="led led-live"></i>You</span>
+        <span class="lbl lbl-sys">The system</span>
+        <span class="lbl lbl-done">Handled</span>
       </div>
     </div>
-  </section>
-
-  <!-- 3 · WHAT WE BUILD. Only things that exist: the two we run ourselves,
-       and the one we would build for the reader. No client counts, no
-       results we have not measured. Each card's little screen plays once
-       when it comes into view, and holds still after. -->
-  <section class="section" id="automations" aria-labelledby="build-title">
-    <div class="wrap">
-      <p class="kicker"><b>01</b>What we build</p>
-      <h2 id="build-title" class="section-title">We built these for ourselves first.</h2>
-      <p class="section-lede">AI that runs in production, not demos. Here's what's on the bench right now.</p>
-
-      <ol class="tiles">
-        <li class="tile tile-wide" data-demo>
-          <div class="screen screen-inbox" aria-hidden="true">
-            <div class="mail"><b>New quote request</b><span>Kitchen remodel, need a price</span><i class="tag t-lead">Lead · reply drafted</i></div>
-            <div class="mail"><b>Can I book Thursday?</b><span>Looking for an afternoon slot</span><i class="tag t-book">Booking · reply drafted</i></div>
-            <div class="mail"><b>Invoice attached</b><span>For last month's work</span><i class="tag t-bill">Billing · filed</i></div>
-            <div class="mail mail-junk"><b>LIMITED TIME OFFER</b><span>Act now!!!</span><i class="tag t-junk">Junk · archived</i></div>
-          </div>
-          <p class="tile-no">No. 001 <span>in use</span></p>
-          <h3>The inbox, sorted and answered</h3>
-          <p>Reads what comes in, sorts it, and drafts the replies, so the mail that needs a person is the only mail a person sees.</p>
-          <a class="tile-link" href="checkout.html?need=inbox">I want this <span aria-hidden="true">→</span></a>
-        </li>
-        <li class="tile" data-demo>
-          <div class="screen screen-post" aria-hidden="true">
-            <div class="clip"><span class="play"></span></div>
-            <ol class="apps"><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ol>
-          </div>
-          <p class="tile-no">No. 002 <span>built and tested</span></p>
-          <h3>One video, every app</h3>
-          <p>Upload a clip once and it posts to seven social apps. No copying, no pasting, no logging in seven times.</p>
-          <a class="tile-link" href="checkout.html?need=social">I want this <span aria-hidden="true">→</span></a>
-        </li>
-        <li class="tile tile-open" data-demo>
-          <div class="screen screen-yours" aria-hidden="true">
-            <svg viewBox="0 0 240 120" class="plan">
-              <rect class="plan-box" x="78" y="30" width="84" height="60" rx="10"/>
-              <path class="plan-line" d="M10 60 H78 M162 60 H230"/>
-              <path class="plan-line plan-branch" d="M162 60 C185 60 190 34 230 34 M162 60 C185 60 190 86 230 86"/>
-              <text x="120" y="65" text-anchor="middle" class="plan-q">?</text>
-              <text x="120" y="65" text-anchor="middle" class="plan-yours">Yours</text>
-            </svg>
-          </div>
-          <p class="tile-no">No. 003 <span>not built yet</span></p>
-          <h3>The one that's slowing you down</h3>
-          <p>Follow-ups, quotes, scheduling, reminders, reports. Tell us the job and we build the system around how your business already works.</p>
-          <a class="tile-link" href="checkout.html?need=other">Tell us yours <span aria-hidden="true">→</span></a>
-        </li>
-      </ol>
-
-      <aside class="buddy-note" aria-label="A note from Buddy">
-        <img src="buddy-thinking-sm.webp" alt="" width="181" height="228" loading="lazy" decoding="async">
-        <p><b>Buddy:</b> No. 003 is my favorite. It's the one we haven't met yet.</p>
-      </aside>
-    </div>
-  </section>
-
-  <!-- 4 · RUNNING IN PRODUCTION. The numbers are about.md's, exactly as
-       written there; never rounded up and never added to. -->
-  <section class="section proof" id="proof" aria-labelledby="proof-title">
-    <div class="wrap">
-      <p class="kicker"><b>02</b>Running in production</p>
-      <h2 id="proof-title" class="section-title">You don't need another hire.<br>You need the problem gone.</h2>
-      <p class="ledger-note">The receipts. Exact figures, never rounded up.</p>
-      <div class="stats">
-        <figure class="stat"><span class="stat-n">200+</span><figcaption>partnership emails a day, handled by a production AI system Colin designed and shipped as a founding AI engineer.</figcaption></figure>
-        <figure class="stat"><span class="stat-n">16</span><figcaption>inboxes that one system works across, every day.</figcaption></figure>
-        <figure class="stat"><span class="stat-n">18</span><figcaption>Colin's age when he built and launched a live quantitative trading system.</figcaption></figure>
-      </div>
-    </div>
-  </section>
-
-  <!-- 5 · HOW IT WORKS -->
-  <section class="section" id="how" aria-labelledby="how-title">
-    <div class="wrap how-wrap">
-      <div class="how-head">
-        <p class="kicker"><b>03</b>How it works</p>
-        <h2 id="how-title" class="section-title">What happens after you click the button.</h2>
-      </div>
-      <ol class="steps">
-        <li class="step">
-          <span class="step-no">01</span>
-          <h3>Tell us what slows you down.</h3>
-          <p>A few quick questions about where your week goes. Your website comes with it, free.</p>
-        </li>
-        <li class="step">
-          <span class="step-no">02</span>
-          <h3>We build it and show you it working.</h3>
-          <p>We design the system around how your business already runs, build it and test it. You see it working, and the price, before you agree to anything.</p>
-        </li>
-        <li class="step">
-          <span class="step-no">03</span>
-          <h3>It runs. We keep it running.</h3>
-          <p>Say yes and it goes to work. Keeping it working is our job, not yours.</p>
-        </li>
+    <div class="story-text">
+      <h2 id="story-title" class="story-title">The bottleneck</h2>
+      <ol class="beats">
+        <li class="beat" data-beat="0"><span class="beat-no">01</span><p>Work comes in all day. Emails, calls, quotes, bookings.</p></li>
+        <li class="beat" data-beat="1"><span class="beat-no">02</span><p>All of it squeezes through one narrow point. Usually, that's you.</p></li>
+        <li class="beat" data-beat="2"><span class="beat-no">03</span><p>We find that point and engineer a system around it.</p></li>
+        <li class="beat" data-beat="3"><span class="beat-no">04</span><p>The work flows again. The system handles it, every day, and you get your week back.</p></li>
       </ol>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- 6 · THE FREE WEBSITE. The offer in full, in plain words. The only
-       money in it is the domain, at cost, and that is shown at checkout. -->
-  <section class="section free" id="free-website" aria-labelledby="free-title">
-    <div class="wrap free-wrap">
-      <div class="free-body">
-        <p class="kicker"><b>04</b>The free website</p>
-        <h2 id="free-title" class="section-title">Your website is on us.</h2>
-        <p>A fast, phone-ready site built around your business, and hosted free. If you need a domain, we register it for you and charge exactly what it costs us. We make nothing on it.</p>
-        <p>Why free? A good website is how we meet. The systems that win back your week are how we earn our keep.</p>
-        <p class="free-links"><a class="hero-cta hero-cta-small" href="checkout.html"><span class="cta-text">Get your free website</span><span class="cta-arrow" aria-hidden="true">→</span></a> <a class="text-link" href="sites.html">See sample sites</a></p>
-      </div>
-      <ul class="free-list" aria-label="What comes with it">
-        <li><b>Built around your business</b><span>Your words, your photos, your services.</span></li>
-        <li><b>Fast and phone-ready</b><span>Measured on the day it goes live.</span></li>
-        <li><b>Hosted free</b><span>No monthly fee for the site.</span></li>
-        <li><b>Your domain</b><span>Registered for you at cost, or bring your own.</span></li>
-      </ul>
-    </div>
-  </section>
+<!-- 3 · PICK ONE. Three offers, one word each, one button each. -->
+<section class="section" id="paths" aria-labelledby="paths-title">
+  <div class="wrap">
+    <header class="sec-head">
+      <p class="label"><b>01</b> What we build</p>
+      <h2 id="paths-title" class="display-2" data-reveal>Pick the job.<br>We build the system.</h2>
+    </header>
+    <ol class="paths">
+      <li class="path" data-reveal>
+        <p class="path-pre">Reads what comes in, sorts it and drafts the replies.</p>
+        <h3 class="path-name">Inbox</h3>
+        <ul class="path-list" data-stagger>
+          <li>Sorted as it arrives</li>
+          <li>Replies drafted for you</li>
+          <li>Only the mail that needs a person reaches one</li>
+        </ul>
+        <p class="path-status"><i class="led led-live" aria-hidden="true"></i><span>No. 001</span> In use</p>
+        <a class="btn" href="checkout.html?need=inbox"><span>I want this</span></a>
+      </li>
+      <li class="path" data-reveal>
+        <p class="path-pre">Upload a clip once and it posts everywhere.</p>
+        <h3 class="path-name">Social</h3>
+        <ul class="path-list" data-stagger>
+          <li>One upload</li>
+          <li>Seven social apps</li>
+          <li>No logging in seven times</li>
+        </ul>
+        <p class="path-status"><i class="led led-solid" aria-hidden="true"></i><span>No. 002</span> Built and tested</p>
+        <a class="btn" href="checkout.html?need=social"><span>I want this</span></a>
+      </li>
+      <li class="path" data-reveal>
+        <p class="path-pre">Follow-ups, quotes, scheduling, reminders, reports.</p>
+        <h3 class="path-name">Yours</h3>
+        <ul class="path-list" data-stagger>
+          <li>Tell us the job</li>
+          <li>Built around how you already work</li>
+          <li>You see it working before you agree</li>
+        </ul>
+        <p class="path-status"><i class="led led-off" aria-hidden="true"></i><span>No. 003</span> Not built yet</p>
+        <a class="btn" href="checkout.html?need=other"><span>Tell us yours</span></a>
+      </li>
+    </ol>
+  </div>
+</section>
 
-  <!-- 7 · WHO'S BEHIND THIS. Facts from about.md only. -->
-  <section class="section founder" id="founder" aria-labelledby="founder-title">
-    <div class="wrap founder-wrap">
-      <figure class="founder-media">
-        <div class="founder-photo"><img src="brand/colin-portrait.jpg" alt="Colin Eyre, founder of Northbound Studio" width="720" height="902" loading="lazy" decoding="async"></div>
-        <figcaption>Colin. A real photo, not a stock one.</figcaption>
-      </figure>
-      <div class="founder-body">
-        <p class="kicker"><b>05</b>Who's behind this</p>
-        <h2 id="founder-title" class="section-title">Built by someone who needed it first.</h2>
-        <p>Colin Eyre is a software engineer and AI specialist. As the founding AI engineer at a creator agency, he designed and shipped a production AI system that handles more than 200 partnership emails a day across 16 inboxes. He built and launched a live quantitative trading system at 18.</p>
-        <p>He earned his Eagle Scout at 13 and his black belt after six years of training, and he brings the same stubbornness to engineering: he doesn't walk away from a problem until it's solved.</p>
-        <p class="founder-line">You can't hire Colin. You can hire his company.</p>
-        <p class="founder-buddy">The robot is Buddy. He's who writes back when you get in touch, and he takes it very seriously.</p>
-      </div>
-    </div>
-  </section>
+<!-- 4 · RECEIPTS. Exact figures from about.md, never rounded or added to. -->
+<section class="section receipts" id="receipts" aria-labelledby="receipts-title">
+  <div class="wrap">
+    <header class="sec-head">
+      <p class="label"><b>02</b> Running in production</p>
+      <h2 id="receipts-title" class="display-2" data-reveal>The receipts.</h2>
+    </header>
+    <ol class="ledger">
+      <li class="entry" data-reveal>
+        <span class="entry-n" data-count="200" data-suffix="+">200+</span>
+        <p class="entry-claim">Partnership emails a day, handled by one production AI system.</p>
+        <p class="entry-src">Designed and shipped by Colin as founding AI engineer</p>
+      </li>
+      <li class="entry" data-reveal>
+        <span class="entry-n" data-count="1600" data-suffix="+">1,600+</span>
+        <p class="entry-claim">Hours Colin spent writing code in 2026.</p>
+        <p class="entry-src">Counted from git commit times</p>
+      </li>
+      <li class="entry" data-reveal>
+        <span class="entry-n" data-count="18">18</span>
+        <p class="entry-claim">Colin's age when he built and launched a live quantitative trading system.</p>
+        <p class="entry-src">Live, not a backtest</p>
+      </li>
+    </ol>
+  </div>
+</section>
 
-  <!-- 8 · CONTACT. The other door. Posts to api/quote.ts, which emails the
-       studio inbox; with JavaScript off it is a plain form post. -->
-  <section class="section handover" id="contact" aria-labelledby="contact-title">
-    <div class="wrap handover-wrap">
-      <div>
-        <p class="kicker"><b>06</b>Start here</p>
-        <h2 id="contact-title" class="section-title">What slows your business down?</h2>
-        <p class="section-lede">Tell us the job you'd hand off tomorrow if you could. We'll write back by email with what we'd build.</p>
-        <p class="handover-alt">Or skip the email: <a href="checkout.html">get your free website</a>.</p>
-        <aside class="buddy-note buddy-note-form" aria-label="A note from Buddy">
-          <img src="buddy-salute-sm.webp" alt="" width="212" height="228" loading="lazy" decoding="async">
-          <p><b>Buddy:</b> I'm the one who writes back. Typos are fine. Long is fine. Short is fine.</p>
-        </aside>
-      </div>
-      <form class="ask" method="post" action="/api/quote">
-        <p class="ask-field"><label for="q-need">The job that slows you down</label><textarea id="q-need" name="need" rows="4" maxlength="2000" required></textarea></p>
-        <p class="ask-field"><label for="q-name">Your name</label><input id="q-name" name="name" type="text" autocomplete="name" required></p>
-        <p class="ask-field"><label for="q-business">Business name</label><input id="q-business" name="business" type="text" autocomplete="organization"></p>
-        <p class="ask-field"><label for="q-email">Email</label><input id="q-email" name="email" type="email" autocomplete="email" required></p>
-        <p class="ask-field"><label for="q-phone">Phone</label><input id="q-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required></p>
-        <p class="ask-hp" aria-hidden="true"><label for="q-hp7">Leave this empty</label><input id="q-hp7" name="nb_hp_7" type="text" autocomplete="new-password" tabindex="-1"></p>
-        <p><button class="btn" type="submit">Send it</button></p>
-        <p class="ask-note">We use your details to answer you, and for nothing else.</p>
-      </form>
+<!-- 5 · ONE VOICE, AT DISPLAY SIZE. Colin's own line (about.md); no
+invented testimonial until a real client gives one. -->
+<section class="section founder" id="founder" aria-labelledby="founder-title">
+  <div class="wrap founder-wrap">
+    <figure class="founder-photo" data-reveal>
+      <img src="brand/colin-portrait.jpg" alt="Colin Eyre, founder of Northbound Studio" width="720" height="902" loading="lazy" decoding="async">
+    </figure>
+    <div class="founder-body">
+      <p class="label"><b>03</b> Who's behind it</p>
+      <blockquote class="quote" data-reveal>
+        <p id="founder-title">“I find the bottleneck in your business and build the system that removes it.”</p>
+      </blockquote>
+      <p class="quote-by" data-reveal><b>Colin Eyre</b> Founder. Eagle Scout at 13, black belt after six years of training.</p>
+      <p class="quote-tag" data-reveal><i class="led led-live" aria-hidden="true"></i>You can't hire Colin. You can hire his company.</p>
     </div>
-  </section>
+  </div>
+</section>
+
+<!-- 6 · THE REEL. The work, in motion, with no words over it. -->
+<section class="reel" aria-label="Sample sites built by Northbound, scrolling">
+  <svg class="cut cut-top" viewBox="0 0 1440 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0 64 C480 0 960 0 1440 64 V0 H0 Z"/></svg>
+  <div class="reel-stage">
+    <div class="reel-row">
+      <figure class="screen"><div class="screen-scroll"  style="--d: 26s"><img src="brand/reel/plumber.webp" alt="" width="640" height="920" loading="lazy" decoding="async"></div></figure>
+      <figure class="screen"><div class="screen-scroll"  style="--d: 30s; --delay: -8s"><img src="brand/reel/bakery.webp" alt="" width="640" height="892" loading="lazy" decoding="async"></div></figure>
+      <figure class="screen"><div class="screen-scroll"  style="--d: 24s; --delay: -15s"><img src="brand/reel/salon.webp" alt="" width="640" height="866" loading="lazy" decoding="async"></div></figure>
+      <figure class="screen"><div class="screen-scroll"  style="--d: 28s; --delay: -4s"><img src="brand/reel/electrician.webp" alt="" width="640" height="892" loading="lazy" decoding="async"></div></figure>
+    </div>
+    <button class="reel-pause" type="button" aria-pressed="false" aria-label="Pause the reel"><span aria-hidden="true"></span></button>
+  </div>
+  <svg class="cut cut-bottom" viewBox="0 0 1440 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 C480 64 960 64 1440 0 V64 H0 Z"/></svg>
+</section>
 
 </main>
 
-<footer class="site-foot">
-  <img src="brand/wordmark.svg" alt="Northbound Studio" width="148" height="24">
-  <p class="foot-line">AI and automation engineering for small businesses.</p>
-  <p class="foot-links">
-    <a href="mailto:hello@northbound-dev.com">hello@northbound-dev.com</a>
-    <span aria-hidden="true">·</span>
-    <a href="templates.html">Templates</a>
-    <span aria-hidden="true">·</span>
-    <a href="sites.html">Sample sites</a>
-    <span aria-hidden="true">·</span>
-    <a href="https://www.tiktok.com/@skylerclarkk" target="_blank" rel="noopener">TikTok</a>
-    <span aria-hidden="true">·</span>
-    <a href="https://g.page/r/CRFQRq5WLg6HECE/review" target="_blank" rel="noopener">Leave a review</a>
-    <span aria-hidden="true">·</span>
-    <a href="privacy.html">Privacy</a>
-    <span aria-hidden="true">·</span>
-    <a href="terms.html">Terms</a>
-  </p>
-  <p class="foot-small">© 2026 Northbound Studio</p>
+<!-- 7 · THE SIGN-OFF. Lockup, one button, one line. Nothing else. -->
+<footer class="foot">
+  <div class="lockup">
+    <p class="wordmark"><b>NorthBound</b><small>Studio</small></p>
+    <img class="lockup-mark" src="brand/logo.svg" alt="" width="40" height="40">
+  </div>
+  <a class="btn" href="checkout.html"><span>Get your free website</span></a>
+  <p class="foot-links"><a href="mailto:hello@northbound-dev.com">hello@northbound-dev.com</a><span aria-hidden="true">·</span><a href="templates.html">Templates</a><span aria-hidden="true">·</span><a href="sites.html">Sample sites</a><span aria-hidden="true">·</span><a href="https://www.tiktok.com/@skylerclarkk" target="_blank" rel="noopener">TikTok</a><span aria-hidden="true">·</span><a href="https://g.page/r/CRFQRq5WLg6HECE/review" target="_blank" rel="noopener">Leave a review</a><span aria-hidden="true">·</span><a href="privacy.html">Privacy</a><span aria-hidden="true">·</span><a href="terms.html">Terms</a></p>
+  <p class="foot-line"><i class="led led-live" aria-hidden="true"></i>AI and automation engineering for companies that have outgrown doing it by hand.</p>
 </footer>
 
-<script src="js/home/hero-system.js" defer></script>
-<script src="js/home/home.js" defer></script>
+<script src="js/playbook.js?v=groove3" defer></script>
+<script src="js/playbook-story.js?v=groove3" defer></script>
+<script type="module" src="js/playbook-buddy.js?v=groove3"></script>
 </body>
 </html>

@@ -1,25 +1,24 @@
-/* js/playbook-buddy.js — Buddy grooving in the background of the playbook hero.
+/* js/playbook-buddy.js — Buddy dancing in the background of the playbook hero.
  *
- * He stands behind the headline on the right, dancing to a quiet 112 BPM:
- * a loose groove with a flourish every 6–10 s (most often the robot), his head
- * following the pointer, and a celebration when the main button is hovered.
- * The dance itself is buddy.pose({ groove, beat, move }) in js/home/buddy-model.js.
- * Phones and reduced motion get a calm sway. Off screen he winds down and the
- * loop stops. No WebGL or no model: the element goes and the page is unchanged.
+ * He has the right side of the hero to himself. He starts out nodding in his
+ * corner, catches the vibe, then dances a hip-hop set at 104 BPM and every
+ * couple of phrases struts off to a new spot (the routine is
+ * js/playbook-dance.js; the body is buddy.pose({ dance }) in
+ * js/home/buddy-model.js). His head follows the pointer, and he jumps for joy
+ * when the main button is hovered. Reduced motion gets a calm nod in place.
+ * Off screen he winds down and the loop stops. No WebGL or no model: the
+ * element goes and the page is unchanged.
  */
 import * as T from '/js/vendor/three/three-home.min.js';
 import { loadBuddy } from './home/buddy-model.js';
+import { createDancer } from './playbook-dance.js';
 
 const host = document.querySelector('.hero-buddy');
 const hero = document.querySelector('.hero');
-const api = window.NB_PB = { state: 'loading', frames: 0, move: null, play: () => {} };
+const api = window.NB_PB = { state: 'loading', frames: 0, phrase: null, play: () => {} };
 
-const BPM = 112;
-const MOVES = [            // name, weight, length in beats
-  ['robot', 3, 8], ['point', 1, 4], ['spin', 1, 2], ['double', 1, 4], ['celebrate', 1, 4],
-];
+const BPM = 104;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const smooth = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
 
 function gone(why) {
   api.state = 'off:' + why;
@@ -47,8 +46,7 @@ const rimV = new T.DirectionalLight(0xb7adff, 1.1); rimV.position.set(-3.2, 2.6,
 const rimB = new T.DirectionalLight(0xc4d4fa, 0.9); rimB.position.set(3.4, 1.4, -2.8); scene.add(rimB);
 const fill = new T.DirectionalLight(0xfff4ea, 0.6); fill.position.set(-2.4, 0.4, 3); scene.add(fill);
 
-const TURN = -0.35;                            // a quarter-ish toward the headline
-const DIST = 7, VIEW_H = 3.25, MID_Y = 1.56;  // feet to hands-in-the-air
+const DIST = 7, VIEW_H = 3.45, MID_Y = 1.66;  // feet to hands up mid-jump
 const camera = new T.PerspectiveCamera(2 * Math.atan(VIEW_H / 2 / DIST) * 180 / Math.PI, 1, 0.1, 40);
 camera.position.set(0, MID_Y, DIST);
 camera.lookAt(0, MID_Y, 0);
@@ -87,28 +85,23 @@ diffuseColor.rgb *= 0.8 + 0.22 * gNoise(vGrain * 260.0) + 0.16 * gNoise(vGrain *
 }
 
 // --- state ----------------------------------------------------------------------
-const calmQuery = matchMedia('(prefers-reduced-motion: reduce), (max-width: 820px)');
-let calm = calmQuery.matches;
-calmQuery.addEventListener('change', (e) => { calm = e.matches; if (calm) move = null; });
+const calmQuery = matchMedia('(prefers-reduced-motion: reduce)');
+const dancer = createDancer();
+dancer.setCalm(calmQuery.matches);
+calmQuery.addEventListener('change', (e) => dancer.setCalm(e.matches));
 
 let buddy = null, eyes = null, eyeHome = null, eyeScaleY = 1;
-let beat = 0, amp = 0, visible = true, raf = 0, last = 0;
-let move = null, lastMove = '', nextMoveAt = 0, blinkAt = 0, blinkStart = -1;
+let beat = 0, amp = 0, visible = true, raf = 0, last = 0, blinkAt = 0, blinkStart = -1;
 const look = { yaw: 0, pitch: 0 }, lookGoal = { yaw: 0, pitch: 0 };
+api.play = (name) => dancer.play(name);
 
-function startMove(name, now) {
-  const m = MOVES.find((x) => x[0] === name);
-  if (!m) return;
-  move = { name, beats: m[2], start: beat, began: now };
-  lastMove = name;
-  api.move = name;
-}
-function pickMove(now) {
-  const pool = MOVES.filter((m) => m[0] !== lastMove);
-  let r = Math.random() * pool.reduce((s, m) => s + m[1], 0);
-  for (const m of pool) { r -= m[1]; if (r <= 0) return startMove(m[0], now); }
-}
-api.play = (name) => startMove(name, performance.now());
+// What buddy.pose({ dance }) reads, filled in from the dancer each frame.
+const V3 = () => new T.Vector3();
+const dance = {
+  g: 0, pelvis: null, waist: null, chest: null, head: null,
+  feet: { L: V3(), R: V3() },
+  arms: { L: { off: V3(), pole: V3() }, R: { off: V3(), pole: V3() } },
+};
 
 function resize() {
   const w = host.clientWidth, h = host.clientHeight;
@@ -117,6 +110,9 @@ function resize() {
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
+  // How far he may walk either side: the stage's half-width a step nearer
+  // than centre, less his own reach.
+  dancer.setRoam(VIEW_H / 2 * camera.aspect * (DIST - 0.3) / DIST - 0.95);
 }
 
 function frame(now) {
@@ -125,28 +121,25 @@ function frame(now) {
   last = now;
 
   // Wind up when the hero is in view, wind down (then stop) when it isn't.
-  const goal = visible && !document.hidden ? (calm ? 0.25 : 1) : 0;
+  const calm = calmQuery.matches;
+  const goal = visible && !document.hidden ? (calm ? 0.35 : 1) : 0;
   amp += (goal - amp) * Math.min(1, dt * 4);
-  beat += dt * Math.PI * BPM / 60 * (calm ? 0.5 : 1);
+  beat += dt * BPM / 60 * (calm ? 0.5 : 1);
 
-  // Flourishes: one every 6–10 s, never the same twice running.
-  if (!calm && !move && now >= nextMoveAt && amp > 0.9) pickMove(now);
-  let m = null, spin = 0;
-  if (move) {
-    const u = (beat - move.start) / (move.beats * Math.PI);
-    if (u >= 1) { move = null; api.move = null; nextMoveAt = now + 6000 + Math.random() * 4000; }
-    else {
-      const secs = move.beats * 60 / BPM;
-      const k = smooth(u * secs / 0.3) * smooth((1 - u) * secs / 0.3);
-      if (move.name === 'spin') spin = Math.PI * 2 * smooth(u);
-      m = { name: move.name, k, u };
-    }
+  const f = dancer.update(beat, dt);
+  api.phrase = f.name;
+  buddy.object.position.set(f.pos[0], 0, f.pos[1]);
+  buddy.object.rotation.y = f.yaw;
+  dance.g = amp;
+  dance.pelvis = f.pelvis; dance.waist = f.waist; dance.chest = f.chest; dance.head = f.head;
+  for (const s of ['L', 'R']) {
+    dance.feet[s].fromArray(f.feet[s]);
+    dance.arms[s].off.fromArray(f.arms[s].off);
+    dance.arms[s].pole.fromArray(f.arms[s].pole);
   }
-
   look.yaw += (lookGoal.yaw - look.yaw) * Math.min(1, dt * 5);
   look.pitch += (lookGoal.pitch - look.pitch) * Math.min(1, dt * 5);
-  buddy.object.rotation.y = TURN + spin;
-  buddy.pose({ t: now / 1000, look, groove: amp, beat, move: m });
+  buddy.pose({ t: now / 1000, look: { yaw: look.yaw * 0.6, pitch: look.pitch * 0.6 }, dance });
 
   // Blink now and then.
   if (now >= blinkAt) { blinkStart = now; blinkAt = now + 2500 + Math.random() * 3000; }
@@ -192,7 +185,6 @@ async function start() {
 
   resize();
   new ResizeObserver(resize).observe(host);
-  nextMoveAt = performance.now() + 4000;
   kick();
   requestAnimationFrame(() => host.classList.add('is-live'));
 
@@ -205,7 +197,7 @@ async function start() {
   }, { passive: true });
   // He celebrates when someone goes for the button.
   for (const b of hero.querySelectorAll('.btn')) {
-    const cheer = () => { if (!calm && (!move || move.name !== 'celebrate')) startMove('celebrate', performance.now()); };
+    const cheer = () => { if (!calmQuery.matches) dancer.cheer(); };
     b.addEventListener('pointerenter', cheer);
     b.addEventListener('focus', cheer);
   }

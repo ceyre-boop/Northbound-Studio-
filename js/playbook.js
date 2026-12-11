@@ -71,7 +71,7 @@
     el.textContent = '0';
     var id = setInterval(function () {
       n++;
-      el.textContent = n >= steps ? to + suffix : String(Math.round(to * n / steps));
+      el.textContent = n >= steps ? to.toLocaleString('en-US') + suffix : Math.round(to * n / steps).toLocaleString('en-US');
       if (n >= steps) clearInterval(id);
     }, BEAT / 2);
   }

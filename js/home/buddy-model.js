@@ -145,7 +145,7 @@ export async function loadBuddy(T, loader, url = '/brand/3d/buddy.glb') {
   // work: 0..1, standing at a console, hands forward at CONSOLE height, palms
   // down; hands: { L, R } optional targets (rig metres) that replace the
   // console's rest spots, for working the cards (js/home/hero-buddy.js).
-  function pose({ t = 0, sit = 0, walk = 0, phase = 0, look = null, wave = 0, waveT = 0, work = 0, hands = null }) {
+  function pose({ t = 0, sit = 0, walk = 0, phase = 0, look = null, wave = 0, waveT = 0, work = 0, hands = null, groove = 0, beat = 0, move = null }) {
     const yaw = look ? look.yaw : 0, pitch = look ? look.pitch : 0;
     // Pelvis: in the chair when seated, standing height otherwise, with a
     // small bob twice per step when walking.
@@ -155,6 +155,7 @@ export async function loadBuddy(T, loader, url = '/brand/3d/buddy.glb') {
     J.chest.rotation.set(lerp(0, 0.04, sit) + 0.04 * work - pitch * 0.12, Math.sin(phase) * 0.06 * walk + yaw * 0.22, -wave * 0.05);
     // Head: on the monitor while typing, a little life in it.
     J.head.rotation.set(lerp(0.02, 0.12 + Math.sin(t * 0.8) * 0.03, sit) - pitch * 0.8, Math.sin(t * 0.37) * 0.05 * sit + yaw * 0.62, wave * 0.08);
+    if (groove > 0) grooveBody(groove, beat, move);
     object.updateMatrixWorld(true);
 
     for (const s of ['L', 'R']) {
@@ -200,6 +201,11 @@ export async function loadBuddy(T, loader, url = '/brand/3d/buddy.glb') {
         hand = mix(hand, waveHand, w);
         elbowPole = mix(elbowPole, shoulderP.clone().add(new T.Vector3(side * 1.2, -1.0, 0.3)), w);
       }
+      if (groove > 0) {
+        const gh = grooveHand(s, side, shoulderP, beat, move);
+        hand = mix(hand, gh.hand, groove);
+        elbowPole = mix(elbowPole, gh.pole, groove);
+      }
       twoBone(J['shoulder_' + s], J['elbow_' + s], rest['upper' + s], rest['fore' + s], hand, elbowPole);
       // Palms down on the keys; relaxed and inward when not typing. Waving,
       // the fingers run up the forearm and the palm, which hangs facing his
@@ -218,8 +224,78 @@ export async function loadBuddy(T, loader, url = '/brand/3d/buddy.glb') {
         const roll = Math.atan2(new T.Vector3().crossVectors(n0a, n1).dot(d1), n0a.dot(n1));
         qRest.slerp(new T.Quaternion().setFromAxisAngle(d1, roll).multiply(qA), w);
       }
+      // Dancing, the hand carries on from the forearm instead of hanging.
+      if (groove > 0) qRest.slerp(rigQuat(J['elbow_' + s], new T.Quaternion()), groove * 0.85);
       netRotation(J['wrist_' + s], qRest);
     }
+  }
+
+  // --- dancing (groove) ------------------------------------------------------------
+  // groove: 0..1 how much he dances; beat: the music's phase, π per beat.
+  // move: { name, k, u } an occasional flourish blended in by k (0..1), u its
+  // progress 0..1: 'robot' (stiff stepped poses, a pose per beat), 'point',
+  // 'celebrate' (both hands up), 'double' (double-time bounce). A spin is the
+  // caller's (it turns buddy.object). With groove = 0 none of this runs.
+  const smooth = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+  const ROBOT = [            // per beat: arm shapes, head and chest snaps
+    { L: 'level', R: 'level', head: 0, chest: 0 },
+    { L: 'up', R: 'level', head: 0.35, chest: 0.12 },
+    { L: 'level', R: 'up', head: -0.35, chest: -0.12 },
+    { L: 'up', R: 'up', head: 0, chest: 0 },
+    { L: 'cross', R: 'cross', head: 0.3, chest: 0.08 },
+    { L: 'level', R: 'level', head: -0.3, chest: -0.08 },
+    { L: 'up', R: 'level', head: 0.35, chest: 0.12 },
+    { L: 'level', R: 'level', head: 0, chest: 0 },
+  ];
+  function robotStep(move) {  // current and previous pose, and how far the snap has got
+    const f = move.u * ROBOT.length, i = Math.min(ROBOT.length - 1, Math.floor(f));
+    return { cur: ROBOT[i], prev: ROBOT[Math.max(0, i - 1)], e: smooth((f - i) / 0.18) };
+  }
+  function grooveBody(g, beat, move) {
+    const k = move ? move.k : 0, name = move && move.name;
+    const robot = name === 'robot' ? k : 0, dbl = name === 'double' ? k : 0, cel = name === 'celebrate' ? k : 0;
+    const loose = 1 - robot * 0.85;
+    const dip = lerp(0.5 - 0.5 * Math.cos(2 * beat), 0.5 - 0.5 * Math.cos(4 * beat), dbl) * (0.08 + 0.03 * cel);
+    J.pelvis.position.y -= g * dip * loose;
+    J.pelvis.position.x += g * 0.06 * Math.sin(beat) * loose;
+    J.pelvis.rotation.z = g * 0.07 * Math.sin(beat) * loose;
+    J.waist.rotation.y += g * 0.12 * Math.sin(beat) * loose;
+    J.chest.rotation.y -= g * 0.26 * Math.sin(beat) * loose;
+    J.chest.rotation.z += g * 0.08 * Math.sin(beat + 0.6) * loose;
+    J.head.rotation.x += g * 0.12 * (0.5 - 0.5 * Math.cos(2 * beat - 0.8)) * loose;
+    J.head.rotation.z += g * 0.12 * Math.sin(beat + 0.5) * loose;
+    if (robot > 0) {
+      const r = robotStep(move);
+      J.head.rotation.y += g * robot * lerp(r.prev.head, r.cur.head, r.e);
+      J.chest.rotation.y += g * robot * lerp(r.prev.chest, r.cur.chest, r.e);
+    }
+  }
+  function robotArm(shape, s, side, sh) {
+    if (shape === 'up') return { hand: sh.clone().add(new T.Vector3(side * 0.42, 0.6, 0.04)), pole: sh.clone().add(new T.Vector3(side * 1.5, -0.2, -0.2)) };
+    if (shape === 'cross') return { hand: sh.clone().add(new T.Vector3(-side * 0.55, s === 'L' ? -0.33 : -0.41, 0.45)), pole: sh.clone().add(new T.Vector3(side * 0.6, -1, -0.4)) };
+    return { hand: sh.clone().add(new T.Vector3(side * 0.06, -0.42, 0.6)), pole: sh.clone().add(new T.Vector3(side * 0.5, -1, -0.5)) };
+  }
+  function grooveHand(s, side, sh, beat, move) {
+    // The groove: elbows bent, fists pumping up in turn and swaying together
+    // side to side, so it reads from the front.
+    const pump = Math.max(0, Math.sin(2 * beat + (s === 'L' ? 0 : Math.PI)));
+    let hand = sh.clone().add(new T.Vector3(side * 0.12 - 0.14 * Math.sin(beat), -0.62 + 0.22 * pump, 0.4));
+    let pole = sh.clone().add(new T.Vector3(side * 0.9, -0.3, -0.9));
+    if (!move || move.k <= 0) return { hand, pole };
+    let to = null;
+    if (move.name === 'robot') {
+      const r = robotStep(move);
+      const a = robotArm(r.prev[s], s, side, sh), b = robotArm(r.cur[s], s, side, sh);
+      to = { hand: mix(a.hand, b.hand, r.e), pole: mix(a.pole, b.pole, r.e) };
+    } else if (move.name === 'point') {
+      to = s === 'L'
+        ? { hand: sh.clone().add(new T.Vector3(side * 0.15, 1.0 + 0.04 * Math.sin(2 * beat), 0.15)), pole: sh.clone().add(new T.Vector3(side * 1.2, -0.4, 0.2)) }
+        : { hand: sh.clone().add(new T.Vector3(side * 0.22, -0.7, -0.05)), pole: sh.clone().add(new T.Vector3(side * 1.5, -0.2, -0.6)) };
+    } else if (move.name === 'celebrate') {
+      to = { hand: sh.clone().add(new T.Vector3(side * 0.55, 0.8 + 0.06 * Math.sin(4 * beat + (s === 'L' ? 0 : 1.5)), 0.15)), pole: sh.clone().add(new T.Vector3(side * 1.4, -0.4, 0.1)) };
+    }
+    if (!to) return { hand, pole };
+    return { hand: mix(hand, to.hand, move.k), pole: mix(pole, to.pole, move.k) };
   }
 
   // The console: where his hands rest when he works standing, in rig metres.

@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "measuredAt": "2026-12-09T03:55:29.443Z",
-  "commit": "adfc1af",
-  "codeCommit": "adfc1af",
+  "measuredAt": "2026-12-11T05:10:55.026Z",
+  "commit": "e6b4e30",
+  "codeCommit": "967c767",
   "url": "https://northbound-dev.com/studio.html",
   "harness": {
     "cpuThrottleRate": 4,
@@ -20,24 +20,24 @@
   "frame": {
     "p50Ms": 8.3,
     "p95Ms": 9.3,
-    "p99Ms": 33.9,
-    "samples": 793
+    "p99Ms": 33.5,
+    "samples": 792
   },
   "acts": {
     "northlight": {
       "label": "Northlight",
       "p50Ms": 0,
-      "p95Ms": 0.2
+      "p95Ms": 0.5
     },
     "drift": {
       "label": "Drift",
-      "p50Ms": 0.1,
-      "p95Ms": 0.7
+      "p50Ms": 0,
+      "p95Ms": 0.6
     },
     "solution": {
       "label": "Solution",
       "p50Ms": 0,
-      "p95Ms": 0.8
+      "p95Ms": 0.7
     },
     "offerings": {
       "label": "The offerings",
@@ -55,13 +55,13 @@
     {
       "key": "lcp4g",
       "label": "LCP — regular 4G (9 Mbps / 85ms RTT), 4x CPU",
-      "detail": "600ms (samples: 864, 524, 600)",
+      "detail": "588ms (samples: 660, 588, 556)",
       "pass": true
     },
     {
       "key": "lcpSlow4g",
       "label": "LCP — slow 4G (1.6 Mbps / 150ms RTT), 4x CPU",
-      "detail": "1044ms (samples: 1044, 960, 1056)",
+      "detail": "964ms (samples: 968, 964, 924)",
       "pass": true
     },
     {
@@ -73,19 +73,19 @@
     {
       "key": "fpsMedian",
       "label": "FPS — median at 4x CPU, 390x844",
-      "detail": "120fps (samples: 118, 120, 120, 120, 120, 120)",
+      "detail": "120fps (samples: 98, 120, 120, 120, 120, 120)",
       "pass": true
     },
     {
       "key": "fpsMin",
       "label": "FPS — minimum at 4x CPU, 390x844",
-      "detail": "118fps",
+      "detail": "98fps",
       "pass": true
     },
     {
       "key": "jsBytes",
       "label": "JS bytes gzipped over the wire",
-      "detail": "68.7 KB",
+      "detail": "92.3 KB",
       "pass": true
     },
     {
@@ -115,30 +115,30 @@
   ],
   "report": {
     "tti": {
-      "fcp": 460,
-      "tti": 1431.1000000238419,
-      "longtaskCount": 2
+      "fcp": 512,
+      "tti": 1474.8999999761581,
+      "longtaskCount": 1
     },
     "scrollLongTasks": {
       "count": 2,
-      "totalMs": 381,
-      "windowMs": 3792.2999999523163
+      "totalMs": 367,
+      "windowMs": 3803.899999976158
     },
     "programsBeforeFCP": {
-      "fcp": 464,
+      "fcp": 452,
       "total": 3,
       "beforeFCP": 0,
       "programs": [
         {
-          "time": 738.5,
+          "time": 714.3999999761581,
           "type": "WebGL2RenderingContext"
         },
         {
-          "time": 785.2000000476837,
+          "time": 772.6000000238419,
           "type": "WebGL2RenderingContext"
         },
         {
-          "time": 785.7000000476837,
+          "time": 773.6000000238419,
           "type": "WebGL2RenderingContext"
         }
       ]

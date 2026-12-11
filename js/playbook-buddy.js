@@ -5,13 +5,14 @@
  * couple of phrases struts off to a new spot (the routine is
  * js/playbook-dance.js; the body is buddy.pose({ dance }) in
  * js/home/buddy-model.js). His head follows the pointer, and he jumps for joy
- * when the main button is hovered. Reduced motion gets a calm nod in place.
+ * when the main button is hovered. Reduce Motion gets the set on the spot
+ * (no strut or spin); ?dance=full overrides it.
  * Off screen he winds down and the loop stops. No WebGL or no model: the
  * element goes and the page is unchanged.
  */
 import * as T from '/js/vendor/three/three-home.min.js';
-import { loadBuddy } from './home/buddy-model.js';
-import { createDancer } from './playbook-dance.js';
+import { loadBuddy } from './home/buddy-model.js?v=dance3';
+import { createDancer } from './playbook-dance.js?v=dance3';
 
 const host = document.querySelector('.hero-buddy');
 const hero = document.querySelector('.hero');
@@ -85,7 +86,9 @@ diffuseColor.rgb *= 0.8 + 0.22 * gNoise(vGrain * 260.0) + 0.16 * gNoise(vGrain *
 }
 
 // --- state ----------------------------------------------------------------------
-const calmQuery = matchMedia('(prefers-reduced-motion: reduce)');
+// Reduce Motion dances on the spot; ?dance=full shows the whole thing anyway.
+const fullDance = new URLSearchParams(location.search).get('dance') === 'full';
+const calmQuery = fullDance ? { matches: false, addEventListener() {} } : matchMedia('(prefers-reduced-motion: reduce)');
 const dancer = createDancer();
 dancer.setCalm(calmQuery.matches);
 calmQuery.addEventListener('change', (e) => dancer.setCalm(e.matches));
@@ -122,9 +125,9 @@ function frame(now) {
 
   // Wind up when the hero is in view, wind down (then stop) when it isn't.
   const calm = calmQuery.matches;
-  const goal = visible && !document.hidden ? (calm ? 0.35 : 1) : 0;
+  const goal = visible && !document.hidden ? (calm ? 0.8 : 1) : 0;
   amp += (goal - amp) * Math.min(1, dt * 4);
-  beat += dt * BPM / 60 * (calm ? 0.5 : 1);
+  beat += dt * BPM / 60;
 
   const f = dancer.update(beat, dt);
   api.phrase = f.name;
@@ -197,7 +200,7 @@ async function start() {
   }, { passive: true });
   // He celebrates when someone goes for the button.
   for (const b of hero.querySelectorAll('.btn')) {
-    const cheer = () => { if (!calmQuery.matches) dancer.cheer(); };
+    const cheer = () => dancer.cheer();
     b.addEventListener('pointerenter', cheer);
     b.addEventListener('focus', cheer);
   }

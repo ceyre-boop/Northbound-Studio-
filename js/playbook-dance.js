@@ -269,9 +269,10 @@ export function createDancer({ random = Math.random } = {}) {
   function pickNext() {
     if (forced) { const f = forced; forced = null; first = false; return f; }
     if (pendingCheer) { pendingCheer = false; return 'cheer'; }
-    if (calm || first) { first = false; return 'vibe'; }
-    if (roam > 0.35 && since >= 2 + Math.floor(random() * 2)) return 'travel';
-    const pool = BAG.filter((b) => b[0] !== last);
+    if (first) { first = false; return 'vibe'; }
+    // Reduce Motion: the same set, danced on the spot — no strut, no spin.
+    if (!calm && roam > 0.35 && since >= 2 + Math.floor(random() * 2)) return 'travel';
+    const pool = BAG.filter((b) => b[0] !== last && !(calm && b[0] === 'spin'));
     let r = random() * pool.reduce((a, b) => a + b[1], 0);
     for (const b of pool) { r -= b[1]; if (r <= 0) return b[0]; }
     return pool[0][0];
@@ -335,7 +336,7 @@ export function createDancer({ random = Math.random } = {}) {
 
     // The groove under it all: down on every beat, hips rolling side to side,
     // the head nodding a touch late; and a jolt when a hit lands.
-    bounce += ((calm ? 0.05 : cur.bounce) - bounce) * Math.min(1, dt * 3);
+    bounce += ((calm ? cur.bounce * 0.5 : cur.bounce) - bounce) * Math.min(1, dt * 3);
     const dip = bounce * (0.5 + 0.5 * Math.cos(2 * Math.PI * beat));
     const nod = bounce * 1.6 * (0.5 + 0.5 * Math.cos(2 * Math.PI * (beat - 0.12)));
     const roll = bounce * 1.1 * Math.sin(Math.PI * beat);

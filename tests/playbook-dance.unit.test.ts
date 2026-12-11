@@ -92,6 +92,16 @@ describe('playbook dance', () => {
     expect(d.phrase).not.toBe('cheer');
   });
 
+  test('Reduce Motion still gets the real set, on the spot: no strut, no spin', () => {
+    const d = createDancer({ random: seeded(5) });
+    d.setRoam(1.2); d.setCalm(true);
+    const names = new Set<string>(); let beat = 0;
+    for (let i = 0; i < 5 * 3600; i++) { beat += DT * BPM / 60; names.add(d.update(beat, DT).name); }
+    for (const n of ['groove', 'hits', 'robot', 'lunge', 'kicks']) expect(names.has(n)).toBe(true);
+    expect(names.has('travel')).toBe(false);
+    expect(names.has('spin')).toBe(false);
+  });
+
   test('with no room to walk he dances in place', () => {
     const still = run(5, 0, 11);
     expect(still.some((f) => f.name === 'travel')).toBe(false);

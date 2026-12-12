@@ -102,7 +102,7 @@ window.NB = {
      and never as a track record. */
   rules: [
     '50% up front, always. No deposit, no work.',
-    'Live in 7 days or $100 off. Unlimited revisions until you are happy.',
+    'Built and hosted free. A new domain at our cost. Unlimited revisions until you are happy.',
     'Concept work is labelled as concept work. Every performance number is one we measured.'
   ],
 

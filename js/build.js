@@ -250,7 +250,7 @@ function sheetHtml() {
         <li>Your domain connected</li>
         <li>Contact form and click-to-call</li>
         <li>Unlimited revisions until you're happy</li>
-        <li>Live in 7 days or $100 off</li>
+        <li>Built and hosted free. A new domain at our cost.</li>
       </ul>
       ${A.look && A.look !== '_' ? `<p class="extra">In the look you picked: ${esc(d.look)}.</p>` : ''}
     </div>
@@ -271,7 +271,7 @@ function sheetHtml() {
       <ol class="next-steps">
         <li><strong>You see the price at checkout,</strong> before you pay anything.</li>
         <li><strong>First you get the homepage</strong> in your look, with your words on it, to approve before anything else is built.</li>
-        <li><strong>Live in 7 days or $100 off.</strong> The clock counts our working days; it pauses while you review or reply.</li>
+        <li><strong>Built and hosted free.</strong> A new domain at our cost.</li>
       </ol>
     </div>
 

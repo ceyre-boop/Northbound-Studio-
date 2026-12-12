@@ -171,7 +171,7 @@ test.describe('guided build — the summary', () => {
     await expect(sheet.locator('#offer-card h2')).toHaveText('The Northbound Site');
     await expect(sheet.locator('#offer-card')).toContainText('Up to 5 pages, built from one template');
     await expect(sheet.locator('#offer-card')).toContainText("Unlimited revisions until you're happy");
-    await expect(sheet.locator('#offer-card')).toContainText('Live in 7 days or $100 off');
+    await expect(sheet.locator('#offer-card')).toContainText('Built and hosted free. A new domain at our cost.');
     await expect(sheet.locator('#offer-card')).toContainText('In the look you picked: Industrial.');
     await expect(sheet.locator('#care-card')).toContainText("Hosting, security, updates and small edits, billed monthly from launch. Cancel with 30 days' notice.");
     expect(await sheet.locator('.parts .t').allInnerTexts()).toEqual(['A custom site']);

@@ -201,7 +201,7 @@ test.describe('P2-9 — how we work', () => {
     await expect(items).toHaveCount(3);
     const text = (await items.allInnerTexts()).join(' | ');
     expect(text).toContain('50% up front');
-    expect(text).toContain('Live in 7 days or $100 off');
+    expect(text).toContain('Built and hosted free. A new domain at our cost.');
     expect(text).not.toContain('Bearing');
     expect(text).toContain('labelled as concept work');
     expect(text).not.toContain('Two builds at a time');

@@ -20,6 +20,17 @@ Northbound sets the automation up, tunes it and keeps it working, so the busines
 - [Free sample](https://northbound-dev.com/free): pick an automation and get a sample by email
 - [Privacy](https://northbound-dev.com/privacy.html) and [Terms](https://northbound-dev.com/terms.html)
 
+## Guides
+
+Short, plain answers for small business owners:
+
+- [All guides](https://northbound-dev.com/guides.html)
+- [Free website for a cleaning business](https://northbound-dev.com/free-website-cleaning-business.html)
+- [Does my roofing company need a website?](https://northbound-dev.com/roofing-company-website.html)
+- [Free website for contractors and the trades](https://northbound-dev.com/free-website-contractors-trades.html)
+- [How a small business gets more calls from Google](https://northbound-dev.com/more-calls-from-google.html)
+- [Do I need a website, or is my Facebook page enough?](https://northbound-dev.com/website-or-facebook-page.html)
+
 ## Contact
 
 - Email: hello@northbound-dev.com

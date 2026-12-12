@@ -53,3 +53,28 @@ describe('search and AI readiness', () => {
     expect(l).not.toMatch(/\$\s?\d/);
   });
 });
+
+// The answer pages: what small-business owners search. Each must be findable (sitemap, llms.txt, canonical),
+// end on the same free-website button the home page uses, and say where nothing is.
+const GUIDES = ['guides.html', 'free-website-cleaning-business.html', 'roofing-company-website.html', 'free-website-contractors-trades.html', 'more-calls-from-google.html', 'website-or-facebook-page.html'];
+describe('answer pages', () => {
+  const locs = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  for (const f of GUIDES) {
+    test(`${f}: in the sitemap and llms.txt, has its own canonical and share tags, no location, no price`, () => {
+      const s = read(f);
+      expect(locs).toContain(BASE + f);
+      expect(read('llms.txt')).toContain(BASE + f);
+      expect(s).toContain(`<link rel="canonical" href="${BASE}${f}">`);
+      expect(s).toContain(`<meta property="og:url" content="${BASE}${f}">`);
+      expect(s).toContain('<meta property="og:image" content="https://northbound-dev.com/brand/og.png">');
+      expect(s).not.toMatch(/noindex/);
+      expect(s).not.toMatch(/grand ledge|swartz creek|\bflint\b|michigan|po box|addressLocality|streetAddress|"address"/i);
+      expect(s).not.toMatch(/\$\s?\d/);
+      expect(s).not.toMatch(/no call,? no cost/i);
+      expect(s).toContain('href="checkout.html"'); // the same destination as the home page's "Get your free website" button
+    });
+  }
+  test('the home page footer links to the guides', () => {
+    expect(read('index.html')).toContain('<a href="guides.html">Guides</a>');
+  });
+});

@@ -1,4 +1,4 @@
-/* tests/checkout.unit.test.ts — the one offer, priced from data/price.json.
+/* tests/checkout.unit.test.ts — the one offer: a free website, a domain at cost.
  *
  * bun:test, not Playwright: no server, no browser. global.fetch is mocked so
  * POST() never makes a real Resend or Stripe call; each test inspects what it
@@ -26,7 +26,8 @@ const CONFIG = JSON.parse(readFileSync(join(ROOT, 'data/price.json'), 'utf8'));
 const P = offer();
 
 function baseFields(): Record<string, string> {
-  return { buy: 'site', name: 'Jamie Rivera', business: 'Rivera Roofing', phone: '5551234567', email: 'jamie@example.com' };
+  /* An order for a free website on a domain they already own: no Stripe, no lookup, two emails. */
+  return { buy: 'free-site', domain: 'riveraroofing.com', has_domain: '1', name: 'Jamie Rivera', business: 'Rivera Roofing', phone: '5551234567', email: 'jamie@example.com' };
 }
 
 function request(path: string, fields: Record<string, string>, json = true): Request {
@@ -102,7 +103,7 @@ describe('data/price.json is the single source of truth', () => {
 });
 
 describe('POST /api/checkout — the email path (Stripe not configured)', () => {
-  test('a valid order sends two emails with the amounts from the config', async () => {
+  test('a free-site order on a domain they own sends two emails and charges nothing', async () => {
     const res = await post(baseFields());
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ ok: true });
@@ -110,41 +111,25 @@ describe('POST /api/checkout — the email path (Stripe not configured)', () => 
     const [studio, customer] = sent;
     expect(studio.to).toEqual(['studio@example.com']);
     expect(studio.reply_to).toBe('jamie@example.com');
-    expect(studio.subject).toBe('Order: The Northbound Site — Rivera Roofing');
-    expect(studio.text).toContain(`The Northbound Site — ${money(P.setupCents)}`);
-    expect(studio.text).toContain(`Care plan — ${money(P.careCents)}/mo, starting the day the site goes live`);
-    expect(studio.text).toContain(`Due today: ${money(P.depositCents)}`);
-    expect(studio.text).toContain(`At launch: ${money(P.balanceCents)} (the balance)`);
-    expect(studio.text).toContain(`Price week: ${P.week}`);
+    expect(studio.subject).toBe('Order: free website, riveraroofing.com — Rivera Roofing');
     expect(customer.to).toEqual(['jamie@example.com']);
-    expect(customer.text).toContain(`Due today: ${money(P.depositCents)}`);
-    expect(customer.text).toContain('Nothing has been charged yet.');
-    for (const e of sent) expect(e.text).not.toMatch(/founding|Bearing|Beacon|Google review/i);
+    for (const e of sent) expect(e.text).not.toMatch(/deposit|care plan|monthly|\$\d|founding|Bearing|Beacon/i);
   });
 
-  test('an amount posted from the browser changes nothing', async () => {
-    await post({ ...baseFields(), setup: '1', price: '1', amount: '1', deposit: '1', care: '1', care_monthly: '1', nb_due: '100', unit_amount: '100' });
-    expect(sent[0].text).toContain(`Due today: ${money(P.depositCents)}`);
-    expect(sent[0].text).toContain(`The Northbound Site — ${money(P.setupCents)}`);
-    expect(sent[0].text).not.toContain('$1.00');
-  });
-
-  test('the retired tiers are refused, and nothing is sent', async () => {
-    for (const buy of ['beacon', 'engine', 'bearing', 'bearing_12', 'anything']) {
+  test('the deposit and care-plan order can no longer be started: every other buy is refused, nothing is sent, Stripe is never called', async () => {
+    process.env.STRIPE_SECRET_KEY = 'sk_test_unit';
+    process.env.STRIPE_WEBHOOK_SECRET = 'whsec_unit';
+    for (const buy of ['site', 'clean', '', 'beacon', 'engine', 'bearing', 'bearing_12', 'anything']) {
+      resetLimits(); // eight posts from one test client would otherwise trip the per-IP limit
       const res = await post({ ...baseFields(), buy });
       expect(res.status, buy).toBe(422);
       expect((await res.json()).error).toBe("We don't recognise what you're buying.");
     }
     expect(sent).toHaveLength(0);
-  });
-
-  test('a cached copy of the old page (buy=clean, or no buy at all) still orders the site', async () => {
-    for (const buy of ['clean', '']) {
-      sent = [];
-      const res = await post({ ...baseFields(), buy });
-      expect(res.status).toBe(200);
-      expect(sent[0].text).toContain('The Northbound Site');
-    }
+    // @ts-expect-error — test double
+    expect(global.fetch.mock.calls).toHaveLength(0);
+    delete process.env.STRIPE_SECRET_KEY;
+    delete process.env.STRIPE_WEBHOOK_SECRET;
   });
 
   test('each required field is asked for by name', async () => {
@@ -189,15 +174,6 @@ describe('POST /api/checkout — the email path (Stripe not configured)', () => 
     expect((await post(baseFields())).status).toBe(503);
   });
 
-  test('the optional "pause" answers reach the studio, and empty ones add nothing', async () => {
-    await post({ ...baseFields(), why_not: 'I already have a Facebook page', benefit: 'More calls\non weekends' });
-    expect(sent[0].text).toContain('In their words:');
-    expect(sent[0].text).toContain('  Reasons they might not need us: I already have a Facebook page');
-    expect(sent[0].text).toContain('  What it should bring them: More calls\n    on weekends');
-    sent = [];
-    await post(baseFields());
-    expect(sent[0].text).not.toContain('In their words:');
-  });
 });
 
 describe('the guided build code, in words', () => {
@@ -233,12 +209,13 @@ describe('POST /api/quote', () => {
   const quote = (fields: Record<string, string>) => quotePOST(request('/api/quote', fields));
   const q = () => ({ name: 'Sam Ortiz', business: 'Ortiz Plumbing', phone: '5175550100', email: 'sam@example.com', need: 'Following up on quotes takes my whole Friday' });
 
-  test('the visitor is never told a price; the studio is told this week\'s', async () => {
+  test('the visitor is never told a price; the studio is told the offer', async () => {
     const res = await quote({ ...q(), package: 'site' });
     expect(res.status).toBe(200);
     const [studio, reply] = sent;
     expect(studio.text).toContain('Asking about: The Northbound Site');
-    expect(studio.text).toContain(`The Northbound Site: ${money(P.setupCents)} (${money(P.depositCents)} now, ${money(P.balanceCents)} at launch) + Care plan ${money(P.careCents)}/mo. Week ${P.week}.`);
+    expect(studio.text).toContain('The Northbound Site: built and hosted free. A new domain is charged at exact cost; a domain they already own costs nothing. No deposit, no setup price, no monthly plan.');
+    expect(studio.text).not.toMatch(/\$\d|care plan/i);
     expect(reply.to).toEqual(['sam@example.com']);
     expect(reply.text).not.toMatch(/\$\d/);
     // The visitor's own words stay out of the auto-reply (it goes to an address anyone can type: lib/guard.ts);
@@ -268,12 +245,10 @@ describe('POST /api/account', () => {
   const account = (fields: Record<string, string>) => accountPOST(request('/api/account', fields));
   const a = () => ({ name: 'Sam Ortiz', business: 'Ortiz Plumbing', phone: '5175550100', email: 'sam@example.com' });
 
-  test('adding the care plan names the price from the config, in the emails only', async () => {
+  test('the care plan can no longer be asked for: the old tick-box is ignored and the request needs a note', async () => {
     const res = await account({ ...a(), want_care: '1' });
-    expect(res.status).toBe(200);
-    expect(sent[0].text).toContain(`Wants:     Care plan (${money(P.careCents)}/mo)`);
-    expect(sent[1].text).toContain(`Care plan (${money(P.careCents)}/mo)`);
-    expect(sent[1].text).toContain('Nothing has been charged.');
+    expect(res.status).toBe(422);
+    expect(sent).toHaveLength(0);
   });
 
   test('Bearing is not a thing you can ask for any more', async () => {
@@ -296,7 +271,7 @@ describe('POST /api/checkout — buy=free-site', () => {
   let rdapStatus = 404;
 
   function free(over: Record<string, string> = {}): Record<string, string> {
-    return { ...baseFields(), buy: 'free-site', domain: 'riveraroofing.com', answers: 'Trade: roofing\nWants: more calls', addon: 'Missed-call text back', ...over };
+    return { ...baseFields(), buy: 'free-site', domain: 'riveraroofing.com', has_domain: '', answers: 'Trade: roofing\nWants: more calls', addon: 'Missed-call text back', ...over };
   }
 
   beforeEach(() => {
@@ -396,10 +371,10 @@ describe('POST /api/checkout — buy=free-site', () => {
     expect(stripeBodies).toHaveLength(0);
   });
 
-  test('the old offer is untouched', async () => {
-    const res = await post(baseFields());
-    expect(res.status).toBe(200);
-    expect(stripeBodies).toHaveLength(1);
-    expect(new URLSearchParams(stripeBodies[0]).get('allow_promotion_codes')).toBe('true');
+  test('the old deposit order is refused even with Stripe configured: no session, no email', async () => {
+    const res = await post({ ...baseFields(), buy: 'site', has_domain: '' });
+    expect(res.status).toBe(422);
+    expect(stripeBodies).toHaveLength(0);
+    expect(sent).toHaveLength(0);
   });
 });

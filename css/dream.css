@@ -341,7 +341,7 @@ html:not(.js) .hero-pause { display: none; }
 .program-price small { font-size: 13px; color: var(--taupe); font-weight: 400; margin-left: 4px; white-space: nowrap; }
 .program-status a:hover { text-decoration: underline; text-underline-offset: 4px; }
 
-/* the offer: one card, and the care plan beside it */
+/* the offer: one card */
 .offer {
   display: grid;
   grid-template-columns: 3fr 2fr;

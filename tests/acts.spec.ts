@@ -118,7 +118,7 @@ test.describe('the acts', () => {
     await dwell(page, 'solution');
 
     await expect(page.locator('.pkg__price')).toHaveCount(0);
-    for (const name of ['The Northbound Site', 'Care plan', 'Anything beyond the site']) {
+    for (const name of ['The Northbound Site', 'Anything beyond the site']) {
       const el = page.locator('.pkg h3', { hasText: name }).first();
       await expect(el).toBeVisible();
       const opacity = await el.evaluate((n) => getComputedStyle(n).opacity);

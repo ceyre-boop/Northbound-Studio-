@@ -62,7 +62,7 @@ export const OFFERINGS = [
     name: 'Payments',
     package: null,
     addOn: 'Quoted separately',
-    owner: 'Deposits land before the work starts, which is the rule that prevents most of the ways small projects go wrong.',
+    owner: 'Customers pay you online, by card, without a phone call or an invoice to chase.',
     loop: 'A value pulse travelling along a line and resolving at the end'
   },
   {
@@ -135,7 +135,7 @@ export const OFFERINGS = [
 export const OFFER_COPY = {
   eyebrow: 'What we sell',
   head: 'Twelve things, and what each one does for you.',
-  lede: 'The website is the front of it. These are the parts behind it — the ones that answer, quote, book, take the deposit and remember to ask for the review. Scroll through them, or open any one.',
+  lede: 'The website is the front of it. These are the parts behind it — the ones that answer, quote, book, take payment and remember to ask for the review. Scroll through them, or open any one.',
   addLabel: 'Add to my project',
   addedLabel: 'Added',
   cartHead: 'On your project',

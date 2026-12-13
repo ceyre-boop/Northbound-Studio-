@@ -1,8 +1,7 @@
-/* api/account.ts — plan changes from account.html.
+/* api/account.ts — change requests from account.html.
  *
- * index.html and order-received.html both tell a client they can add or drop
- * a plan "any time from your account". That promise was 404ing; this is the
- * half that makes it true.
+ * A client can ask for a change to their site from account.html; this is the
+ * half that receives it.
  *
  * There is no login and no billing portal here, because there is nothing
  * real to log into yet: payments are not connected, so no Stripe customer
@@ -22,7 +21,6 @@
  * Env: RESEND_API_KEY, QUOTE_TO (the studio inbox), QUOTE_FROM (optional).
  */
 
-import { offer, money, CARE_NAME } from '../lib/price.js';
 import { clientIp, courtesyAllowed, formLimited, safeFirstName } from '../lib/guard.js';
 
 const PHONE = '470-573-8908';
@@ -37,22 +35,12 @@ const LIMITS = {
   message: 5000,
 } as const;
 
-/* The only plan changes this page offers. No price lives here or on
-   account.html: the care plan's monthly price is read from data/price.json
-   when the emails are written, and a client who already has a plan keeps the
-   price they signed up at. */
+/* The only tick-box this endpoint still reads: an old customer dropping a plan
+   they signed up to before it was withdrawn. account.html no longer shows it,
+   nothing can be added or bought from here, and no price lives here. */
 const PLANS = {
-  want_care: { label: CARE_NAME },
   want_cancel: { label: 'Drop a plan' },
 } as const;
-
-function carePrice(): string {
-  try {
-    return `${money(offer().careCents)}/mo`;
-  } catch {
-    return 'price to be confirmed';
-  }
-}
 
 type Field = keyof typeof LIMITS;
 type Request_ = Record<Field, string>;
@@ -67,7 +55,7 @@ function read(form: FormData, key: Field): string {
 function chosen(form: FormData): string[] {
   return (Object.keys(PLANS) as (keyof typeof PLANS)[])
     .filter((k) => form.get(k) === '1')
-    .map((k) => (k === 'want_care' ? `${PLANS[k].label} (${carePrice()})` : PLANS[k].label));
+    .map((k) => PLANS[k].label);
 }
 
 function problem(r: Request_, picks: string[]): string | null {
@@ -117,7 +105,7 @@ function confirmation(r: Request_, picks: string[]): string {
     'We have your request:',
     picks.length ? picks.map((p) => `  · ${p}`).join('\n') : '  · the change described in your note',
     '',
-    "Nothing has been charged. If the change costs anything we'll email a secure payment link first, and it only starts once you pay it. If you asked to drop a plan, we'll confirm the date it stops.",
+    "Nothing has been charged. If the change costs anything we'll email a secure payment link first, and it only starts once you pay it.",
     '',
     'Your site stays live either way.',
     '',

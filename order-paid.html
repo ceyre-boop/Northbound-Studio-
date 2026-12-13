@@ -3,19 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Deposit paid — Northbound Studio</title>
+<title>Order confirmed — Northbound Studio</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <!--
-  Where Stripe's Checkout sends the visitor after the deposit is paid
+  Where Stripe's Checkout sends the visitor after a payment
   (success_url). Self-contained on purpose, same visual language as
   checkout.html, same reasoning as thanks.html: it borrows the site's fonts
   and colours but none of its scripts, so it cannot fail in any of the ways
   the page it came from might have. The order emails go out from
   api/stripe-webhook.ts when Stripe reports the payment — this page only has
-  to say what is true: the deposit is paid, and what happens next.
+  to say what is true: the order is confirmed, and what happens next.
 -->
 <style>
   @font-face { font-family: 'Fraunces'; src: url('fonts/fraunces.woff2') format('woff2'); font-weight: 400 600; font-display: swap; }
@@ -71,12 +71,11 @@
 <main>
   <div class="wrap">
     <p class="step">Step 2 of 2 · payment</p>
-    <h1>Deposit paid.</h1>
+    <h1>Order confirmed.</h1>
 
     <div class="card">
-      <p>Thank you — <strong>your deposit is paid.</strong> A receipt from Stripe and a copy of your order are on their way to your inbox.</p>
-      <p>The build starts now — we'll be in touch to kick things off.</p>
-      <p>You'll be able to add or drop the monthly plans any time from <a href="account.html">your account</a>.</p>
+      <p>Thank you — <strong>your order is confirmed.</strong> A receipt from Stripe and a copy of your order are on their way to your inbox.</p>
+      <p>Your website is free. We'll be in touch by email.</p>
       <p>If it can't wait, email <a href="mailto:hello@northbound-dev.com">hello@northbound-dev.com</a>.</p>
       <a class="back" href="/">Back to Northbound</a>
     </div>

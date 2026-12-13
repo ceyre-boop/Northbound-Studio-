@@ -173,7 +173,7 @@ test.describe('guided build — the summary', () => {
     await expect(sheet.locator('#offer-card')).toContainText("Unlimited revisions until you're happy");
     await expect(sheet.locator('#offer-card')).toContainText('Built and hosted free. A new domain at our cost.');
     await expect(sheet.locator('#offer-card')).toContainText('In the look you picked: Industrial.');
-    await expect(sheet.locator('#care-card')).toContainText("Hosting, security, updates and small edits, billed monthly from launch. Cancel with 30 days' notice.");
+    await expect(sheet.locator('#care-card')).toHaveCount(0);
     expect(await sheet.locator('.parts .t').allInnerTexts()).toEqual(['A custom site']);
     await expect(sheet.locator('#extra-note')).toContainText('Quoted separately: Booking flow, Quote flow, Payments, Lead capture, Automated follow-up, Reminders, Review requests.');
     // One way forward, and it names no price.

@@ -38,7 +38,7 @@ const PART_COPY = {
   'Brand identity': 'A logo, a typeface and a colour that work on a van, a business card and a phone screen without being redrawn each time.',
   'Booking flow': 'Customers pick a time themselves, at eleven at night, without anyone answering a phone.',
   'Quote flow': 'People tell you what the job is before you drive out to look at it, so you quote the ones worth quoting.',
-  'Payments': 'Deposits land before the work starts, which is the rule that prevents most of the ways small projects go wrong.',
+  'Payments': 'Customers pay you online, by card, without a phone call or an invoice to chase.',
   'Lead capture': 'The people who almost called you leave a name instead of leaving.',
   'Automated follow-up': 'Every enquiry gets an answer within a minute, including the ones that arrive while you are on a roof.',
   'Reminders': 'Fewer no-shows, because the appointment reminds them and not you.',
@@ -98,8 +98,8 @@ const STEPS = [
   },
   {
     key: 'run', name: 'Running it', title: 'Do you want to run it, or should we keep it running?', list: RUN, pose: 'thinking', reactPose: 'salute',
-    ask: 'Either is fine. Every site comes with the care plan, so hosting, security and updates are ours either way.',
-    hint: 'The care plan is hosting, security, updates and small edits, billed monthly from launch. Cancel with 30 days\' notice.',
+    ask: 'Either is fine. Hosting is free and stays with us either way.',
+    hint: 'Hosting, security and updates stay with us. Small edits you can send us whenever you need one.',
     react: {
       me: "Then it's yours to steer. Hosting, security and updates stay with us.",
       you: 'Then send us the small edits and we make them.',
@@ -253,11 +253,6 @@ function sheetHtml() {
         <li>Built and hosted free. A new domain at our cost.</li>
       </ul>
       ${A.look && A.look !== '_' ? `<p class="extra">In the look you picked: ${esc(d.look)}.</p>` : ''}
-    </div>
-
-    <div class="card" id="care-card">
-      <h2>Care plan</h2>
-      <p class="extra" style="margin-top:0">Hosting, security, updates and small edits, billed monthly from launch. Cancel with 30 days' notice.</p>
     </div>
 
     <div class="card" id="parts-card">

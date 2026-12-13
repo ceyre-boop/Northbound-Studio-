@@ -26,15 +26,14 @@
  * ONE OFFER. The form may post `package`: '' (not sure yet / an automation
  * or anything else) or 'site' (The Northbound Site). There are no tiers and
  * no founding prices. The visitor is never shown a price here and the
- * auto-reply never states one; the studio's copy carries this week's price
- * from data/price.json so whoever answers quotes the same number checkout
- * would charge.
+ * auto-reply never states one; the studio's copy says what the offer is, so
+ * whoever answers quotes the same thing checkout sells.
  *
  * Env: RESEND_API_KEY, QUOTE_TO (the studio inbox), QUOTE_FROM (optional
  * override, "Name <address>" on a Resend-verified domain).
  */
 
-import { offer, money, OFFER_NAME, CARE_NAME } from '../lib/price.js';
+import { OFFER_NAME } from '../lib/price.js';
 import { clientIp, courtesyAllowed, formLimited, safeFirstName } from '../lib/guard.js';
 
 const PHONE = '470-573-8908';
@@ -60,16 +59,9 @@ type Sent = { ok: true; id: string } | { ok: false; error: string };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/* This week's price, in words, for the studio's copy only. If the config
-   cannot be read the enquiry still goes through: a lead is worth more than
-   a line in an email. */
+/* The offer, in words, for the studio's copy only. */
 function priceLine(): string {
-  try {
-    const p = offer();
-    return `${OFFER_NAME}: ${money(p.setupCents)} (${money(p.depositCents)} now, ${money(p.balanceCents)} at launch) + ${CARE_NAME} ${money(p.careCents)}/mo. Week ${p.week}. Quote exactly this if they ask.`;
-  } catch {
-    return 'Price config could not be read. Check data/price.json before quoting.';
-  }
+  return `${OFFER_NAME}: built and hosted free. A new domain is charged at exact cost; a domain they already own costs nothing. No deposit, no setup price, no monthly plan. Quote exactly this if they ask.`;
 }
 
 /* Zero-width and bidi characters survive String.trim(). Same rule as
@@ -119,7 +111,7 @@ function notification(q: Quote, page: string): string {
     `Phone:     ${q.phone || '—'}`,
     `Email:     ${q.email}`,
     `Asking about: ${isSample(q) ? 'A FREE SAMPLE (from a video). Send the sample named below, built for their business.' : q.package === 'site' ? OFFER_NAME : 'Not said (an automation, or not sure yet)'}`,
-    `This week:  ${priceLine()}`,
+    `Offer:      ${priceLine()}`,
     '',
     'What they need:',
     q.need || '—',

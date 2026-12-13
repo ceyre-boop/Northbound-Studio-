@@ -101,7 +101,6 @@ window.NB = {
   /* How the studio works. These are rules it sets for itself, stated as rules
      and never as a track record. */
   rules: [
-    '50% up front, always. No deposit, no work.',
     'Built and hosted free. A new domain at our cost. Unlimited revisions until you are happy.',
     'Concept work is labelled as concept work. Every performance number is one we measured.'
   ],

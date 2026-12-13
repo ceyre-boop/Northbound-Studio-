@@ -297,7 +297,7 @@ test.describe('the stage', () => {
     await expect(page.locator('h1')).toContainText('machine that brings customers in');
     /* One offer, and no price: the visitor first sees one at checkout. The
        guarantee's "$100 off" is the only dollar figure the page may carry. */
-    for (const name of ['The Northbound Site', 'Care plan', 'Anything beyond the site']) {
+    for (const name of ['The Northbound Site', 'Anything beyond the site']) {
       await expect(page.locator('.pkg h3', { hasText: name })).toBeVisible();
     }
     await expect(page.locator('.pkg a[href="checkout.html"]').first()).toHaveText('Start your site');

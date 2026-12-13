@@ -1,30 +1,18 @@
 /* api/checkout.ts — where the checkout form lands.
  *
- * ONE OFFER. The menu is a single item: The Northbound Site, at this week's
- * setup price, half now and half at launch, with the care plan starting the
- * day the site goes live. There are no tiers, no add-ons and no founding
- * prices here any more.
+ * ONE OFFER: a free website. It is built and hosted free. A new domain is
+ * charged at exact cost (price from data/domain-price.json) on Stripe's hosted
+ * page; a domain the visitor already owns costs nothing and the order is
+ * emailed. There is no deposit, no setup price and no care plan, and this
+ * endpoint refuses any other `buy` value. Nothing a visitor posts decides
+ * what they pay: the amount is read from data/domain-price.json, never from
+ * the form.
  *
- * THE PRICE comes from data/price.json through lib/price.ts and from nowhere
- * else. The pricing engine (Plans/pricing-engine.md) rewrites that file each
- * week. Nothing a visitor posts decides what they pay: this endpoint never
- * reads an amount from the form.
- *
- * Stripe is connected. A validated order becomes a Stripe Checkout Session
- * for the deposit and the visitor pays on Stripe's hosted page; card details
- * never touch this site. The order emails are NOT sent here; they go out
- * from api/stripe-webhook.ts when Stripe reports the payment completed. If
- * Stripe is not fully configured (both STRIPE_SECRET_KEY and
+ * If Stripe is not fully configured (both STRIPE_SECRET_KEY and
  * STRIPE_WEBHOOK_SECRET set), or Stripe can't be reached, the order falls
- * back to the email capture below, honestly labelled: a secure payment link
- * follows within one business hour, and nothing has been charged. Raw fetch,
- * no SDK: the project ships with no install step.
- *
- * THE QUOTE LOG. Every session created here is a price quote the pricing
- * engine learns from. The week and the setup price ride in the session's
- * metadata (nb_week, nb_setup), so Stripe holds the durable record: a
- * session that completes is a yes, one that expires is a no. A [quote-log]
- * line is also written to the function log. See Plans/pricing-engine.md.
+ * back to the email capture, honestly labelled: nothing has been charged and
+ * a payment link follows. Card details never touch this site. Raw fetch, no
+ * SDK: the project ships with no install step.
  *
  * THE GUIDED BUILD. build.html and the homepage send the visitor's answers
  * in `spec`, a short code from js/spec.js. It is descriptive only: it lets
@@ -37,7 +25,7 @@
  * Resend-verified domain).
  */
 
-import { offer, money, logQuote, OFFER_NAME, CARE_NAME, type Offer } from '../lib/price.js';
+import { money } from '../lib/price.js';
 import { clientIp, courtesyAllowed, formLimited, safeFirstName } from '../lib/guard.js';
 import { checkDomain, domainTable, ownedHostname, parseDomain, type DomainTable } from '../lib/domain.js';
 
@@ -73,11 +61,10 @@ type Sent = { ok: true; id: string } | { ok: false; error: string };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/* What `buy` may say. Empty and 'site' are the offer; 'clean' is what the
-   page posted before the menu became one item, kept so a cached copy of the
-   old page still orders the same thing. The retired tiers are refused rather
-   than quietly sold as something else. */
-const BUYABLE = ['', 'site', 'clean', 'free-site'] as const;
+/* What `buy` may say: only the free-site offer. Everything else, including the
+   retired deposit order ('', 'site', 'clean'), is refused, never sold as
+   something else. */
+const BUYABLE = ['free-site'] as const;
 
 /* Characters with no width: zero-width space and friends, the bidi marks,
    the word joiner, the BOM. String.trim() does not remove them. */
@@ -120,86 +107,6 @@ async function send(key: string, email: Record<string, unknown>): Promise<Sent> 
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : String(err) };
   }
-}
-
-/* The order in words a person reads. One place, so the two emails and the
-   Stripe metadata can never describe the same order three ways. */
-export function orderLines(p: Offer): string[] {
-  return [
-    `  ${OFFER_NAME} — ${money(p.setupCents)}`,
-    `  ${CARE_NAME} — ${money(p.careCents)}/mo, starting the day the site goes live`,
-  ];
-}
-
-export function paymentLine(p: Offer): string {
-  return p.balanceCents
-    ? `${money(p.depositCents)} now, ${money(p.balanceCents)} at launch.`
-    : `${money(p.depositCents)} now, in full.`;
-}
-
-/* "Before you pay, pause." — one last, optional word from the buyer before
-   they commit. Nothing here is required; three empty fields produce no
-   section at all. Multi-line answers keep their line breaks. */
-function pauseLines(o: Order): string[] {
-  const items: [string, string][] = [
-    ['Reasons they might not need us', o.why_not],
-    ['What it should bring them', o.benefit],
-    ['Why Northbound', o.why_us],
-  ];
-  const present = items.filter(([, v]) => v);
-  if (!present.length) return [];
-  const lines = ['In their words:'];
-  for (const [label, value] of present) {
-    const [first, ...rest] = value.split('\n');
-    lines.push(`  ${label}: ${first}`);
-    for (const cont of rest) lines.push(`    ${cont}`);
-  }
-  return lines;
-}
-
-function notification(o: Order, p: Offer, page: string, spec: Spec | null): string {
-  const lines = [
-    `Name:      ${o.name}`,
-    `Business:  ${o.business}`,
-    `Phone:     ${o.phone}`,
-    `Email:     ${o.email}`,
-    '',
-    'Order:',
-    ...orderLines(p),
-    '',
-    `Due today: ${money(p.depositCents)}`,
-    `At launch: ${money(p.balanceCents)} (the balance)`,
-    `Payment: ${paymentLine(p)}`,
-    `Price week: ${p.week}`,
-  ];
-  if (spec) lines.push('', ...specLines(spec));
-  const pause = pauseLines(o);
-  if (pause.length) lines.push('', ...pause);
-  lines.push('', `Sent from: ${page || 'unknown'}`);
-  return lines.join('\n');
-}
-
-function confirmation(o: Order, p: Offer, spec: Spec | null): string {
-  // Only fixed text and the checked first name: this goes to an address a stranger typed (lib/guard.ts).
-  void spec;
-  const lines = [
-    `Hi ${safeFirstName(o.name)},`,
-    '',
-    'We have your order for:',
-    ...orderLines(p),
-    '',
-    `Due today: ${money(p.depositCents)}`,
-    `At launch: ${money(p.balanceCents)} (the balance)`,
-  ];
-  lines.push(
-    '',
-    "Nothing has been charged yet. We'll email a secure payment link within one business hour. Once that's paid, we get started.",
-    '',
-    `If it can't wait, call ${PHONE}.`,
-    '',
-    'Northbound Studio',
-  );
-  return lines.join('\n');
 }
 
 /* ---- the guided build's code, decoded into words ---------------------------
@@ -345,11 +252,9 @@ export function specLines(a: Spec): string[] {
 /* ---- Stripe ---------------------------------------------------------------
  *
  * Raw REST, no SDK: POST /v1/checkout/sessions with the secret key as a
- * bearer token, form-encoded the way Stripe expects. The amount charged is
- * the deposit, computed from data/price.json, never from the client.
- * Everything the webhook needs for the order emails rides in metadata
- * (values capped at 500 chars, Stripe's limit), including the price week and
- * the setup price the pricing engine reads back.
+ * bearer token, form-encoded the way Stripe expects. The only charge is a
+ * new domain's registration, read from data/domain-price.json, never from the
+ * client.
  */
 
 const STRIPE_SESSIONS_URL = 'https://api.stripe.com/v1/checkout/sessions';
@@ -367,45 +272,6 @@ function stripeForm(params: Record<string, string>): string {
    https://northbound-dev.com.evil.example and send a paying visitor somewhere else. */
 export function sameSite(url: string): boolean {
   try { return new URL(url).origin === new URL(SITE).origin; } catch { return false; }
-}
-
-async function createCheckoutSession(key: string, o: Order, p: Offer, specText: string, referer: string): Promise<SessionResult> {
-  const params: Record<string, string> = {
-    mode: 'payment',
-    'line_items[0][price_data][currency]': 'usd',
-    'line_items[0][price_data][unit_amount]': String(p.depositCents),
-    'line_items[0][price_data][product_data][name]': `Northbound Studio — ${OFFER_NAME} (deposit)`,
-    'line_items[0][quantity]': '1',
-    customer_email: o.email,
-    /* Stripe shows its own "add promotion code" box. A code can only lower
-       what Stripe charges; the quoted price in the metadata does not move. */
-    allow_promotion_codes: 'true',
-    success_url: `${SITE}/order-paid.html?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: sameSite(referer) ? referer : `${SITE}/checkout.html`, // not startsWith: https://northbound-dev.com.evil.example starts with SITE
-    /* No payment_intent_data here. A 100%-off promotion code makes the order
-       free, a free order has no PaymentIntent, and Stripe then rejects the
-       code as "invalid" if the session carries PaymentIntent settings. The
-       business name is in the metadata instead. */
-    'metadata[nb_name]': o.name,
-    'metadata[nb_business]': o.business,
-    'metadata[nb_phone]': o.phone,
-    'metadata[nb_email]': o.email,
-    'metadata[nb_item]': `${OFFER_NAME} — ${money(p.setupCents)}`,
-    'metadata[nb_due]': String(p.depositCents),
-    'metadata[nb_balance]': String(p.balanceCents),
-    'metadata[nb_monthly]': `${CARE_NAME} — ${money(p.careCents)}/mo, starting the day the site goes live`,
-    /* The pricing engine's record: which week's price this quote was. */
-    'metadata[nb_week]': p.week,
-    'metadata[nb_setup]': String(p.setupCents),
-    'metadata[nb_care]': String(p.careCents),
-    'metadata[nb_spec]': specText.slice(0, 500),
-  };
-  /* Optional, so omitted entirely when empty rather than shipping a blank
-     Stripe metadata value. */
-  if (o.why_not) params['metadata[nb_why_not]'] = clip(o.why_not, 500);
-  if (o.benefit) params['metadata[nb_benefit]'] = clip(o.benefit, 500);
-  if (o.why_us) params['metadata[nb_why_us]'] = clip(o.why_us, 500);
-  return stripeSession(key, params);
 }
 
 async function stripeSession(key: string, params: Record<string, string>): Promise<SessionResult> {
@@ -636,77 +502,5 @@ export async function POST(request: Request): Promise<Response> {
   const bad = problem(o);
   if (bad) return failed(request, 422, bad);
 
-  if (o.buy === 'free-site') return freeSite(request, o);
-
-  /* The price, read fresh for every order. If the file cannot be read there
-     is no number to charge, and guessing one is worse than refusing. */
-  let p: Offer;
-  try {
-    p = offer();
-  } catch (err) {
-    console.error('[checkout] price config unreadable; order refused', err instanceof Error ? err.message : err, { name: o.name, phone: o.phone });
-    return failed(request, 503, 'Our checkout is not ready right now.');
-  }
-
-  const spec = decodeSpec(o.spec);
-
-  /* Stripe, when fully configured: the validated order becomes a Checkout
-     Session and the visitor pays the deposit on Stripe's hosted page. Both
-     keys must be set; a half-configured Stripe is worse than none. */
-  const stripeKey = process.env.STRIPE_SECRET_KEY;
-  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
-  if (stripeKey && webhookSecret) {
-    const specText = spec ? specLines(spec).join(' | ') : '';
-    const referer = request.headers.get('referer') ?? '';
-    const session = await createCheckoutSession(stripeKey, o, p, specText, referer);
-    if (session.ok) {
-      logQuote({ event: 'quote_created', week: p.week, setup: p.setupCents / 100, session: session.id, outcome: 'open', business: o.business });
-      return wantsJson(request)
-        ? Response.json({ ok: true, url: session.url })
-        : new Response(null, { status: 303, headers: { Location: session.url } });
-    }
-    /* Stripe itself unreachable or refused: fall through to the email
-       capture below, which promises a payment link — and then one really
-       does follow, sent by hand from the Stripe dashboard. */
-    console.error('[checkout] stripe session failed; falling back to email capture', session.error, { name: o.name });
-  }
-
-  const key = process.env.RESEND_API_KEY;
-  const to = process.env.QUOTE_TO;
-  const from = process.env.QUOTE_FROM || FALLBACK_FROM;
-  if (!key || !to) {
-    console.error('[checkout] RESEND_API_KEY or QUOTE_TO is not set; order not delivered', { name: o.name, phone: o.phone });
-    return failed(request, 503, 'Our inbox is not connected right now.');
-  }
-
-  const studio = await send(key, {
-    from,
-    to: [to],
-    reply_to: o.email,
-    subject: `Order: ${OFFER_NAME} — ${o.business}`.slice(0, 180),
-    text: notification(o, p, request.headers.get('referer') ?? '', spec),
-  });
-  if (!studio.ok) {
-    console.error('[checkout] notification failed; order not delivered', studio.error, { name: o.name, phone: o.phone });
-    return failed(request, 502, 'Something went wrong on our side.');
-  }
-
-  if (!courtesyAllowed(o.email)) {
-    console.warn('[checkout] delivered; confirmation skipped (this address already had one today, or the hourly ceiling)', { notification: studio.id });
-    return done(request);
-  }
-  const courtesy = await send(key, {
-    from,
-    to: [o.email],
-    reply_to: to,
-    subject: 'Your order — Northbound Studio',
-    text: confirmation(o, p, spec),
-  });
-  if (courtesy.ok) {
-    console.log('[checkout] delivered', { notification: studio.id, confirmation: courtesy.id });
-  } else {
-    console.error('[checkout] confirmation failed (order was delivered)', courtesy.error, { notification: studio.id });
-  }
-
-  return done(request);
+  return freeSite(request, o);
 }

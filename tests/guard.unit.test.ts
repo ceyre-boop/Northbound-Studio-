@@ -64,7 +64,7 @@ describe('no spam relay on our domain', () => {
     expect(toVisitor()[0].text).not.toContain('evil.example');
   });
   test('nor the checkout confirmation', async () => {
-    const r = await checkoutPOST(form('/api/checkout', { name: 'Dana', business: SPAM, email: 'victim@example.com', phone: '810-555-0100', why_not: SPAM, benefit: SPAM, why_us: SPAM }));
+    const r = await checkoutPOST(form('/api/checkout', { buy: 'free-site', domain: 'example.com', has_domain: '1', name: 'Dana', business: SPAM, email: 'victim@example.com', phone: '810-555-0100', answers: SPAM, addon: SPAM }));
     expect([200, 303]).toContain(r.status);
     for (const e of toVisitor()) expect(e.text).not.toContain('evil.example');
   });

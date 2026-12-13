@@ -179,7 +179,7 @@ function confirmation(md: Meta): string {
   if (balance) lines.push('', `The remaining ${money(balance)} is due at launch.`);
   lines.push(
     '',
-    "What happens next: you'll get an email from us shortly asking for what we need to build your site: your details, your logo and your photos. The 7-day clock starts the moment we have all of it.",
+    "What happens next: you'll get an email from us shortly asking for what we need to build your site: your details, your logo and your photos.",
     '',
     `If it can't wait, call ${PHONE}.`,
     '',

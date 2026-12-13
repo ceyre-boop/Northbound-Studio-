@@ -195,12 +195,12 @@ test.describe('P1-7 — the concept builds, in owner language', () => {
 });
 
 test.describe('P2-9 — how we work', () => {
-  test('the rules list has exactly three items and keeps deposit, the guarantee, and the honesty rule', async ({ page }) => {
+  test('the rules list has exactly two items: free, and the honesty rule, with no deposit rule', async ({ page }) => {
     await page.goto('/studio.html');
     const items = page.locator('.rules li');
-    await expect(items).toHaveCount(3);
+    await expect(items).toHaveCount(2);
     const text = (await items.allInnerTexts()).join(' | ');
-    expect(text).toContain('50% up front');
+    expect(text).not.toMatch(/deposit|50%|up front/i);
     expect(text).toContain('Built and hosted free. A new domain at our cost.');
     expect(text).not.toContain('Bearing');
     expect(text).toContain('labelled as concept work');

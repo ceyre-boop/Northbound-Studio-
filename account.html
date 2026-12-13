@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Your account — Northbound Studio</title>
-<meta name="description" content="Add or drop a Northbound plan, or ask for a change to your site.">
+<meta name="description" content="Ask for a change to your Northbound site.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
@@ -12,9 +12,8 @@
 <!--
   YOUR ACCOUNT.
 
-  index.html and order-received.html both promise that a client can add or
-  drop a plan "any time from your account", so this page has to exist and has
-  to do that. It was 404ing in production, which is the worst version of a
+  A client can ask for a change to their site from here, so this page has
+  to exist and has to do that. It was 404ing in production, which is the worst version of a
   promise.
 
   What it is NOT, yet: a login, a billing portal, or a purchase history.
@@ -101,37 +100,21 @@
   <div class="wrap">
     <a class="back" href="/">← Back to Northbound</a>
     <h1>Your account</h1>
-    <p class="lede">Add the care plan, drop it, or ask for a change to your site. Tell us your email and we'll match it to your site. There's no password to remember.</p>
+    <p class="lede">Ask for a change to your site. Tell us your email and we'll match it to your site. There's no password to remember.</p>
 
     <div class="card">
       <h2>What you can change here</h2>
-      <p>Tick what you want and send it. Nothing is charged from this page: if a change costs anything, we email you the price and a secure payment link first.</p>
+      <p>Tell us what you want changed and send it. Nothing is charged from this page.</p>
 
       <form method="post" action="/api/account">
-        <label class="plan">
-          <input type="checkbox" name="want_care" value="1">
-          <span>
-            <span class="t">Add the care plan</span>
-            <span class="d">Hosting, security and updates, plus small edits, up to 30 minutes a month. Billed monthly. We'll email you the price before anything is charged.</span>
-          </span>
-        </label>
-
-        <label class="plan">
-          <input type="checkbox" name="want_cancel" value="1">
-          <span>
-            <span class="t">Drop a plan I'm on</span>
-            <span class="d">The care plan cancels with 30 days' notice. Your words and photos stay yours, and we send them to you.</span>
-          </span>
-        </label>
-
-        <p class="field" style="margin-top:20px"><label for="a-name">Your name</label><input id="a-name" name="name" type="text" autocomplete="name" required></p>
+        <p class="field"><label for="a-name">Your name</label><input id="a-name" name="name" type="text" autocomplete="name" required></p>
         <p class="field"><label for="a-business">Business name</label><input id="a-business" name="business" type="text" autocomplete="organization" required></p>
         <p class="field"><label for="a-email">Email you ordered with</label><input id="a-email" name="email" type="email" autocomplete="email" required></p>
         <p class="field"><label for="a-phone">Phone</label><input id="a-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required></p>
-        <p class="field"><label for="a-note">Anything else</label><textarea id="a-note" name="message" rows="4" placeholder="What you'd like changed, added or dropped."></textarea></p>
+        <p class="field"><label for="a-note">Anything else</label><textarea id="a-note" name="message" rows="4" required placeholder="What you'd like changed, added or dropped."></textarea></p>
         <p class="hp" aria-hidden="true"><label for="a-hp7">Leave this empty</label><input id="a-hp7" name="nb_hp_7" type="text" autocomplete="new-password" tabindex="-1"></p>
         <p><button class="send" type="submit">Send this request</button></p>
-        <p class="note">No card details are entered on this site. If a change costs money, we email a secure payment link first — nothing is charged until you pay it. We answer within one business day.</p>
+        <p class="note">No card details are entered on this site and nothing is charged from this page. We answer within one business day.</p>
       </form>
     </div>
 

@@ -222,11 +222,11 @@ ol, ul { list-style: none; }
   --gap: clamp(16px, 2vw, 32px);
   transform: rotateX(14deg) rotateZ(-4deg) scale(1.08); transform-origin: 50% 40%;
 }
-/* The row runs left forever: three identical sets (wider than any screen),
-   moved by exactly one set and its gap. */
-.reel-track { display: flex; gap: var(--gap); width: max-content; animation: reel-loop 105s linear infinite; }
+/* The row runs left forever: two identical sets of eight (each wider than
+   any screen), moved by exactly one set and its gap. */
+.reel-track { display: flex; gap: var(--gap); width: max-content; animation: reel-loop 140s linear infinite; }
 .reel-stage:hover .reel-track { animation-play-state: paused; }
-@keyframes reel-loop { to { transform: translateX(calc(-100% / 3 - var(--gap) / 3)); } }
+@keyframes reel-loop { to { transform: translateX(calc(-50% - var(--gap) / 2)); } }
 .screen { flex: 0 0 clamp(200px, 22vw, 330px); aspect-ratio: 16 / 11; overflow: hidden; background: #fff; outline: 1px solid rgba(242, 237, 230, .25); animation: g-bob-screen calc(var(--beat) * 2) var(--hit) infinite; }
 .screen:nth-child(even) { animation-delay: calc(var(--beat) * -1); }
 @keyframes g-bob-screen { 0% { transform: translateY(-8px); } 35%, 100% { transform: none; } }
@@ -326,13 +326,13 @@ html:not(.js) .beat { opacity: 1; }
   /* The two bands still drift left, slower: a steady glide, no bounce.
      Hover pauses either; the reel keeps its pause button. */
   .marquee-track { animation-name: drift; animation-duration: calc(var(--beat) * 96); }
-  .reel-track { animation-name: drift-reel; animation-duration: 180s; }
+  .reel-track { animation-name: drift-reel; animation-duration: 240s; }
   .marquee i { animation: g-pulse var(--beat) steps(1, end) infinite; }
   .js [data-reveal], .js [data-stagger] li, .js .quote .w { transform: none; }
   .js .measure path { transition-duration: var(--bar); transition-delay: 0s; }
 }
 @keyframes drift { to { transform: translateX(calc(-50% - 22px)); } }
-@keyframes drift-reel { to { transform: translateX(calc(-100% / 3 - var(--gap) / 3)); } }
+@keyframes drift-reel { to { transform: translateX(calc(-50% - var(--gap) / 2)); } }
 @keyframes g-pulse { 0% { opacity: 1; } 50% { opacity: .35; } }
 
 @media (max-width: 600px) {

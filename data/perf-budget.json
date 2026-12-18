@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "measuredAt": "2026-12-13T07:36:57.649Z",
-  "commit": "11d01b8",
-  "codeCommit": "11d01b8",
+  "measuredAt": "2026-12-18T02:01:01.092Z",
+  "commit": "3ff9046",
+  "codeCommit": "3ff9046",
   "url": "https://northbound-dev.com/studio.html",
   "harness": {
     "cpuThrottleRate": 4,
@@ -18,35 +18,35 @@
     "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)"
   },
   "frame": {
-    "p50Ms": 8.3,
-    "p95Ms": 9.3,
-    "p99Ms": 34,
-    "samples": 797
+    "p50Ms": 8.4,
+    "p95Ms": 17.6,
+    "p99Ms": 50.2,
+    "samples": 764
   },
   "acts": {
     "northlight": {
       "label": "Northlight",
       "p50Ms": 0,
-      "p95Ms": 0.6
+      "p95Ms": 0.4
     },
     "drift": {
       "label": "Drift",
-      "p50Ms": 0,
-      "p95Ms": 0.8
+      "p50Ms": 0.4,
+      "p95Ms": 1.4
     },
     "solution": {
       "label": "Solution",
-      "p50Ms": 0.1,
-      "p95Ms": 0.9
+      "p50Ms": 0,
+      "p95Ms": 0.7
     },
     "offerings": {
       "label": "The offerings",
       "p50Ms": 0.1,
-      "p95Ms": 0.8
+      "p95Ms": 0.7
     }
   },
   "published": {
-    "frameMs": "8.3 ms",
+    "frameMs": "8.4 ms",
     "budgetMs": "16.7 ms",
     "headroomPct": "50%",
     "caption": "median frame, 4x CPU throttle, 390x844, regular 4G"
@@ -55,13 +55,13 @@
     {
       "key": "lcp4g",
       "label": "LCP — regular 4G (9 Mbps / 85ms RTT), 4x CPU",
-      "detail": "576ms (samples: 900, 576, 528)",
+      "detail": "628ms (samples: 812, 628, 564)",
       "pass": true
     },
     {
       "key": "lcpSlow4g",
       "label": "LCP — slow 4G (1.6 Mbps / 150ms RTT), 4x CPU",
-      "detail": "988ms (samples: 1108, 948, 988)",
+      "detail": "1028ms (samples: 992, 1028, 1060)",
       "pass": true
     },
     {
@@ -73,19 +73,19 @@
     {
       "key": "fpsMedian",
       "label": "FPS — median at 4x CPU, 390x844",
-      "detail": "120fps (samples: 96, 120, 120, 121, 120, 120)",
+      "detail": "94fps (samples: 94, 118, 116, 90, 82, 94)",
       "pass": true
     },
     {
       "key": "fpsMin",
       "label": "FPS — minimum at 4x CPU, 390x844",
-      "detail": "96fps",
+      "detail": "82fps",
       "pass": true
     },
     {
       "key": "jsBytes",
       "label": "JS bytes gzipped over the wire",
-      "detail": "68.6 KB",
+      "detail": "68.7 KB",
       "pass": true
     },
     {
@@ -115,30 +115,30 @@
   ],
   "report": {
     "tti": {
-      "fcp": 480,
-      "tti": 1506.3999999761581,
-      "longtaskCount": 1
+      "fcp": 628,
+      "tti": 3988.7999999523163,
+      "longtaskCount": 4
     },
     "scrollLongTasks": {
-      "count": 2,
-      "totalMs": 440,
-      "windowMs": 3975.100000023842
+      "count": 8,
+      "totalMs": 1340,
+      "windowMs": 5095.299999952316
     },
     "programsBeforeFCP": {
-      "fcp": 480,
+      "fcp": 528,
       "total": 3,
       "beforeFCP": 0,
       "programs": [
         {
-          "time": 844.5,
+          "time": 823,
           "type": "WebGL2RenderingContext"
         },
         {
-          "time": 896.7999999523163,
+          "time": 878.8999998569489,
           "type": "WebGL2RenderingContext"
         },
         {
-          "time": 897.5,
+          "time": 880.2000000476837,
           "type": "WebGL2RenderingContext"
         }
       ]

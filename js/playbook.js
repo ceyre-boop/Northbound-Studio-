@@ -136,4 +136,69 @@
       btn.setAttribute('aria-label', paused ? 'Play the reel' : 'Pause the reel');
     });
   }
+
+  // The reel is the last thing on the page. Its row drifts left on its own
+  // (paused by hover or the button, like the CSS loop it replaces); scrolling
+  // down once the page has run out pushes the row further left, forever.
+  // Scrolling up is never caught: the page scrolls back up as usual.
+  var stage = document.querySelector('.reel-stage');
+  var track = document.querySelector('.reel-track');
+  if (reel && stage && track && track.children.length > 8) {
+    track.style.animation = 'none';
+    var calm = matchMedia('(prefers-reduced-motion: reduce)');
+    var x = 0, push = 0, last = 0, period = 0, raf = 0, seen = false;
+    // One period = one set of eight plus its gap: the 9th screen starts where the 1st did.
+    var measure = function () { period = track.children[8].offsetLeft - track.children[0].offsetLeft; };
+    var atEnd = function () {
+      return innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+    };
+    var frame = function (t) {
+      raf = 0;
+      var dt = last ? Math.min(t - last, 64) : 16;
+      last = t;
+      if (!period) measure();
+      var held = reel.classList.contains('paused') || stage.matches(':hover');
+      if (!held) x += period / ((calm.matches ? 240 : 140) * 1000) * dt;
+      var step = push * (1 - Math.pow(0.86, dt / 16));
+      push -= step;
+      x += step;
+      if (period) x = ((x % period) + period) % period;
+      track.style.transform = 'translate3d(' + (-x).toFixed(2) + 'px,0,0)';
+      if (seen || Math.abs(push) > 0.5) raf = requestAnimationFrame(frame);
+      else last = 0;
+    };
+    var run = function () { if (!raf) raf = requestAnimationFrame(frame); };
+    new IntersectionObserver(function (es) {
+      seen = es[0].isIntersecting;
+      if (seen) run();
+    }).observe(reel);
+    addEventListener('resize', function () { period = 0; });
+
+    addEventListener('wheel', function (e) {
+      if (e.deltaY <= 0 || e.ctrlKey || !atEnd()) return;
+      e.preventDefault();
+      push += e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1);
+      run();
+    }, { passive: false });
+
+    var ty = null;
+    addEventListener('touchstart', function (e) { ty = e.touches[0].clientY; }, { passive: true });
+    addEventListener('touchmove', function (e) {
+      if (ty === null) return;
+      var y = e.touches[0].clientY, d = ty - y;
+      ty = y;
+      if (d > 0 && atEnd()) { push += d * 2; run(); }
+    }, { passive: true });
+    addEventListener('touchend', function () { ty = null; }, { passive: true });
+
+    addEventListener('keydown', function (e) {
+      var k = e.key, el = e.target;
+      if (k !== 'ArrowDown' && k !== 'PageDown' && !(k === ' ' && !e.shiftKey)) return;
+      if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(el.tagName))) return;
+      if (!atEnd()) return;
+      e.preventDefault();
+      push += k === 'ArrowDown' ? 120 : innerHeight * 0.8;
+      run();
+    });
+  }
 })();

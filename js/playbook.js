@@ -4,7 +4,7 @@
  *   (window.NB_PB.beat, from js/playbook-buddy.js), so the page and the robot
  *   hit together. Before he loads, the page keeps its own clock.
  * - The quote lands a word per half beat; the receipts count up in beats.
- * - Sizes the reel and wires its pause button. */
+ * - Sizes the reel and moves it (drift + the push past the end). */
 (function () {
   var BEAT = 60000 / 104; // ms
   var t0 = performance.now();
@@ -131,17 +131,9 @@
   });
 
   var reel = document.querySelector('.reel');
-  var btn = document.querySelector('.reel-pause');
-  if (reel && btn) {
-    btn.addEventListener('click', function () {
-      var paused = reel.classList.toggle('paused');
-      btn.setAttribute('aria-pressed', paused ? 'true' : 'false');
-      btn.setAttribute('aria-label', paused ? 'Play the reel' : 'Pause the reel');
-    });
-  }
 
   // The reel is the last thing on the page. Its row drifts left on its own
-  // (paused by hover or the button, like the CSS loop it replaces); scrolling
+  // (paused by hover; with Reduce Motion it only moves when you scroll); scrolling
   // down once the page has run out pushes the row further left, forever.
   // Scrolling up is never caught: the page scrolls back up as usual.
   var stage = document.querySelector('.reel-stage');
@@ -160,8 +152,8 @@
       var dt = last ? Math.min(t - last, 64) : 16;
       last = t;
       if (!period) measure();
-      var held = reel.classList.contains('paused') || stage.matches(':hover');
-      if (!held) x += period / ((calm.matches ? 240 : 140) * 1000) * dt;
+      // No pause button: Reduce Motion gets no drift at all, only the scroll push.
+      if (!calm.matches && !stage.matches(':hover')) x += period / (140 * 1000) * dt;
       var step = push * (1 - Math.pow(0.86, dt / 16));
       push -= step;
       x += step;

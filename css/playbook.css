@@ -236,14 +236,6 @@ ol, ul { list-style: none; }
 .screen-scroll img { width: 100%; height: auto; }
 /* --travel (image height minus the window) is set by js/playbook.js. */
 @keyframes page-scroll { 0%, 8% { transform: translateY(0); } 92%, 100% { transform: translateY(calc(-1 * var(--travel, 0px))); } }
-.reel-pause {
-  position: absolute; right: var(--gutter); bottom: clamp(60px, 7vw, 96px); z-index: 3;
-  width: 44px; height: 44px; border-radius: 0; border: 1px solid rgba(242, 237, 230, .5);
-  background: transparent; cursor: pointer; display: grid; place-items: center;
-}
-.reel-pause span { width: 10px; height: 12px; border-inline: 3px solid var(--paper); }
-.reel-pause[aria-pressed="true"] span { width: 0; height: 0; border: 0; border-left: 11px solid var(--paper); border-block: 7px solid transparent; margin-left: 3px; }
-.reel.paused .screen-scroll, .reel.paused .screen, .reel.paused .reel-track { animation-play-state: paused; }
 
 /* ── 7 · Sign-off ── */
 .foot { display: grid; justify-items: center; gap: 36px; text-align: center; padding: clamp(96px, 14vh, 160px) var(--gutter) 56px; }
@@ -326,7 +318,7 @@ html:not(.js) .beat { opacity: 1; }
   .screen-scroll, .screen,
   .js .hero-title.in .line, .btn:hover > span, .path:hover .path-name { animation: none; }
   /* The two bands still drift left, slower: a steady glide, no bounce.
-     Hover pauses either; the reel keeps its pause button. */
+     Hover pauses either; with the script on, the reel only moves when scrolled. */
   .marquee-track { animation-name: drift; animation-duration: calc(var(--beat) * 96); }
   .reel-track { animation-name: drift-reel; animation-duration: 240s; }
   .marquee i { animation: g-pulse var(--beat) steps(1, end) infinite; }

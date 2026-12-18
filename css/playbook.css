@@ -65,6 +65,8 @@ ol, ul { list-style: none; }
 .label b { font: 900 15px/1 var(--brick); letter-spacing: .08em; color: var(--royal); }
 .label b::after { content: ''; display: inline-block; width: 28px; height: 1px; background: var(--hair); vertical-align: middle; margin-left: 14px; }
 .label span { color: var(--hair); }
+.label .hero-label-co { color: inherit; }
+.label .hero-label-co span { color: var(--hair); }
 
 /* The one button. Square, solid, Brick Sans. Hover it and it nods on the beat. */
 .btn {
@@ -348,3 +350,22 @@ html:not(.js) .beat { opacity: 1; }
   .hero-foot { order: 2; }
 }
 @media (max-width: 600px) { .hero-buddy { height: 220px; margin-block: -28px; } }
+
+/* Phones: the hero reads top to bottom with nothing in the way. The label is
+   one line (the header already says Northbound Studio), the button is on the
+   first screen, and Buddy dances under it instead of in a gap above it.
+   Quality first: the headline holds still, and sections fade in at once
+   instead of waiting for the beat and bouncing into place. */
+@media (max-width: 600px) {
+  .hero { padding-top: calc(var(--head-h) + 20px); padding-bottom: 8px; gap: 26px; }
+  .hero-label .hero-label-co { display: none; }
+  .hero-label { flex-wrap: nowrap; font-size: 11px; letter-spacing: .22em; }
+  .hero-title { font-size: 15vw; }
+  .js .hero-title.in .line { animation: none; }
+  .hero-foot { order: 1; gap: 22px; padding-top: 22px; }
+  .hero-action { justify-items: stretch; text-align: center; }
+  .hero-action .btn { width: 100%; }
+  .hero-buddy { order: 2; height: 200px; margin-block: -40px 0; }
+  .js [data-reveal] { transform: translateY(10px); transition: opacity .35s ease-out, transform .35s ease-out; }
+  .js [data-stagger] li { transform: none; transition: opacity .3s ease-out; transition-delay: calc(var(--i, 0) * 50ms); }
+}

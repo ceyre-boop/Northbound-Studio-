@@ -87,6 +87,7 @@
 
   // Rise once as a section enters view, on the next half beat. Never re-triggers.
   var items = document.querySelectorAll('[data-reveal]');
+  var phone = matchMedia('(max-width: 600px)').matches;
   if (!('IntersectionObserver' in window)) {
     items.forEach(function (el) { el.classList.add('in'); });
   } else {
@@ -97,10 +98,12 @@
         // Scrolled past fast (already well up the screen): land now, so the
         // page is never blank behind a quick scroll. Otherwise wait for the beat.
         var top = e.boundingClientRect.top;
-        if (top < innerHeight * 0.55) land(e.target);
+        if (phone || top < innerHeight * 0.55) land(e.target);
         else setTimeout(function () { land(e.target); }, untilNextHalf());
       });
-    }, { rootMargin: '0px 0px -6% 0px' });
+    // On a phone, quality first: a section starts landing just before it
+    // scrolls in and never waits for the beat, so nothing pops in late.
+    }, { rootMargin: phone ? '0px 0px 15% 0px' : '0px 0px -6% 0px' });
     items.forEach(function (el) { io.observe(el); });
   }
 

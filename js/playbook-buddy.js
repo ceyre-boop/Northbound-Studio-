@@ -109,7 +109,8 @@ const dance = {
 function resize() {
   const w = host.clientWidth, h = host.clientHeight;
   if (!w || !h) return;
-  renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+  // A phone draws him at 1.5x: sharp enough at 200px tall, and it keeps the GPU free for scrolling.
+  renderer.setPixelRatio(Math.min(innerWidth <= 600 ? 1.5 : 2, devicePixelRatio || 1));
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();

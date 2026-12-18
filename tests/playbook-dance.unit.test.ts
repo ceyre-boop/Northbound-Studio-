@@ -107,3 +107,23 @@ describe('playbook dance', () => {
     expect(still.some((f) => f.name === 'travel')).toBe(false);
   });
 });
+
+describe('the entrance', () => {
+  test('he walks in from past the right edge, waves, warms up, then dances; a cheer waits for the hello', () => {
+    const d = createDancer({ random: seeded(3), entrance: true });
+    d.setRoam(1.2);
+    const names: string[] = [];
+    let beat = 0, first: any = null, last: any = null, cheered = false;
+    for (let i = 0; i < 60 * 30; i++) {
+      beat += DT * BPM / 60;
+      const f = d.update(beat, DT);
+      if (!first) first = f;
+      for (const v of [...f.pos, f.yaw]) expect(Number.isFinite(v)).toBe(true);
+      if (f.name === 'hello' && !cheered) { d.cheer(); cheered = true; }
+      if (names[names.length - 1] !== f.name) { names.push(f.name); if (f.name === 'hello') last = f; }
+    }
+    expect(names.slice(0, 4)).toEqual(['enter', 'hello', 'cheer', 'vibe']);
+    expect(first.pos[0]).toBeGreaterThan(1.2 + 1);   // starts off his stage
+    expect(Math.abs(last.pos[0])).toBeLessThan(0.3); // waves from the middle
+  });
+});

@@ -1,7 +1,7 @@
 /* js/playbook-buddy.js — Buddy dancing in the background of the playbook hero.
  *
- * He has the right side of the hero to himself. He starts out nodding in his
- * corner, catches the vibe, then dances a hip-hop set at 104 BPM and every
+ * He has the right side of the hero to himself. He walks in from the right
+ * edge, waves hello, catches the vibe, then dances a hip-hop set at 104 BPM and every
  * couple of phrases struts off to a new spot (the routine is
  * js/playbook-dance.js; the body is buddy.pose({ dance }) in
  * js/home/buddy-model.js). His head follows the pointer, and he jumps for joy
@@ -12,7 +12,7 @@
  */
 import * as T from '/js/vendor/three/three-home.min.js';
 import { loadBuddy } from './home/buddy-model.js?v=dance3';
-import { createDancer } from './playbook-dance.js?v=dance3';
+import { createDancer } from './playbook-dance.js?v=g2g1';
 
 const host = document.querySelector('.hero-buddy');
 const hero = document.querySelector('.hero');
@@ -89,7 +89,7 @@ diffuseColor.rgb *= 0.8 + 0.22 * gNoise(vGrain * 260.0) + 0.16 * gNoise(vGrain *
 // Reduce Motion dances on the spot; ?dance=full shows the whole thing anyway.
 const fullDance = new URLSearchParams(location.search).get('dance') === 'full';
 const calmQuery = fullDance ? { matches: false, addEventListener() {} } : matchMedia('(prefers-reduced-motion: reduce)');
-const dancer = createDancer();
+const dancer = createDancer({ entrance: true });
 dancer.setCalm(calmQuery.matches);
 calmQuery.addEventListener('change', (e) => dancer.setCalm(e.matches));
 

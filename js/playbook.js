@@ -94,9 +94,13 @@
       entries.forEach(function (e) {
         if (!e.isIntersecting) return;
         io.unobserve(e.target);
-        setTimeout(function () { land(e.target); }, untilNextHalf());
+        // Scrolled past fast (already well up the screen): land now, so the
+        // page is never blank behind a quick scroll. Otherwise wait for the beat.
+        var top = e.boundingClientRect.top;
+        if (top < innerHeight * 0.55) land(e.target);
+        else setTimeout(function () { land(e.target); }, untilNextHalf());
       });
-    }, { rootMargin: '0px 0px -12% 0px' });
+    }, { rootMargin: '0px 0px -6% 0px' });
     items.forEach(function (el) { io.observe(el); });
   }
 
@@ -112,6 +116,16 @@
   document.querySelectorAll('.screen img').forEach(function (img) { img.addEventListener('load', size); });
   addEventListener('resize', size);
   size();
+
+  // The wordmark (header and footer) goes home; already home, it glides to the top.
+  document.querySelectorAll('a.head-brand, a.lockup').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      if (location.pathname !== '/' && location.pathname !== '/index.html') return;
+      e.preventDefault();
+      scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      history.replaceState(null, '', '/' + location.search);
+    });
+  });
 
   var reel = document.querySelector('.reel');
   var btn = document.querySelector('.reel-pause');

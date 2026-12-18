@@ -57,6 +57,8 @@ const ARM = {
   flex:     [30, 6, 0.58, 1, -1, -0.2],
   fwd:      [-35, 80, 0.95, 0.6, -0.8, -0.8],    // walking swing, forward
   back:     [-65, -60, 0.95, 0.6, -0.6, -1],     // walking swing, back
+  waveHi:   [76, 28, 0.86, 0.5, -1, -0.4],       // hello: hand high
+  waveLo:   [50, 28, 0.86, 0.5, -1, -0.4],       // hello: hand out
 };
 const armKey = (L, R) => [...ARM[L], ...ARM[R]];
 
@@ -154,6 +156,14 @@ const PHRASES = {
     yaw: [[2.9, Math.PI * 2, 1.4]],
     ride: [1.5, 2.9],
   }),
+  // Hello: he's just walked up; a wave at you, then he squares up to dance.
+  hello: () => ({
+    beats: 6, bounce: 0.03, ease: 'swing',
+    arms: [[0.9, 'down', 'waveHi', 'flow'], [1.5, 'down', 'waveLo'], [2, 'down', 'waveHi'], [2.5, 'down', 'waveLo'],
+           [3, 'down', 'waveHi'], [3.5, 'down', 'waveLo'], [4, 'down', 'waveHi'], [5.2, 'low', 'low', 'flow']],
+    body: [[0.9, { hy: 0.12, tilt: 0.06, hp: -0.1, hr: -0.08 }], [4, { hy: 0.12, tilt: 0.04, hp: -0.06, hr: -0.08 }], [5.5, {}]],
+    feet: [],
+  }),
   // The button: a jump, arms up, then pointing out at you.
   cheer: () => ({
     beats: 4, bounce: 0.05, ease: 'hit',
@@ -225,8 +235,10 @@ function sweep(a, b, o) {               // how far a hand travels between two ke
 }
 const lerpArr = (a, b, e) => a.map((x, i) => x + (b[i] - x) * e);
 
-export function createDancer({ random = Math.random } = {}) {
+export function createDancer({ random = Math.random, entrance = false } = {}) {
   let roam = 0, calm = false, pendingCheer = false, forced = null;
+  // The entrance: he walks in from off the right edge, waves, then dances.
+  const intro = entrance ? ['enter', 'hello'] : [];
   let cur = null, last = '', since = 0, first = true;
   let bounce = 0;
   const pos = [0, 0];                    // where the rig origin stands (world x, z)
@@ -268,6 +280,7 @@ export function createDancer({ random = Math.random } = {}) {
 
   function pickNext() {
     if (forced) { const f = forced; forced = null; first = false; return f; }
+    if (intro.length) return intro.shift();
     if (pendingCheer) { pendingCheer = false; return 'cheer'; }
     if (first) { first = false; return 'vibe'; }
     // Reduce Motion: the same set, danced on the spot — no strut, no spin.
@@ -280,7 +293,14 @@ export function createDancer({ random = Math.random } = {}) {
 
   function start(name, t0) {
     let def;
-    if (name === 'travel') {
+    if (name === 'enter') {
+      // Start just past the right edge of his stage, facing front, then walk to centre.
+      const x0 = roam + 1.8;
+      for (const f of [now.feet.L, now.feet.R]) f[0] += x0;
+      pos[0] += x0;
+      const mid = [(now.feet.L[0] + now.feet.R[0]) / 2, (now.feet.L[1] + now.feet.R[1]) / 2];
+      def = travelPhrase(mid, [0, 0.1], frontOf(now.yaw), () => 0.99);   // lands on a point at you
+    } else if (name === 'travel') {
       const mid = [(now.feet.L[0] + now.feet.R[0]) / 2, (now.feet.L[1] + now.feet.R[1]) / 2];
       let tx = mid[0];
       for (let i = 0; i < 8 && Math.abs(tx - mid[0]) < Math.min(0.6, roam); i++) tx = (random() * 2 - 1) * roam;
@@ -289,7 +309,7 @@ export function createDancer({ random = Math.random } = {}) {
       since = 0;
     } else {
       def = PHRASES[name]();
-      if (name !== 'cheer' && name !== 'vibe') since++;
+      if (name !== 'cheer' && name !== 'vibe' && name !== 'hello') since++;
     }
     def.name = name;
     last = name;
@@ -384,7 +404,12 @@ export function createDancer({ random = Math.random } = {}) {
     update,
     setRoam(r) { roam = Math.max(0, r); },
     setCalm(c) { calm = c; },
-    cheer() { if (cur && cur.name === 'cheer') return; pendingCheer = true; cur = null; },
+    cheer() {
+      if (cur && cur.name === 'cheer') return;
+      pendingCheer = true;
+      if (cur && (cur.name === 'enter' || cur.name === 'hello')) return;   // never cut off the hello: cheer after it
+      cur = null;
+    },
     play(name) { forced = name; cur = null; },   // tests and debugging
     get phrase() { return cur ? cur.name : null; },
   };

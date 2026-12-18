@@ -1,0 +1,3 @@
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:640px;-webkit-font-smoothing:antialiased}
+.nbbar{font:600 10px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.02em;text-align:center;padding:7px;background:#111;color:#ddd}

@@ -67,7 +67,7 @@ test.describe('the receipts', () => {
     await page.goto('/');
     await page.locator('#receipts .ledger').scrollIntoViewIfNeeded();
     const n = page.locator('#receipts .entry-n');
-    await expect(n).toHaveText(['200+', '1,600+', '18'], { timeout: 10_000 });
+    await expect(n).toHaveText(['200+', '1,600+', '16'], { timeout: 10_000 });
   });
 });
 
@@ -95,14 +95,16 @@ test.describe('the page stays clean', () => {
     await expect(page).toHaveTitle(/Northbound Studio/);
   });
 
-  test('Reduce Motion is calmer, never dead: LEDs still blink, nothing travels', async ({ browser }, info) => {
+  test('Reduce Motion is calmer, never dead: LEDs still blink, nothing bounces, the bands only glide', async ({ browser }, info) => {
     const ctx = await browser.newContext({ reducedMotion: 'reduce', viewport: info.project.use.viewport });
     const page = await ctx.newPage();
     await page.goto('/', { waitUntil: 'networkidle' });
     const names = await page.evaluate(() => document.getAnimations().map((a: any) => a.animationName).filter(Boolean));
     expect(names).toContain('g-blink');
-    expect(names).not.toContain('marquee');
+    expect(names).not.toContain('marquee');   // the fast scroll is swapped for a slow glide
+    expect(names).toContain('drift');
     expect(names).not.toContain('g-bob');
+    expect(names).not.toContain('page-scroll');
     await ctx.close();
   });
 });

@@ -18,6 +18,7 @@ Northbound sets the automation up, tunes it and keeps it working, so the busines
 - [Sample sites](https://northbound-dev.com/sites.html): sample sites by kind of business
 - [Templates](https://northbound-dev.com/templates.html): the studio's builds as source you own
 - [Free sample](https://northbound-dev.com/free): pick an automation and get a sample by email
+- [Buddy's desk](https://northbound-dev.com/desk): sit down with Buddy and see websites, the inbox and social posting on his screen
 - [Privacy](https://northbound-dev.com/privacy.html) and [Terms](https://northbound-dev.com/terms.html)
 
 ## Guides

@@ -77,6 +77,7 @@ Bun.serve({
     let full = resolve(join(ROOT, normalize(path)));
     if (full !== ROOT && !full.startsWith(ROOT + sep)) return new Response('Forbidden', { status: 403 });
     if (existsSync(full) && statSync(full).isDirectory()) full = join(full, 'index.html');
+    if (!existsSync(full) && existsSync(`${full}.html`)) full += '.html'; // /desk, /free: vercel.json's short addresses
     if (!existsSync(full) || !statSync(full).isFile()) return new Response('Not found', { status: 404 });
     return new Response(Bun.file(full), { headers: { 'Content-Type': TYPES[extname(full).toLowerCase()] ?? 'application/octet-stream' } });
   },

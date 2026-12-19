@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Buddy's desk — Northbound Studio</title>
+<meta name="description" content="Pull up a chair. Buddy turns his screen round and shows you what we build: websites, an inbox that sorts itself, and one clip posted to seven apps.">
+<link rel="canonical" href="https://northbound-dev.com/desk">
+<meta property="og:title" content="Buddy's desk — Northbound Studio">
+<meta property="og:description" content="Pull up a chair. Buddy turns his screen round and shows you what we build: websites, an inbox that sorts itself, and one clip posted to seven apps.">
+<meta property="og:url" content="https://northbound-dev.com/desk">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://northbound-dev.com/brand/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="Northbound Studio — AI that clears your bottleneck">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Buddy's desk — Northbound Studio">
+<meta name="twitter:description" content="Pull up a chair. Buddy turns his screen round and shows you what we build: websites, an inbox that sorts itself, and one clip posted to seven apps.">
+<meta name="twitter:image" content="https://northbound-dev.com/brand/og.png">
+<!-- Buddy at his desk: a still room, live 3D (js/desk-scene.js). Three things to
+     pick; the words and links work without any of it. -->
+<meta name="theme-color" content="#F2EDE6">
+<link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/brick-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/playbook.css?v=desk1">
+<link rel="stylesheet" href="css/desk.css?v=desk1">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="head">
+  <a class="head-brand" href="/" aria-label="Northbound Studio — home">
+    <span class="wordmark"><b>NorthBound</b><small>Studio</small></span>
+    <i class="led led-live" aria-hidden="true"></i>
+  </a>
+  <nav class="head-nav" aria-label="Sections">
+    <a href="/#paths">What we build</a>
+    <a href="/#receipts">Receipts</a>
+    <a href="/#founder">Who's behind it</a>
+    <a href="/desk" aria-current="page">Buddy's desk</a>
+  </nav>
+  <a class="btn btn-sm" href="checkout.html"><span>Free website</span></a>
+</header>
+
+<main id="main">
+<section class="desk" aria-labelledby="desk-title">
+  <div class="desk-scene" aria-hidden="true"></div>
+  <div class="desk-words">
+    <h1 class="hero-title" id="desk-title" data-reveal><span class="line">Pull up</span> <span class="line"><em>a chair.</em></span></h1>
+    <p data-reveal>Pick one. Buddy puts it on his screen.</p>
+  </div>
+  <div class="desk-picks">
+    <noscript><img class="desk-still" src="brand/desk-still.webp" alt="" width="1500" height="1250"></noscript>
+    <ul class="picks">
+      <li class="pick">
+        <h2 class="pick-name">Websites</h2>
+        <div class="pick-body">
+          <p>Built and hosted free. A new domain at our cost.</p>
+          <a class="btn btn-sm" href="checkout.html?need=site" aria-label="I want this: Websites"><span>I want this</span></a>
+        </div>
+      </li>
+      <li class="pick">
+        <h2 class="pick-name">Inbox</h2>
+        <div class="pick-body">
+          <p>Reads what comes in, sorts it and drafts the replies.</p>
+          <a class="btn btn-sm" href="checkout.html?need=inbox" aria-label="I want this: Inbox"><span>I want this</span></a>
+        </div>
+      </li>
+      <li class="pick">
+        <h2 class="pick-name">Social</h2>
+        <div class="pick-body">
+          <p>Upload a clip once and it posts everywhere.</p>
+          <a class="btn btn-sm" href="checkout.html?need=social" aria-label="I want this: Social"><span>I want this</span></a>
+        </div>
+      </li>
+    </ul>
+    <!-- Laid out as buttons from the first paint, so nothing jumps when the scene arrives. -->
+    <script>(function (d) { d.classList.add('is-pickable'); d.querySelector('.pick').classList.add('is-on'); })(document.querySelector('.desk'));</script>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <a class="lockup" href="/" aria-label="Northbound Studio — home">
+    <span class="wordmark"><b>NorthBound</b><small>Studio</small></span>
+    <img class="lockup-mark" src="brand/logo.svg" alt="" width="40" height="40">
+  </a>
+  <a class="btn" href="checkout.html"><span>Get your free website</span></a>
+  <p class="foot-links"><a href="mailto:hello@northbound-dev.com">hello@northbound-dev.com</a><span aria-hidden="true">·</span><a href="/desk" aria-current="page">Buddy's desk</a><span aria-hidden="true">·</span><a href="templates.html">Templates</a><span aria-hidden="true">·</span><a href="sites.html">Sample sites</a><span aria-hidden="true">·</span><a href="guides.html">Guides</a><span aria-hidden="true">·</span><a href="https://www.tiktok.com/@skylerclarkk" target="_blank" rel="noopener">TikTok</a><span aria-hidden="true">·</span><a href="https://g.page/r/CRFQRq5WLg6HECE/review" target="_blank" rel="noopener">Leave a review</a><span aria-hidden="true">·</span><a href="privacy.html">Privacy</a><span aria-hidden="true">·</span><a href="terms.html">Terms</a></p>
+  <p class="foot-line"><i class="led led-live" aria-hidden="true"></i>AI and automation engineering for companies that have outgrown doing it by hand.</p>
+</footer>
+
+<script src="js/playbook.js?v=nopause" defer></script>
+<script type="module" src="js/desk-scene.js?v=desk1" onerror="document.querySelector('.desk').classList.remove('is-pickable')"></script>
+</body>
+</html>

@@ -9,7 +9,7 @@
  *
  *   const buddy = await loadBuddy(T, loader);
  *   buddy.object        Buddy (origin between his feet, facing +Z)
- *   buddy.pose({ t, sit, walk, phase, look, wave, waveT, work, hands, dance })
+ *   buddy.pose({ t, sit, walk, phase, look, wave, waveT, work, hands, dance, grip })
  *   buddy.STRIDE, buddy.HEIGHT, buddy.joints
  *   buddy.props, buddy.chair, buddy.screen, buddy.screenGlow
  *
@@ -145,7 +145,10 @@ export async function loadBuddy(T, loader, url = '/brand/3d/buddy.glb') {
   // work: 0..1, standing at a console, hands forward at CONSOLE height, palms
   // down; hands: { L, R } optional targets (rig metres) that replace the
   // console's rest spots, for working the cards (js/home/hero-buddy.js).
-  function pose({ t = 0, sit = 0, walk = 0, phase = 0, look = null, wave = 0, waveT = 0, work = 0, hands = null, dance = null }) {
+  // grip: { L, R: { tip, fingers, palm, pole } } (Vector3s, rig metres) puts
+  // each fingertip on a spot with the hand turned a given way, and takes the
+  // arms over from everything else (js/desk-scene.js).
+  function pose({ t = 0, sit = 0, walk = 0, phase = 0, look = null, wave = 0, waveT = 0, work = 0, hands = null, dance = null, grip = null }) {
     const yaw = look ? look.yaw : 0, pitch = look ? look.pitch : 0;
     // Pelvis: in the chair when seated, standing height otherwise, with a
     // small bob twice per step when walking.
@@ -185,6 +188,7 @@ export async function loadBuddy(T, loader, url = '/brand/3d/buddy.glb') {
       netRotation(J['ankle_' + s], qFrom(0, 0, 0));
 
       // --- arms ---
+      if (grip) { holdAt(s, side, grip[s]); continue; }
       // Typing: hands on the keys, fingers busy (the hands tap in turn).
       const tap = Math.max(0, Math.sin(t * 11 + (s === 'L' ? 0 : 2.1))) * 0.018;
       const keyHand = KEYS.clone().add(new T.Vector3(side * 0.16 + Math.sin(t * 1.3 + side) * 0.02, 0.02 + tap, Math.sin(t * 0.9 + side) * 0.015));
@@ -239,6 +243,25 @@ export async function loadBuddy(T, loader, url = '/brand/3d/buddy.glb') {
       if (dg > 0) qRest.slerp(rigQuat(J['elbow_' + s], new T.Quaternion()), dg * 0.85);
       netRotation(J['wrist_' + s], qRest);
     }
+  }
+
+  // One hand on a spot: the wrist is worked back from the fingertip, the arm
+  // reaches for the wrist, and the hand turns so its fingers and palm face
+  // the way they are told (at rest they hang down, palm to the thigh).
+  function holdAt(s, side, h) {
+    const toWrist = piv['wrist_' + s].clone().sub(piv['elbow_' + s]);
+    const d0 = V(info.handTip[s]).sub(piv['wrist_' + s]);
+    const d1 = h.fingers.clone().normalize();
+    const wrist = h.tip.clone().addScaledVector(d1, -d0.length());
+    twoBone(J['shoulder_' + s], J['elbow_' + s], rest['upper' + s], toWrist, wrist,
+      h.pole.clone().add(rigPos(J['shoulder_' + s], new T.Vector3())));
+    d0.normalize();
+    const n0 = new T.Vector3(-side, 0, 0).addScaledVector(d0, side * d0.x).normalize();
+    const n1 = h.palm.clone().addScaledVector(d1, -h.palm.dot(d1)).normalize();
+    const qA = new T.Quaternion().setFromUnitVectors(d0, d1);
+    const n0a = n0.applyQuaternion(qA);
+    const roll = Math.atan2(new T.Vector3().crossVectors(n0a, n1).dot(d1), n0a.dot(n1));
+    netRotation(J['wrist_' + s], new T.Quaternion().setFromAxisAngle(d1, roll).multiply(qA));
   }
 
   // --- dancing ---------------------------------------------------------------------

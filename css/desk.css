@@ -1,0 +1,65 @@
+/* desk.html — Buddy's desk. Header, buttons, type and footer are css/playbook.css.
+   The wall of the room is the page's own paper, so the scene has no edges. The
+   scene (js/desk-scene.js) puts the far edge of the desk on the top of
+   .desk-picks; the colour here is the same wood, for before it has loaded. */
+.head-nav [aria-current] { color: var(--ink); }
+
+.desk {
+  position: relative; isolation: isolate; overflow: hidden;
+  min-height: max(100svh, 660px); padding-top: var(--head-h);
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.desk-scene { position: absolute; inset: 0; z-index: 0; opacity: 0; transition: opacity .9s ease; }
+.desk-scene.is-live { opacity: 1; }
+.desk-scene canvas { display: block; width: 100%; height: 100%; }
+
+.desk-words { position: relative; z-index: 1; width: fit-content; padding: clamp(28px, 6vh, 64px) var(--gutter) 0; pointer-events: none; }
+.desk-words .hero-title { font-size: clamp(54px, min(7.4vw, 13vh), 116px); }
+.desk-words p { margin-top: 24px; max-width: 15em; font-weight: 600; line-height: 1.45; }
+
+.desk-picks { position: relative; padding: clamp(96px, 13vh, 124px) var(--gutter) clamp(28px, 4vh, 44px); color: var(--paper); }
+.desk-picks::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #4E3429; }
+.picks { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 clamp(20px, 3vw, 44px); }
+.pick { border-top: 2px solid rgba(242, 237, 230, .3); padding-top: 14px; }
+.pick-name { font: 900 clamp(24px, 2.3vw, 34px)/1 var(--brick); font-synthesis: none; text-transform: uppercase; letter-spacing: .01em; }
+.pick-btn { all: unset; box-sizing: border-box; cursor: pointer; display: block; width: 100%; padding: 6px 0 8px; }
+.pick-btn:focus-visible { outline: 2px solid var(--paper); outline-offset: 4px; }
+.pick-body { display: flex; align-items: center; justify-content: space-between; gap: 16px 20px; min-height: 64px; }
+.pick-body p { font-size: 16px; line-height: 1.4; font-weight: 600; max-width: 19em; }
+.pick-body .btn { flex: none; background: var(--paper); color: var(--ink); white-space: nowrap; }
+.pick-body .btn:hover { background: var(--royal); color: var(--paper); }
+.pick-body .btn:focus-visible { outline-color: var(--paper); }
+
+/* With the script on they are buttons: one is open, the other two wait. */
+.is-pickable .pick { cursor: pointer; }
+.is-pickable .pick.is-on { border-top-color: var(--paper); }
+.is-pickable .pick:not(.is-on) .pick-name { opacity: .72; }
+.is-pickable .pick:not(.is-on):hover .pick-name { opacity: 1; }
+.is-pickable .pick:not(.is-on) .pick-body { visibility: hidden; }
+
+/* No 3D: the same room as a picture, standing on the same line. */
+.desk-still { position: absolute; z-index: 0; right: 0; bottom: 100%; transform: translateY(54.25%); width: 100%; height: auto; max-width: none; -webkit-mask-image: linear-gradient(#000 86%, transparent); mask-image: linear-gradient(#000 86%, transparent); }
+
+@media (max-width: 1100px) {
+  .pick-body { flex-direction: column; align-items: flex-start; justify-content: flex-start; }
+}
+@media (min-width: 821px) and (orientation: portrait) { .desk-words .hero-title { font-size: min(15vw, 150px); } .desk-words p { max-width: none; } }
+@media (max-width: 820px) {
+  .desk { min-height: max(100svh, 640px); }
+  .desk-words { width: auto; padding-top: 20px; }
+  .desk-words .hero-title { font-size: clamp(52px, min(21vw, 10svh), 120px); }
+  .desk-words p { margin-top: 14px; max-width: none; font-size: 16px; }
+  .desk-picks { padding-top: 64px; padding-bottom: 24px; }
+  .desk-still { width: 152%; }
+  .picks { gap: 0 12px; }
+  .is-pickable .pick { display: contents; }
+  .is-pickable .pick-name { grid-row: 1; border-top: 2px solid rgba(242, 237, 230, .3); padding-top: 8px; font-size: clamp(20px, 5.6vw, 30px); }
+  .is-pickable .is-on .pick-name { border-top-color: var(--paper); }
+  .pick-btn { padding: 10px 0 12px; }
+  .is-pickable .pick-body { grid-row: 2; grid-column: 1 / span 3; padding-top: 6px; }
+  .pick-body { align-items: stretch; gap: 14px; }
+  .desk:not(.is-pickable) .picks { grid-template-columns: 1fr; gap: 24px; }
+}
+/* No script on a phone: the three stack, so the picture needs its own room. */
+@media (max-width: 820px) and (scripting: none) { .desk-words { padding-bottom: 62vw; } }
+@media (prefers-reduced-motion: reduce) { .desk-scene { transition-duration: .3s; } }

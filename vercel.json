@@ -82,6 +82,10 @@
       "destination": "/free.html"
     },
     {
+      "source": "/desk",
+      "destination": "/desk.html"
+    },
+    {
       "source": "/demos/atlas",
       "destination": "https://nb-atlas.vercel.app/"
     },

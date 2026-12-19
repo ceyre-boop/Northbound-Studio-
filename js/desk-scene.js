@@ -7,19 +7,20 @@
  *
  * The page decides where the desk is: the scene lines its far edge up with the
  * top of .desk-picks, so the words always sit on the wood. Reduce Motion gets
- * the calm version (?motion=full overrides it). Off screen the loop stops. No
- * WebGL or no model: a still picture, and the page works the same.
+ * a calm Buddy with his monitor still playing (?motion=full overrides it). Off
+ * screen the loop stops. No WebGL or no model: a still picture, and the page
+ * works the same.
  */
 import * as T from '/js/vendor/three/three-home.min.js';
 import { loadBuddy } from './home/buddy-model.js?v=desk1';
 import { createDesk, TOP } from './desk-moves.js?v=desk1';
-import { createScreen } from './desk-screen.js?v=desk1';
+import { createScreen } from './desk-screen.js?v=desk2';
 
 const room = document.querySelector('.desk');
 const host = document.querySelector('.desk-scene');
 const picksEl = document.querySelector('.desk-picks');
 const title = document.querySelector('.desk-words');
-const api = window.NB_DESK = { state: 'loading', frames: 0, shown: 0, move: null, play: () => {} };
+const api = window.NB_DESK = { state: 'loading', frames: 0, painted: 0, shown: 0, move: null, play: () => {} };
 
 const BPM = 104;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -198,7 +199,7 @@ function frame(now) {
     eyes.scale.y = eyeScaleY * Math.max(0.08, 1 - s * 0.92);
     eyes.position.set(eyeHome.x + clamp(f.eyes.yaw, -0.6, 0.6) * 0.03, eyeHome.y + clamp(f.eyes.pitch, -0.5, 0.5) * 0.025, eyeHome.z);
   }
-  if (screen.draw(beat)) picture.needsUpdate = true;
+  if (screen.draw(beat)) { picture.needsUpdate = true; api.painted++; }
 
   renderer.render(scene, camera);
   api.frames++;

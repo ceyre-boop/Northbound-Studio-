@@ -3,7 +3,7 @@
 // Reduce Motion, with no 3D and with no JavaScript.
 import { test, expect, type Page } from '@playwright/test';
 
-type Desk = { state: string; frames: number; shown: number; move: string | null };
+type Desk = { state: string; frames: number; painted: number; shown: number; move: string | null };
 const desk = (page: Page) => page.evaluate(() => ({ ...(window as unknown as { NB_DESK: Desk }).NB_DESK }));
 const live = (page: Page) => page.waitForFunction(() => {
   const d = (window as unknown as { NB_DESK?: Desk }).NB_DESK;
@@ -53,11 +53,13 @@ test('each button goes to its own checkout, and only the open one shows', async 
   }
 });
 
-test('Reduce Motion: he sits with the screen already round, and picks still work', async ({ browser, baseURL }) => {
+test('Reduce Motion: he sits with the screen already round, the websites still scroll, and picks still work', async ({ browser, baseURL }) => {
   const page = await (await browser.newContext({ reducedMotion: 'reduce', baseURL })).newPage();
   const bad = watch(page);
   await page.goto('/desk.html');
   await live(page);
+  const before = (await desk(page)).painted;
+  await expect.poll(async () => (await desk(page)).painted, { timeout: 30_000 }).toBeGreaterThan(before + 20);
   await page.getByRole('button', { name: 'Inbox' }).click();
   await expect.poll(async () => (await desk(page)).shown, { timeout: 30_000 }).toBe(1);
   expect(bad).toEqual([]);

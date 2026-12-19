@@ -4,6 +4,8 @@
  * example inbox being sorted, an example clip going out to seven apps. Plain
  * shapes and big type, because on a phone the whole monitor is 180 px wide.
  * Everything on it is marked as a sample or an example.
+ * Calm (Reduce Motion) still plays, so the websites always scroll; a new pick
+ * just cuts in instead of sliding up.
  *
  *   const s = createScreen({ small, calm });
  *   s.canvas, s.show(i), s.draw(beat) -> true when the picture changed
@@ -120,15 +122,10 @@ export function createScreen({ small = false, calm = false } = {}) {
   }
   function draw(beat) {
     now = beat;
-    if (still) {
-      if (!dirty) return false;
-      dirty = false; VIEWS[at](REST[at]);
-      return true;
-    }
     if (beat - drawn < 0.05 && !dirty) return false;      // about 35 a second
     drawn = beat; dirty = false;
     const p = ease((beat - switched) / 0.8);
-    if (from >= 0 && p < 1) {
+    if (!still && from >= 0 && p < 1) {
       // The old one slides up and off, the new one comes up under it.
       g.save(); g.translate(0, -p * H); VIEWS[from](REST[from]); g.restore();
       g.save(); g.translate(0, (1 - p) * H); VIEWS[at](beat - since); g.restore();

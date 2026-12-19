@@ -50,6 +50,7 @@ room.classList.add('is-pickable');
 function gone(why) {
   api.state = 'off:' + why;
   onPick = () => {};
+  cancelAnimationFrame(raf); raf = 0; buddy = null;
   host.replaceChildren();
   const im = new Image(1500, 1250);
   im.src = '/brand/desk-still.webp'; im.alt = ''; im.className = 'desk-still';
@@ -240,6 +241,7 @@ async function start() {
   buddy = b;
 
   host.replaceChildren(canvas);
+  canvas.addEventListener('webglcontextlost', () => gone('lost'), { once: true });
   resize();
   new ResizeObserver(resize).observe(host);
   new ResizeObserver(resize).observe(title);

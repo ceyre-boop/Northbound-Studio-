@@ -131,6 +131,11 @@ describe('you', () => {
     sound(frames);
   });
 
+  test('a poke gets a wave even when the first pick came before he said hi', () => {
+    const { frames } = run(60, (d, i) => { if (i === 30) d.pick(1); if (i === 2400) d.hello(); });
+    expect(frames.slice(2400, 2700).some((f) => f.name === 'hello')).toBe(true);
+  });
+
   test('his eyes get to you before his head does', () => {
     const { d, frames } = run(20, (x, i) => { if (i === 60) x.greet(); });
     const before = frames.at(-1);

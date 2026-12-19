@@ -77,6 +77,17 @@ test('no 3D: a still picture, and the page works the same', async ({ page }) => 
   await expect(page.locator('.pick-body a:visible')).toHaveAttribute('href', 'checkout.html?need=social');
 });
 
+test('the graphics drop out: the still picture takes over', async ({ page }) => {
+  await page.goto('/desk.html?motion=full');
+  await live(page);
+  await page.evaluate(() => (document.querySelector('.desk-scene canvas') as HTMLCanvasElement)
+    .getContext('webgl2')!.getExtension('WEBGL_lose_context')!.loseContext());
+  await expect(page.locator('img.desk-still')).toBeVisible();
+  expect((await desk(page)).state).toBe('off:lost');
+  await page.getByRole('button', { name: 'Inbox' }).click();
+  await expect(page.locator('.pick-body a:visible')).toHaveAttribute('href', 'checkout.html?need=inbox');
+});
+
 test('no JavaScript: the picture, the words and three plain links', async ({ browser, baseURL }) => {
   const page = await (await browser.newContext({ javaScriptEnabled: false, baseURL })).newPage();
   await page.goto('/desk.html');

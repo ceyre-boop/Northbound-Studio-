@@ -295,8 +295,8 @@ export function createDesk({ random = Math.random, onScreen = () => {}, entrance
   }
   function after() {
     if (name === 'work') return queue.shift() || 'work';
+    if (name === 'turn') settled = true;
     if (queue.length) return queue.shift();
-    if (name === 'turn') { settled = true; }
     // A quiet stretch between the bigger things, so it never turns into a show.
     if (name !== 'chill') return 'chill';
     if (random() < 0.35) return 'chill';

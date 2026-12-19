@@ -109,7 +109,7 @@ test('paid-domain path: every step, and the POST body', async ({ page }, info) =
 test('owned-domain path: nothing to pay, "Send my order", POST body', async ({ page }, info) => {
   const errs = errors(page);
   const bodies = await mock(page, { json: { ok: true } });
-  await page.goto('/checkout.html?need=site');
+  await page.goto('/checkout.html?need=site&from=ai');
   // ?need=site starts past question 1 and skips the follow-ups
   await expect(heading(page)).toContainText('Do you already have a domain?');
   await page.getByText('Yes, I have one').click();
@@ -129,7 +129,7 @@ test('owned-domain path: nothing to pay, "Send my order", POST body', async ({ p
   expect(b.get('has_domain')).toBe('1');
   expect(b.get('domain')).toBe('riveraroofing.com'); // cleaned from the pasted URL
   expect(b.get('addon')).toBe('');
-  expect(b.get('answers')).toBe("What's eating their week: We just need a real website");
+  expect(b.get('answers')).toBe("What's eating their week: We just need a real website\nCame from: /ai");
   expect(errs).toEqual([]);
 });
 

@@ -1,0 +1,89 @@
+/* css/ai.css — northbound-dev.com/ai: one text thread, Buddy acting it out.
+ * Night navy and the two bubble blues come from Buddy's text mockup. */
+@font-face { font-family: 'Inter'; src: url('../fonts/inter.woff2') format('woff2'); font-weight: 400 600; font-display: swap; }
+@font-face { font-family: 'Montserrat'; src: url('../fonts/montserrat.woff2') format('woff2'); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: 'Brick Sans'; src: url('../fonts/brick-sans.woff2') format('woff2'); font-weight: 400 900; font-display: swap; }
+
+:root {
+  --bg: #080B1E; --me: #3B5BFF; --buddy: #262B66; --text: #F1F3FF; --dim: #A9AFD6; --line: rgba(120, 134, 230, .32);
+  --gutter: clamp(16px, 5vw, 72px); --head-h: 68px; --ease: cubic-bezier(.22, 1, .36, 1);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 400 18px/1.36 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased; }
+h1, p { margin: 0; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid #9DB0FF; outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: 16px; top: 16px; z-index: 100; padding: 10px 14px; background: var(--text); color: var(--bg); }
+
+.head {
+  position: absolute; inset: 0 0 auto; z-index: 10; height: var(--head-h); padding-inline: var(--gutter);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.wordmark { display: grid; text-decoration: none; line-height: 1; font-family: 'Montserrat', sans-serif; }
+.wordmark b { font-weight: 800; font-size: 21px; letter-spacing: -.01em; }
+.wordmark small { font-weight: 500; font-size: 9px; letter-spacing: .62em; text-transform: uppercase; margin-top: 5px; }
+.btn {
+  display: flex; align-items: center; justify-content: center; min-height: 60px; padding: 4px 28px 2px;
+  background: var(--text); color: var(--bg); text-decoration: none; text-align: center;
+  font: 900 21px/1 'Brick Sans', 'Montserrat', sans-serif; font-synthesis: none; letter-spacing: .06em; text-transform: uppercase;
+  transition: background-color .2s;
+}
+.btn:hover { background: #C9D3FF; }
+.btn-sm { min-height: 44px; padding-inline: 18px; font-size: 16px; }
+
+/* Without JS: a plain thread, every text showing, Buddy's picture above it. */
+.screen { padding: calc(var(--head-h) + 8px) var(--gutter) 40px; }
+.stage img { display: block; height: 40svh; margin: 0 auto; }
+.chat { max-width: 440px; margin: 0 auto; }
+.chat-head { display: grid; gap: 4px; text-align: center; padding-bottom: 14px; margin-bottom: 6px; border-bottom: 1px solid var(--line); line-height: 1.2; }
+.chat-head b { font-weight: 600; }
+.chat-head span { font-size: 14px; color: var(--dim); }
+.hint { display: none; }
+.m > div { display: flex; }
+.m.me > div { justify-content: flex-end; }
+.m p { max-width: 90%; margin-top: 9px; padding: 11px 15px; border-radius: 20px 20px 20px 5px; background: var(--buddy); text-wrap: pretty; }
+.m.me p { background: var(--me); border-radius: 20px 20px 5px 20px; color: #fff; }
+.cta .btn { width: 100%; margin-top: 16px; }
+
+.foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 26px; padding: 30px var(--gutter) 36px; border-top: 1px solid var(--line); font-size: 15px; color: var(--dim); }
+.foot a { text-decoration: none; padding-block: 6px; }
+.foot a:hover { color: var(--text); }
+
+/* With JS: the screen stays put, and the scroll sends the texts. The track is
+   one screen plus --step for each text after the first two (js/ai.js). */
+.js .track { --step: 40svh; height: calc(100svh + var(--step) * 18.5); }
+.js .screen { position: sticky; top: 0; height: 100svh; padding: 0; overflow: hidden; }
+.js .stage { position: absolute; inset: 0; }
+.js .stage img { display: none; }
+.js .stage.is-still img { display: block; position: absolute; left: 70%; bottom: 8%; height: 72%; transform: translateX(-50%); max-width: none; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .7s; }
+.stage.is-live canvas { opacity: 1; }
+.js .chat {
+  position: absolute; left: var(--gutter); bottom: clamp(24px, 7svh, 72px); top: calc(var(--head-h) + 16px);
+  width: min(440px, 37vw); max-width: none; margin: 0; display: flex; flex-direction: column;
+}
+/* The thread sits on the bottom like a phone's: older texts slide up and out. */
+.js .thread { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; -webkit-mask: linear-gradient(transparent, #000 56px); mask: linear-gradient(transparent, #000 56px); }
+.js .m { flex: none; display: grid; grid-template-rows: 0fr; opacity: 0; transform: translateY(14px); transition: grid-template-rows .38s var(--ease), opacity .25s, transform .38s var(--ease); }
+.js .m > div { min-height: 0; overflow: hidden; }
+.js .m.in { grid-template-rows: 1fr; opacity: 1; transform: none; }
+.js .cta .btn { margin: 16px 3px 3px; width: calc(100% - 6px); }
+.js .hint { display: block; height: 20px; margin-top: 16px; font-size: 15px; line-height: 20px; color: var(--dim); transition: opacity .3s; }
+.js .hint.off { opacity: 0; }
+
+@media (max-width: 820px) {
+  :root { --head-h: 60px; }
+  body { font-size: 17px; }
+  /* Buddy takes the top, the thread the bottom. */
+  .js .stage { bottom: 54svh; -webkit-mask: linear-gradient(#000 88%, transparent); mask: linear-gradient(#000 88%, transparent); }
+  .js .stage.is-still img { left: 50%; bottom: 0; height: 80%; }
+  .js .chat { left: var(--gutter); right: var(--gutter); width: auto; top: 46svh; bottom: max(14px, env(safe-area-inset-bottom)); max-width: 520px; margin-inline: auto; }
+  .chat-head { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 8px; margin-bottom: 0; }
+  .js .hint { margin-top: 10px; }
+  .js .thread { -webkit-mask: linear-gradient(transparent, #000 28px); mask: linear-gradient(transparent, #000 28px); }
+}
+@media (max-height: 560px) and (min-width: 821px) { .chat-head { display: none; } }
+@media (prefers-reduced-motion: reduce) { html:not(.full) .js .m, html:not(.full) .m { transition: none !important; } }

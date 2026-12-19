@@ -303,6 +303,9 @@ function answersText() {
     const t = Array.isArray(v) ? v.join(', ') : v;
     if (t) out.push(`${d.label}: ${t}`);
   });
+  // Which page sent them (checkout.html?from=ai), so an order shows where it came from.
+  const from = new URLSearchParams(location.search).get('from');
+  if (/^[a-z0-9-]{1,24}$/.test(from || '')) out.splice(1, 0, `Came from: /${from}`);
   return out.join('\n').slice(0, 1200);
 }
 function domainValue() { return state.mode === 'have' ? domainOwned() : state.picked ? state.picked.domain : ''; }

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>AI made your website. Now what? | Northbound Studio</title>
+<meta name="description" content="You made a website with AI and it's sitting in a file. Here's what it still needs, and how Buddy takes care of it.">
+<!-- Draft: out of search and the sitemap until Colin links it from #paths. -->
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://northbound-dev.com/ai">
+<meta property="og:title" content="AI made your website. Now what?">
+<meta property="og:description" content="It's sitting in a file. Buddy takes it from there.">
+<meta property="og:url" content="https://northbound-dev.com/ai">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://northbound-dev.com/brand/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#080B1E">
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/ai.css?v=1">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip" href="#start">Skip to the free website button</a>
+
+<!-- The whole page is one text thread. Scrolling sends the next text, and Buddy
+     acts it out beside the thread (js/ai.js). data-beat is the moment in the
+     scene each text plays; the beats are listed at the top of js/ai.js. -->
+<main class="track">
+  <div class="screen">
+    <header class="head">
+      <a class="wordmark" href="/" aria-label="Northbound Studio, home"><b>NorthBound</b><small>Studio</small></a>
+      <a class="btn btn-sm" href="/checkout.html?from=ai">Free website</a>
+    </header>
+    <div class="stage" aria-hidden="true"><img src="/brand/hero/buddy-800.webp" alt=""></div>
+    <section class="chat" aria-label="A text conversation between a business owner and Buddy">
+      <h1 class="sr">AI made your website. Now what?</h1>
+      <p class="chat-head"><b>Buddy</b><span>Example conversation</span></p>
+      <div class="thread">
+        <div class="m me" data-beat="0"><div><p><span class="sr">Owner: </span>so i made my own website with ai. looks pretty good</p></div></div>
+        <div class="m" data-beat="1"><div><p><span class="sr">Buddy: </span>Nice! What's the link?</p></div></div>
+        <div class="m me" data-beat="2"><div><p><span class="sr">Owner: </span>its in a file. somewhere</p></div></div>
+        <div class="m me" data-beat="3"><div><p><span class="sr">Owner: </span>i cant find it</p></div></div>
+        <div class="m" data-beat="4"><div><p><span class="sr">Buddy: </span>Then your customers can't either.</p></div></div>
+        <div class="m me" data-beat="5"><div><p><span class="sr">Owner: </span>ok so how do i put it online</p></div></div>
+        <div class="m" data-beat="6"><div><p><span class="sr">Buddy: </span>You need three things first.<br>- Hosting: where the site lives.<br>- A domain: the .com people type in.<br>- DNS: the settings that connect the two.</p></div></div>
+        <div class="m me" data-beat="7"><div><p><span class="sr">Owner: </span>i have a business to run</p></div></div>
+        <div class="m" data-beat="8"><div><p><span class="sr">Buddy: </span>So run it. We'll do all three.<br>We build your site and host it, free. Need a new domain? You pay what it costs us.</p></div></div>
+        <div class="m me" data-beat="9"><div><p><span class="sr">Owner: </span>whats the catch</p></div></div>
+        <div class="m" data-beat="10"><div><p><span class="sr">Buddy: </span>We hope you like it enough to ask what else I do.</p></div></div>
+        <div class="m me" data-beat="11"><div><p><span class="sr">Owner: </span>ok what else do you do</p></div></div>
+        <div class="m" data-beat="12"><div><p><span class="sr">Buddy: </span>ChatGPT answers questions. I do the job.<br>Your mail comes in. I read it, sort it and write the replies.</p></div></div>
+        <div class="m me" data-beat="13"><div><p><span class="sr">Owner: </span>you send stuff without asking me??</p></div></div>
+        <div class="m" data-beat="14"><div><p><span class="sr">Buddy: </span>Nope. Here's one waiting on you: "Hi Dana, yes, we can come look at the roof Thursday. Does 9 work?"<br>Send it? Reply yes.</p></div></div>
+        <div class="m me" data-beat="15"><div><p><span class="sr">Owner: </span>yes</p></div></div>
+        <div class="m" data-beat="16"><div><p><span class="sr">Buddy: </span>Sent.</p></div></div>
+        <div class="m me" data-beat="17"><div><p><span class="sr">Owner: </span>ok build me the website</p></div></div>
+        <div class="m" data-beat="18"><div><p><span class="sr">Buddy: </span>On it. Tell me about your business.</p></div></div>
+        <div class="m cta" data-beat="19"><div><a class="btn" id="start" href="/checkout.html?from=ai">Get your free website</a></div></div>
+      </div>
+      <p class="hint" aria-hidden="true">Scroll to keep reading</p>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <a href="/">Northbound Studio</a>
+  <a href="/#paths">What we build</a>
+  <a href="mailto:hello@northbound-dev.com">hello@northbound-dev.com</a>
+  <a href="/privacy.html">Privacy</a>
+</footer>
+<script type="module" src="/js/ai.js?v=1"></script>
+</body>
+</html>

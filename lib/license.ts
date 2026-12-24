@@ -214,14 +214,14 @@ export async function portalUrl(customerId: string): Promise<string> {
 /* ---- email (Resend, the same way the rest of the site sends) ----------------------------------------------------- */
 
 const FALLBACK_FROM = 'Northbound Studio <quotes@northbound-dev.com>';
-export async function email(msg: { to: string; subject: string; text: string; reply_to?: string }): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
+export async function email(msg: { to: string; subject: string; text: string; html?: string; reply_to?: string }): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
   const key = process.env.RESEND_API_KEY;
   if (!key) return { ok: false, error: 'RESEND_API_KEY is not set' };
   try {
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: process.env.QUOTE_FROM || FALLBACK_FROM, to: [msg.to], subject: msg.subject, text: msg.text, ...(msg.reply_to ? { reply_to: msg.reply_to } : {}) }),
+      body: JSON.stringify({ from: process.env.QUOTE_FROM || FALLBACK_FROM, to: [msg.to], subject: msg.subject, text: msg.text, ...(msg.html ? { html: msg.html } : {}), ...(msg.reply_to ? { reply_to: msg.reply_to } : {}) }),
       signal: AbortSignal.timeout(8000),
     });
     const data = (await res.json().catch(() => ({}))) as { id?: string; message?: string };
@@ -233,9 +233,11 @@ export async function email(msg: { to: string; subject: string; text: string; re
 
 const appList = (apps: string[]) => (apps.includes('all') ? 'every Northbound automation' : apps.join(', '));
 
+/** The email with the key. Until the app can really be downloaded (NB_APP_DOWNLOAD_URL is set, to the /get page), it
+    says Colin will send the app; after that it leads with the button. */
 export function keyEmail(o: { name: string; key: string; apps: string[] }): string {
   const first = o.name.split(/\s+/)[0] || 'there';
-  const download = process.env.NB_APP_DOWNLOAD_URL;
+  const get = process.env.NB_APP_DOWNLOAD_URL;
   return [
     `Hi ${first},`,
     '',
@@ -245,16 +247,40 @@ export function keyEmail(o: { name: string; key: string; apps: string[] }): stri
     '',
     `It unlocks ${appList(o.apps)}.`,
     '',
-    download
-      ? `To start: download the Northbound app (${download}), open it, and paste the key in. Your automations switch on straight away.`
-      : 'To start: open the Northbound app and paste the key in. If you don’t have the app yet, Colin will send it to you and help you set it up today.',
+    ...(get
+      ? [`Get the Northbound app: ${get}`, '', ...GET_STEPS.map((s, i) => `${i + 1}. ${s}`)]
+      : ['To start: open the Northbound app and paste the key in. If you don’t have the app yet, Colin will send it to you and help you set it up today.']),
     '',
-    'Keep this email: the key is how the app knows your plan. To update your card or cancel, open the app and choose Manage my plan.',
+    `Keep this email: the key is how ${get ? 'we know' : 'the app knows'} your plan. To update your card or cancel, open the app and choose Manage my plan.`,
     '',
     'Questions? Just reply to this email.',
     '',
     'Northbound Studio',
   ].join('\n');
+}
+const GET_STEPS = [
+  'Sign in with Google, or any email.',
+  'Paste your license key and choose a password.',
+  'Download the app, open it, and sign in with your email and that password. Your automations are there, switched on.',
+];
+const escHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+/** The same email with a real button, once the download works; before that there is only the plain text. */
+export function keyEmailHtml(o: { name: string; key: string; apps: string[] }): string | undefined {
+  const get = process.env.NB_APP_DOWNLOAD_URL;
+  if (!get) return undefined;
+  const p = (s: string) => `<p style="margin:0 0 16px">${s}</p>`;
+  return `<div style="font:16px/1.6 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:#1F2228;max-width:520px">${[
+    p(`Hi ${escHtml(o.name.split(/\s+/)[0] || 'there')},`),
+    p('Thank you, your Northbound plan is on. Here is your license key:'),
+    `<p style="margin:0 0 16px;padding:14px 16px;border:1px solid #D5D9E0;border-radius:10px;font:600 16px/1.4 Menlo,Consolas,monospace">${escHtml(o.key)}</p>`,
+    p(`It unlocks ${escHtml(appList(o.apps))}.`),
+    `<p style="margin:0 0 20px"><a href="${escHtml(get)}" style="display:inline-block;padding:13px 26px;border-radius:999px;background:#1F2228;color:#ffffff;text-decoration:none;font-weight:600">Get the Northbound app</a></p>`,
+    `<ol style="margin:0 0 16px;padding-left:20px">${GET_STEPS.map((s) => `<li>${escHtml(s)}</li>`).join('')}</ol>`,
+    p('Keep this email: the key is how we know your plan. To update your card or cancel, open the app and choose Manage my plan.'),
+    p('Questions? Just reply to this email.'),
+    p('Northbound Studio'),
+  ].join('')}</div>`;
 }
 
 /* ---- a paid checkout makes the key (called by api/stripe-webhook.ts) ------------------------------------------- */
@@ -297,7 +323,7 @@ export async function issueFromCheckout(session: Record<string, any>): Promise<{
     return { status: 502, key };
   }
   if (to) {
-    const sent = await email({ to, reply_to: studioTo, subject: 'Your Northbound license key', text: keyEmail({ name, key, apps }) });
+    const sent = await email({ to, reply_to: studioTo, subject: 'Your Northbound license key', text: keyEmail({ name, key, apps }), html: keyEmailHtml({ name, key, apps }) });
     if (!sent.ok) {
       console.error('[license] key email to the customer failed (the studio has the key)', sent.error, { session: sessionId });
       return { status: 200, key };

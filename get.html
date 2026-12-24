@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Get the Northbound app — Northbound Studio</title>
+<meta name="description" content="Set up your Northbound account and download the app.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<!-- GET THE APP. Where the purchase email sends a customer: sign in, add the license key, download.
+     get.js does the work (Firebase Auth for the account, /api/app for the plan and the file). Same tokens as account.html. -->
+<style>
+  @font-face { font-family: 'Fraunces'; src: url('fonts/fraunces.woff2') format('woff2'); font-weight: 400 600; font-display: swap; }
+  @font-face { font-family: 'Inter'; src: url('fonts/inter.woff2') format('woff2'); font-weight: 400 600; font-display: swap; }
+  :root {
+    --ink: #ECEEF2; --ink-soft: #B4B9C2; --line: #3E434C; --bg: #1F2228;
+    --panel: #2B2F36; --accent: #9DBAF7; --accent-dark: #B5CCFA; --bad: #FFB4A8;
+    --display: 'Fraunces', Georgia, serif;
+    --body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    --gutter: clamp(20px, 5vw, 40px);
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font-family: var(--body); color: var(--ink); background: var(--bg); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 0 var(--gutter); }
+  .site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 22px 10px; max-width: 1080px; }
+  .brand { display: inline-flex; }
+  .brand img { display: block; height: 22px; width: auto; }
+  .mail-link { display: inline-flex; align-items: center; min-height: 40px; padding: 8px 18px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 14px; font-weight: 500; text-decoration: none; white-space: nowrap; }
+  .mail-link:hover { background: var(--accent-dark); }
+  main { padding: clamp(28px, 6vw, 64px) 0 80px; }
+  h1 { font-family: var(--display); font-weight: 500; font-size: clamp(30px, 4.5vw, 42px); letter-spacing: -0.01em; line-height: 1.1; margin: 0 0 8px; }
+  h1:focus { outline: none; }
+  .lede { color: var(--ink-soft); margin: 0 0 24px; }
+  .steps { display: flex; gap: 8px; list-style: none; margin: 0 0 24px; padding: 0; }
+  .steps li { flex: 1; border-top: 3px solid var(--line); padding-top: 8px; font-size: 13px; color: var(--ink-soft); }
+  .steps li.on { border-color: var(--accent); color: var(--ink); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 24px; margin-bottom: 18px; }
+  .card p { color: var(--ink-soft); margin: 0 0 16px; }
+  .card p:last-child { margin-bottom: 0; }
+  .card strong { color: var(--ink); overflow-wrap: anywhere; }
+  .field { display: grid; gap: 6px; margin: 0 0 14px; }
+  .field label { font-size: 14px; font-weight: 500; }
+  .field input { padding: 13px 15px; border: 1px solid var(--line); border-radius: 10px; font-family: inherit; font-size: 16px; min-height: 48px; background: var(--bg); color: inherit; width: 100%; }
+  .field input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .field .hint { font-size: 13px; color: var(--ink-soft); }
+  #key { text-transform: uppercase; letter-spacing: .03em; }
+  #key::placeholder { letter-spacing: 0; opacity: .55; }
+  .send { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 52px; border: none; border-radius: 999px; background: var(--accent); color: var(--bg); font-family: inherit; font-weight: 500; font-size: 17px; cursor: pointer; }
+  .send:hover { background: var(--accent-dark); }
+  .send.white { background: #fff; color: #1F2228; }
+  .send.white:hover { background: #ECEEF2; }
+  .send[disabled] { opacity: .55; cursor: default; }
+  .send:focus-visible, .link:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .link { background: none; border: 0; padding: 10px 0; font: inherit; font-size: 14px; color: var(--ink-soft); text-decoration: underline; cursor: pointer; }
+  .or { display: flex; align-items: center; gap: 12px; margin: 18px 0; color: var(--ink-soft); font-size: 13px; }
+  .or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+  .msg { margin: 0 0 16px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); font-size: 15px; }
+  .msg.bad { border-color: var(--bad); color: var(--bad); }
+  .note { font-size: 13px; color: var(--ink-soft); }
+  .how { margin: 0; padding-left: 20px; }
+  .how li { margin-bottom: 8px; }
+  .row { display: flex; gap: 18px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Northbound Studio — home"><img src="brand/wordmark.svg" alt="Northbound Studio" width="148" height="24"></a>
+    <a class="mail-link" href="mailto:hello@northbound-dev.com">Get help</a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <h1 id="title" tabindex="-1">Get the Northbound app</h1>
+    <p class="lede" id="lede">Three short steps. You’ll need the license key from your Northbound email.</p>
+    <ol class="steps" id="steps" aria-label="Steps"><li class="on">1. Sign in</li><li>2. Add your key</li><li>3. Download</li></ol>
+    <p class="msg" id="msg" role="status" hidden></p>
+
+    <p class="note" id="loading">One moment…</p>
+    <noscript><p class="msg">This page needs JavaScript. Turn it on, or email hello@northbound-dev.com and we’ll set you up.</p></noscript>
+
+    <section class="card" id="v-signin" hidden>
+      <button class="send white" type="button" id="google">
+        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M47 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.9c-.6 3-2.3 5.5-4.8 7.2l7.7 6C44.4 38 47 31.8 47 24.6z"/><path fill="#FBBC05" d="M10.5 28.6a14.5 14.5 0 0 1 0-9.2l-7.9-6.2a24 24 0 0 0 0 21.6l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.4-4.9 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.2C6.5 42.6 14.6 48 24 48z"/></svg>
+        Continue with Google
+      </button>
+      <div class="or">or use any email</div>
+      <form id="f-email">
+        <p class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required></p>
+        <p class="field"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" minlength="8" required><span class="hint">New here? Choose one now, at least 8 characters.</span></p>
+        <button class="send" type="submit">Continue</button>
+      </form>
+      <button class="link" type="button" id="forgot">Forgot your password?</button>
+    </section>
+
+    <section class="card" id="v-confirm" hidden>
+      <p>We sent a link to <strong class="who"></strong>. Open it to confirm the email is yours, then come back here.</p>
+      <button class="send" type="button" id="confirmed">I’ve confirmed it</button>
+      <div class="row"><button class="link" type="button" id="resend">Send it again</button><button class="link out" type="button">Use another email</button></div>
+    </section>
+
+    <section class="card" id="v-link" hidden>
+      <p>Signed in as <strong class="who"></strong>.</p>
+      <form id="f-link">
+        <input type="email" id="link-user" autocomplete="username" hidden>
+        <p class="field" id="keyfield"><label for="key">License key</label><input id="key" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="NB-XXXXX-XXXXX-XXXXX-XXXXX"><span class="hint">It’s in the email you got when you paid.</span></p>
+        <p class="field" id="newpwfield"><label for="newpw">Choose a password for the app</label><input id="newpw" type="password" autocomplete="new-password" minlength="8"><span class="hint">At least 8 characters. You’ll sign in to the app with your email and this password.</span></p>
+        <button class="send" type="submit">Continue</button>
+      </form>
+      <button class="link out" type="button">Use another account</button>
+    </section>
+
+    <section id="v-ready" hidden>
+      <div class="card">
+        <div id="onmac">
+          <button class="send" type="button" id="download">Download for Mac</button>
+          <p class="note" style="margin-top:14px">For Macs with Apple silicon (M1 or newer).</p>
+        </div>
+        <p id="offmac" hidden><strong>Now open this page on your Mac.</strong> Go to northbound-dev.com/get there and sign in the same way. The app needs a Mac with Apple silicon (M1 or newer).</p>
+      </div>
+      <div class="card">
+        <ol class="how">
+          <li>Open the downloaded file and drag <strong>Northbound</strong> into your Applications folder.</li>
+          <li>Open Northbound.</li>
+          <li>Sign in with <strong class="who"></strong> and your password. Your automations are there, switched on.</li>
+        </ol>
+      </div>
+      <button class="link out" type="button">Sign out</button>
+    </section>
+  </div>
+</main>
+
+<script type="module" src="get.js"></script>
+</body>
+</html>

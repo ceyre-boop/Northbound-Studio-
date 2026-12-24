@@ -64,8 +64,8 @@ test('no owner list set means nobody', async () => {
   for (const v of ['', ' , ']) { process.env.NB_OWNER_EMAILS = v; expect((await post({ token: token(), action: 'list' })).status).toBe(403); }
   delete process.env.NB_OWNER_EMAILS; expect((await post({ token: token(), action: 'list' })).status).toBe(403);
 });
-test('only the four buttons can be asked for; there is no kill', async () => {
-  for (const tap of ['yes', 'unyes', 'down', 'back']) expect((await post({ token: token(), action: 'tap', key: 'a@b.co', tap })).status).toBe(200);
+test('only the four buttons and the checkbox can be asked for; there is no kill', async () => {
+  for (const tap of ['yes', 'unyes', 'down', 'back', 'sent', 'unsent']) expect((await post({ token: token(), action: 'tap', key: 'a@b.co', tap })).status).toBe(200);
   expect(asked[0]).toEqual({ k: 'k-test', op: 'tap', arg: { key: 'a@b.co', action: 'yes' } }); asked = [];
   for (const b of [{ action: 'tap', key: 'a', tap: 'kill' }, { action: 'tap', key: '', tap: 'yes' }, { action: 'tap', key: 'x'.repeat(201), tap: 'yes' }, { action: 'result', id: '1' }, { action: 'push' }, {}]) expect((await post({ token: token(), ...b })).status).toBe(400);
   expect(asked).toEqual([]);

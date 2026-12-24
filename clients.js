@@ -9,7 +9,7 @@ const auth = getAuth(initializeApp({
   projectId: 'northbound-c659f', appId: '1:612391836995:web:8afbeee0b4bf6af5cc63f6',
 }));
 const $ = (id) => document.getElementById(id);
-const GROUPS = { yes: 'Said yes', gift: 'Free site is up', talking: 'Talking to us', emailed: 'Emailed, no answer yet', draft: 'Rough draft only', gone: 'Free site taken down' };
+const GROUPS = { yes: 'Said yes or wrote back', gift: 'Free site is up', talking: 'Talking to us', emailed: 'Emailed, no answer yet', draft: 'Rough draft only', gone: 'Free site taken down' };
 const LABEL = { yes: 'They said yes', unyes: 'Undo yes', down: 'Take it down', back: 'Put it back' };
 let view = null, busy = false, svc = null, awake = false;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
@@ -33,6 +33,13 @@ function rowOf(r) {
   if (r.why) mid.append(el('small', '', r.why));
   if (r.reached !== undefined) mid.append(el('small', '', `You reached out ${ago(r.reached)}`));
   if (r.url && r.url.startsWith('https://')) { const a = el('a', '', 'Open their site'); a.href = r.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; mid.append(a); }
+  if (r.sent) {
+    const lab = el('label', 'sent'), box = el('input'); box.type = 'checkbox'; box.checked = r.sent.on; box.disabled = r.sent.sure || busy || !awake; box.className = r.sent.sure ? 'sure-sent' : '';
+    box.setAttribute('aria-label', `Email sent with both versions: ${r.name}`);
+    box.onchange = () => tap(r, box.checked ? 'sent' : 'unsent');
+    lab.append(box, el('span', '', 'Email sent with both versions')); mid.append(lab);
+    if (r.sent.note) mid.append(el('small', r.sent.warn ? 'warn' : '', r.sent.note));
+  }
   for (const c of r.can) {
     const kill = c === 'down' && r.old, label = kill ? 'Kill it' : LABEL[c], b = el('button', c === 'yes' ? 'go' : kill ? 'kill' : '', label);
     if (c === 'down') twice(b, 'Sure? Tap again', () => tap(r, c)); else b.onclick = () => tap(r, c);
@@ -45,14 +52,14 @@ function rowOf(r) {
 }
 function draw() {
   const q = $('find').value.trim().toLowerCase(), list = $('list'), s = view.spots, n = (k) => view.rows.filter((r) => r.stage === k).length;
-  $('lead').textContent = `${view.rows.length} businesses. ${n('yes')} said yes. The ones worth the most to us are on top of each group. A free site with no answer in ${view.days} days comes down by itself.`;
+  $('lead').textContent = `${view.rows.length} businesses. ${n('yes')} said yes or wrote back. The ones worth the most to us are on top of each group. A free site with no answer in ${view.days} days comes down by itself.`;
   list.replaceChildren();
   for (const [k, title] of Object.entries(GROUPS)) {
     const rows = view.rows.filter((r) => r.stage === k && (!q || `${r.name} ${r.city}`.toLowerCase().includes(q)));
     if (!rows.length && (q || !['yes', 'gift'].includes(k))) continue;
     const sec = el('section', k), h = el('h2', '', `${title} `);
     h.append(el('span', '', String(rows.length))); sec.append(h);
-    if (rows.length) sec.append(...rows.map(rowOf)); else sec.append(el('p', '', k === 'yes' ? 'Nobody yet. Press "They said yes" on a business and it turns green here.' : 'None right now.'));
+    if (rows.length) sec.append(...rows.map(rowOf)); else sec.append(el('p', '', k === 'yes' ? 'Nobody yet. Press "They said yes" on a business and it turns green here. A business that writes back comes here by itself once Buddy has answered.' : 'None right now.'));
     list.append(sec);
   }
   if (!list.children.length) list.append(el('p', '', 'No business by that name.'));
@@ -94,7 +101,7 @@ async function load(redo = false) {
 }
 async function tap(r, action) {
   if (busy) return;
-  busy = true; document.querySelectorAll('.acts button').forEach((b) => { b.disabled = true; });
+  busy = true; document.querySelectorAll('.acts button, .sent input').forEach((b) => { b.disabled = true; });
   say(action === 'down' || action === 'back' ? 'Your Mac is working on it, this can take a minute.' : 'Sent to your Mac. This takes a few seconds.');
   let words = 'No answer from your Mac yet. Reload the page in a minute to see if it is done.', bad = true;
   try {
@@ -103,7 +110,7 @@ async function tap(r, action) {
       await wait(3000);
       const j = await api({ action: 'result', id });
       if (!j?.done) continue;
-      bad = !j.ok; words = j.ok ? `${r.name}: ${{ yes: 'marked as a yes', unyes: 'back where it was', down: 'taken down', back: 'back online' }[action]}.` : j.error || 'That did not work. Try again.';
+      bad = !j.ok; words = j.ok ? `${r.name}: ${{ yes: 'marked as a yes', unyes: 'back where it was', down: 'taken down', back: 'back online', sent: 'ticked', unsent: 'not ticked any more' }[action]}.` : j.error || 'That did not work. Try again.';
       break;
     }
   } catch (e) { words = e.shown ? e.message : 'No internet connection. Reload the page and try again.'; }

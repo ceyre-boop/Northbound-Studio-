@@ -1,7 +1,7 @@
 /* api/clients.ts — the owner's client tracker, for the locked page /clients. Everyone else gets "This page is private."
  *
  *   POST {"token":"<Firebase ID token>","action":"list"}                               200 {clients, services, changed_at, seen_at}
- *   POST {"token":…,"action":"tap","key":"<business>","tap":"yes|unyes|down|back"}      200 {"id":7}   (the Mac does it)
+ *   POST {"token":…,"action":"tap","key":"<business>","tap":"yes|unyes|down|back|sent|unsent"}      200 {"id":7}   (the Mac does it)
  *   POST {"token":…,"action":"result","id":7}                                          200 {"done":true,"ok":true}
  *   POST {"token":…,"action":"samples"}                200 {"ok":true} + a 12-hour cookie that opens /samples
  *   POST {"action":"leave"}                            200 {"ok":true}, that cookie removed (sign out)
@@ -14,7 +14,7 @@ import { NO_SAMPLES, samplesCookie, tracker, verifyOwner } from '../lib/owner.js
 
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
 const withCookie = (cookie: string) => { const r = json({ ok: true }); r.headers.set('set-cookie', cookie); return r; };
-const TAPS = ['yes', 'unyes', 'down', 'back'];
+const TAPS = ['yes', 'unyes', 'down', 'back', 'sent', 'unsent'];
 
 export async function POST(request: Request): Promise<Response> {
   if (overLimit('clients:ip', clientIp(request), 300, 600_000)) return json({ error: 'Too many tries. Please wait a few minutes.' }, 429);

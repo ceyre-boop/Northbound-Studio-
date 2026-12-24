@@ -214,14 +214,14 @@ export async function portalUrl(customerId: string): Promise<string> {
 /* ---- email (Resend, the same way the rest of the site sends) ----------------------------------------------------- */
 
 const FALLBACK_FROM = 'Northbound Studio <quotes@northbound-dev.com>';
-export async function email(msg: { to: string; subject: string; text: string; html?: string; reply_to?: string }): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
+export async function email(msg: { from?: string; to: string; subject: string; text: string; html?: string; reply_to?: string }): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
   const key = process.env.RESEND_API_KEY;
   if (!key) return { ok: false, error: 'RESEND_API_KEY is not set' };
   try {
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: process.env.QUOTE_FROM || FALLBACK_FROM, to: [msg.to], subject: msg.subject, text: msg.text, ...(msg.html ? { html: msg.html } : {}), ...(msg.reply_to ? { reply_to: msg.reply_to } : {}) }),
+      body: JSON.stringify({ from: msg.from || process.env.QUOTE_FROM || FALLBACK_FROM, to: [msg.to], subject: msg.subject, text: msg.text, ...(msg.html ? { html: msg.html } : {}), ...(msg.reply_to ? { reply_to: msg.reply_to } : {}) }),
       signal: AbortSignal.timeout(8000),
     });
     const data = (await res.json().catch(() => ({}))) as { id?: string; message?: string };

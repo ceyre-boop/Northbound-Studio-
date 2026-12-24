@@ -3,7 +3,8 @@
  * Customers sign in to Firebase (project northbound-c659f) with Google or an email and password. The password goes
  * from their page or app straight to Google: this server never sees one. What arrives here is Firebase's ID token,
  * and verifyIdToken checks it the way Google documents: RS256, signed by one of Google's current keys, for our
- * project, not expired. On top of that the email must be confirmed, so nobody can use an address that isn't theirs.
+ * project, not expired. It also says whether the email is confirmed; api/app.ts won't tie a key to
+ * an account whose email isn't (by Google, or by our own code: lib/confirm.ts).
  *
  * The link between account and plan is one word on the Stripe customer: metadata nb_uid = the Firebase user id. One
  * key belongs to one account. If the wrong person claimed a key, clearing nb_uid is not enough: a Mac that already
@@ -20,6 +21,7 @@ const SKEW_S = 60;
 const UID_RE = /^[A-Za-z0-9_-]{6,128}$/; // goes into a Stripe search, so nothing that could end the quote
 
 export type Account = { uid: string; email: string };
+export type SignedIn = Account & { confirmed: boolean };
 /** `code` is for the page and the app; `message` is for the customer to read. */
 export class AccountError extends Error { constructor(public code: string, message: string, public status: number) { super(message); } }
 
@@ -50,7 +52,7 @@ const part = (s: string): Record<string, unknown> => {
 };
 
 /** The account behind a Firebase ID token, or an AccountError. */
-export async function verifyIdToken(token: unknown, now = Date.now()): Promise<Account> {
+export async function verifyIdToken(token: unknown, now = Date.now()): Promise<SignedIn> {
   if (typeof token !== 'string' || token.length > 8000) throw BAD_TOKEN();
   const bits = token.split('.');
   if (bits.length !== 3) throw BAD_TOKEN();
@@ -63,10 +65,8 @@ export async function verifyIdToken(token: unknown, now = Date.now()): Promise<A
   const past = (v: unknown) => typeof v === 'number' && v <= s + SKEW_S;
   if (p.aud !== FIREBASE_PROJECT || p.iss !== ISSUER || typeof p.exp !== 'number' || p.exp <= s || !past(p.iat) || !past(p.auth_time)) throw BAD_TOKEN();
   if (typeof p.sub !== 'string' || !UID_RE.test(p.sub)) throw BAD_TOKEN();
-  if (p.email_verified !== true || typeof p.email !== 'string' || !p.email) {
-    throw new AccountError('confirm_email', 'Please confirm your email first: open the link we sent you, then try again.', 403);
-  }
-  return { uid: p.sub, email: p.email };
+  if (typeof p.email !== 'string' || !p.email) throw BAD_TOKEN();
+  return { uid: p.sub, email: p.email, confirmed: p.email_verified === true };
 }
 
 /* ---- the plan behind an account ---------------------------------------------------------------------------------- */

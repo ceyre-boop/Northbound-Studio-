@@ -47,7 +47,7 @@ function token(over: Obj = {}, o: { head?: Obj; pem?: string } = {}) {
 
 /* ---- the fakes ---- */
 let customers: Obj[] = [], subs: Obj[] = [], release: Obj | null = null, assetTo = '', writes: string[] = [], certFetches = 0, servedKid = 'k1';
-let searchSeesUid = true;
+let searchSeesUid = true, mailUp = true, mails: Obj[] = [];
 async function fakeFetch(input: string | URL | Request, init: RequestInit = {}): Promise<Response> {
   const url = new URL(String(input));
   if (String(input) === CERTS_URL) { certFetches++; return Response.json({ [servedKid]: google.cert }, { headers: { 'cache-control': 'public, max-age=20000' } }); }
@@ -57,6 +57,7 @@ async function fakeFetch(input: string | URL | Request, init: RequestInit = {}):
     expect(init.redirect).toBe('manual');
     return new Response(null, { status: 302, headers: { location: assetTo } });
   }
+  if (url.host === 'api.resend.com') { mails.push(JSON.parse(String(init.body))); return mailUp ? Response.json({ id: 'm1' }) : Response.json({ message: 'down' }, { status: 500 }); }
   if (url.host !== 'api.stripe.com') throw new Error(`unexpected fetch ${url}`);
   const path = url.pathname.replace('/v1/', '');
   if (path === 'customers/search') {
@@ -81,9 +82,9 @@ beforeEach(() => {
   resetLimits(); forgetCerts();
   customers = [{ id: 'cus_pat', email: 'pat@example.com', metadata: { nb_license: KEY, nb_apps: 'lead-catcher', nb_business: 'Pat’s Plumbing' } }];
   subs = [{ id: 'sub_1', customer: 'cus_pat', status: 'active', metadata: { nb_license: KEY }, latest_invoice: null }];
-  release = null; assetTo = 'https://release-assets.githubusercontent.com/x?sig=1'; writes = []; certFetches = 0; servedKid = 'k1'; searchSeesUid = true; logged = '';
+  release = null; assetTo = 'https://release-assets.githubusercontent.com/x?sig=1'; writes = []; certFetches = 0; servedKid = 'k1'; searchSeesUid = true; mailUp = true; mails = []; logged = '';
   realFetch = globalThis.fetch; globalThis.fetch = fakeFetch as typeof fetch;
-  Object.assign(process.env, { NB_LICENSE_SIGNING_KEY: SEED, STRIPE_SECRET_KEY: 'sk_test_fake', NB_APP_GITHUB_TOKEN: 'gh_fake' });
+  Object.assign(process.env, { NB_LICENSE_SIGNING_KEY: SEED, STRIPE_SECRET_KEY: 'sk_test_fake', NB_APP_GITHUB_TOKEN: 'gh_fake', RESEND_API_KEY: 're_fake' });
   quiet = (['log', 'warn', 'error'] as const).map((k) => spyOn(console, k).mockImplementation(keep));
 });
 afterEach(() => {
@@ -138,6 +139,53 @@ describe('who gets in', () => {
     const later = spyOn(Date, 'now').mockReturnValue(Date.now() + 120_000);
     try { expect((await call({ action: 'signin', token: token({}, { head: { kid: 'k2' } }) })).status).toBe(200); } finally { later.mockRestore(); }
     expect(certFetches).toBe(2);
+  });
+});
+
+describe('confirming an email with a code', () => {
+  const raw = (over: Obj = {}) => token({ email_verified: false, ...over });
+  const send = (t = raw(), ip?: string) => call({ action: 'sendcode', token: t }, ip);
+  const code = () => /\b\d{6}\b/.exec(mails.at(-1)!.text)![0];
+  const later = async (ms: number, fn: () => Promise<void>) => { const s = spyOn(Date, 'now').mockReturnValue(Date.now() + ms); try { await fn(); } finally { s.mockRestore(); } };
+
+  test('the code goes to the account’s own address from our domain, and opens the claim', async () => {
+    expect((await send()).body).toEqual({ ok: true });
+    expect(mails[0]).toMatchObject({ to: ['pat@example.com'], from: 'Northbound Studio <hello@northbound-dev.com>' });
+    expect(mails[0].text + mails[0].html).not.toContain('http');
+    const r = await call({ action: 'confirm', token: raw(), code: ` ${code().slice(0, 3)} ${code().slice(3)}` });
+    expect(r.status).toBe(200);
+    expect((await call({ action: 'claim', token: raw(), key: KEY, proof: r.body.proof })).status).toBe(200);
+    // From here the plan knows the account: the app signs in with no code and no proof.
+    expect((await call({ action: 'signin', token: raw(), device: 'mac-1' })).status).toBe(200);
+    expect(logged).not.toContain(code());
+  });
+  test('a code or proof is worth nothing for another account, another email, or later', async () => {
+    await send();
+    const c = code(), { proof } = (await call({ action: 'confirm', token: raw(), code: c })).body;
+    for (const t of [raw({ sub: 'uidOther01' }), raw({ email: 'other@example.com' })]) {
+      expect((await call({ action: 'confirm', token: t, code: c })).body.code).toBe('bad_code');
+      expect((await call({ action: 'claim', token: t, key: KEY, proof })).body.code).toBe('confirm_email');
+    }
+    for (const bad of ['', 'x', '9999999999999.x', `${proof}.x`, proof.replace(/^\d/, '9'), { a: 1 }]) expect((await call({ action: 'claim', token: raw(), key: KEY, proof: bad })).body.code).toBe('confirm_email');
+    await later(31 * 60_000, async () => { expect((await call({ action: 'confirm', token: raw(), code: c })).body.code).toBe('bad_code'); });
+    await later(25 * 3_600_000, async () => { const s = Math.floor(Date.now() / 1000); expect((await call({ action: 'claim', token: raw({ exp: s + 60 }), key: KEY, proof })).body.code).toBe('confirm_email'); });
+    expect(writes).toEqual([]);
+  });
+  test('guessing is stopped, also when the next guess is right', async () => {
+    await send();
+    const wrong = code() === '000000' ? '000001' : '000000';
+    for (let i = 0; i < 8; i++) expect((await call({ action: 'confirm', token: raw(), code: wrong })).body.code).toBe('bad_code');
+    expect((await call({ action: 'confirm', token: raw(), code: code() })).status).toBe(429);
+  });
+  test('it can’t be used to flood someone, and a failed send says so', async () => {
+    await send(); expect((await send()).status).toBe(429); expect(mails.length).toBe(1);
+    for (let i = 0; i < 12; i++) await send(raw({ sub: `uidFlood${10 + i}` }), '3.3.3.3');
+    expect(mails.length).toBe(9);
+    mailUp = false;
+    expect((await send(raw({ sub: 'uidDown001' }), '4.4.4.4')).body.code).toBe('mail_failed');
+  });
+  test('no code for an email Google already confirmed', async () => {
+    expect((await send(token())).body).toEqual({ ok: true }); expect(mails).toEqual([]);
   });
 });
 

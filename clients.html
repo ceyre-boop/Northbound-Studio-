@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Private page</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<!-- The owner's client tracker. This file holds no client details: clients.js asks /api/clients for them after a Google
+     sign-in that only the owner passes (lib/owner.ts). Not linked from anywhere, on purpose. -->
+<style>
+  :root { color-scheme:light dark; --bg:#f6f7f9; --fg:#1f2228; --mut:#5b616d; --line:#d9dde4; --yes:#1b7a3d; --yesbg:#e3f4e8; --gift:#8a5a00; --talk:#2a5db0; --gone:#b3261e; }
+  @media (prefers-color-scheme:dark) { :root { --bg:#15171b; --fg:#eceef2; --mut:#a3a9b5; --line:#30343c; --yes:#7fdc9d; --yesbg:#16301f; --gift:#f0c060; --talk:#9dbdf5; --gone:#ff9b92; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.5 system-ui,-apple-system,sans-serif; }
+  main { max-width:960px; margin:0 auto; padding:40px 20px 80px; }
+  h1 { font-size:34px; line-height:1.15; margin:0 0 8px; letter-spacing:-.01em; }
+  #lead { margin:0 0 22px; color:var(--mut); max-width:64ch; }
+  nav { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0 0 6px; }
+  input { font:inherit; color:var(--fg); background:transparent; border:1px solid var(--line); border-radius:8px; padding:9px 12px; width:100%; max-width:320px; }
+  h2 { font-size:19px; margin:36px 0 10px; } h2 span { font-weight:400; color:var(--mut); }
+  .yes h2 { color:var(--yes); } .gift h2 { color:var(--gift); } .talking h2 { color:var(--talk); } .gone h2 { color:var(--gone); }
+  .row { display:grid; grid-template-columns:132px 1fr auto; gap:6px 20px; align-items:center; padding:12px 0; border-top:1px solid var(--line); }
+  .yes .row { background:var(--yesbg); border-top-color:var(--yes); padding:12px; margin:0 -12px; }
+  .row img { display:block; width:132px; height:99px; border-radius:6px; outline:1px solid var(--line); background:#fff; }
+  .row strong { display:block; font-size:17px; overflow-wrap:anywhere; } .row p { margin:2px 0 0; color:var(--mut); }
+  .yes .row p { color:var(--fg); }
+  .row small, .svc small { display:block; font-size:13px; color:var(--mut); } .yes .row small { color:var(--fg); }
+  #plans { display:flex; flex-wrap:wrap; gap:8px 36px; margin:0 0 22px; } #plans div { color:var(--mut); } #plans b { display:block; font-size:28px; line-height:1.2; color:var(--fg); font-variant-numeric:tabular-nums; }
+  .svc { display:grid; grid-template-columns:1fr auto; gap:6px 20px; align-items:center; padding:12px 0; border-top:1px solid var(--line); }
+  .svc strong { overflow-wrap:anywhere; } .svc p { margin:2px 0 0; color:var(--mut); }
+  summary { cursor:pointer; padding:12px 0; min-height:44px; border-top:1px solid var(--line); }
+  a { color:var(--talk); }
+  .acts { display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+  button { font:inherit; color:var(--fg); background:transparent; border:1px solid var(--line); border-radius:8px; padding:8px 14px; min-height:44px; cursor:pointer; }
+  button:hover { border-color:var(--fg); } button:disabled { opacity:.5; cursor:default; }
+  button.go { border-color:var(--yes); color:var(--yes); } button.kill { border-color:var(--gone); color:var(--gone); } button.sure { border-color:var(--gone); background:var(--gone); color:var(--bg); }
+  :focus-visible { outline:3px solid var(--talk); outline-offset:2px; }
+  #said { min-height:1.5em; margin:8px 0 0; color:var(--mut); } #said.bad { color:var(--gone); }
+  @media (max-width:680px) { .row { grid-template-columns:104px 1fr; } .row img { width:104px; height:78px; } .acts { grid-column:1/-1; justify-content:flex-start; } main { padding-top:24px; } }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <section id="door">
+    <h1>Private page</h1>
+    <p id="doorsaid" role="status">Loading.</p>
+    <button id="google" type="button" hidden>Sign in with Google</button>
+  </section>
+  <div id="inside" hidden>
+    <h1>Client tracker</h1>
+    <p id="lead"></p>
+    <div id="plans"></div>
+    <nav><input id="find" type="search" placeholder="Find a business or city" aria-label="Find a business or city"><button id="out" type="button">Sign out</button></nav>
+    <p id="mac"></p>
+    <p id="said" role="status"></p>
+    <div id="services"></div>
+    <div id="list"></div>
+  </div>
+</main>
+<script type="module" src="/clients.js"></script>
+</body>
+</html>

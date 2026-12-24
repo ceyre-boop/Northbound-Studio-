@@ -72,6 +72,31 @@
       ]
     },
     {
+      "source": "/clients(.html)?",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'none'; script-src 'self' https://www.gstatic.com https://apis.google.com; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src 'self' https://northbound-c659f.firebaseapp.com; img-src 'self' data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+        }
+      ]
+    },
+    {
       "source": "/connect/(.*)",
       "headers": [
         {
@@ -109,6 +134,10 @@
     {
       "source": "/get",
       "destination": "/get.html"
+    },
+    {
+      "source": "/clients",
+      "destination": "/clients.html"
     },
     {
       "source": "/desk",

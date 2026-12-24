@@ -229,11 +229,11 @@ describe('signing in to the app', () => {
 });
 
 describe('downloading', () => {
-  const ready = () => { release = { tag_name: 'v1.0.0', assets: [{ id: 6, name: 'notes.txt' }, { id: 7, name: 'Northbound-1.0.0.zip' }] }; };
+  const ready = () => { release = { tag_name: 'v1.0.0', assets: [{ id: 6, name: 'notes.txt' }, { id: 8, name: 'Northbound.zip' }, { id: 7, name: 'Northbound.dmg' }] }; };
   const get = (o: Obj = {}) => call({ action: 'download', token: token(), ...o });
   test('an active plan gets GitHub’s short-lived link, also right after claiming', async () => {
     ready(); await claimIt();
-    const want = { url: assetTo, version: '1.0.0', name: 'Northbound-1.0.0.zip' };
+    const want = { url: assetTo, version: '1.0.0', name: 'Northbound.dmg' };
     expect((await get()).body).toEqual(want);
     searchSeesUid = false; customers[0].email = 'billing@example.com';
     expect((await get({ key: KEY })).body).toEqual(want);

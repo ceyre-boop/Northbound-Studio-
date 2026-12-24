@@ -140,7 +140,7 @@ $('f-link').addEventListener('submit', (ev) => { ev.preventDefault(); void step(
 }); });
 $('download').addEventListener('click', () => step(async () => {
   const file = await api('download', paid ? { paid } : justClaimed ? { key: justClaimed } : {});
-  say(`Your download has started (${file.name}).`);
+  say(`Your download has started. When it’s done, open ${file.name}.`);
   location.assign(file.url);
 }));
 for (const b of document.querySelectorAll('.out')) b.addEventListener('click', () => step(async () => { await signOut(auth); await route(); }));

@@ -135,7 +135,7 @@ export async function planFor(account: Account, o: { key?: string; customer?: Cu
 
 export const APP_REPO = 'ceyre-boop/northbound-app';
 
-/** A short-lived link to the newest finished release's zip, or null when there isn't one yet. Drafts and
+/** A short-lived link to the newest finished release's Mac download (the .dmg; older releases have a .zip), or null when there isn't one yet. Drafts and
     pre-releases don't count (GitHub's "latest" skips them): an app Apple hasn't approved is published as a
     pre-release, so it can't reach a customer. */
 export async function appDownload(token: string): Promise<{ url: string; version: string; name: string } | null> {
@@ -144,7 +144,7 @@ export async function appDownload(token: string): Promise<{ url: string; version
   if (rel.status === 404) return null;
   if (!rel.ok) throw new Error(`GitHub releases answered ${rel.status}`);
   const r = (await rel.json()) as { tag_name?: string; assets?: { id: number; name: string }[] };
-  const asset = r.assets?.find((a) => a.name.endsWith('.zip'));
+  const asset = r.assets?.find((a) => a.name.endsWith('.dmg')) ?? r.assets?.find((a) => a.name.endsWith('.zip'));
   if (!asset) return null;
   const file = await fetch(`https://api.github.com/repos/${APP_REPO}/releases/assets/${Number(asset.id)}`, { headers: { ...headers, Accept: 'application/octet-stream' }, redirect: 'manual', signal: AbortSignal.timeout(8000) });
   const url = file.headers.get('location') ?? '';

@@ -2,7 +2,7 @@
  * A pretend Google signs with a certificate made for this run; the database is pretend too. */
 import { afterAll, beforeAll, beforeEach, expect, spyOn, test } from 'bun:test';
 import { execFileSync } from 'node:child_process';
-import { createSign } from 'node:crypto';
+import { createHmac, createSign } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -68,6 +68,17 @@ test('only the four buttons can be asked for; there is no kill', async () => {
   for (const tap of ['yes', 'unyes', 'down', 'back']) expect((await post({ token: token(), action: 'tap', key: 'a@b.co', tap })).status).toBe(200);
   expect(asked[0]).toEqual({ k: 'k-test', op: 'tap', arg: { key: 'a@b.co', action: 'yes' } }); asked = [];
   for (const b of [{ action: 'tap', key: 'a', tap: 'kill' }, { action: 'tap', key: '', tap: 'yes' }, { action: 'tap', key: 'x'.repeat(201), tap: 'yes' }, { action: 'result', id: '1' }, { action: 'push' }, {}]) expect((await post({ token: token(), ...b })).status).toBe(400);
+  expect(asked).toEqual([]);
+});
+test('the samples tab: only the owner gets the cookie, and signing out takes it away', async () => {
+  const key = process.env.NB_SAMPLES_KEY = 's'.repeat(40);
+  const r = await post({ token: token(), action: 'samples' }), c = r.headers.get('set-cookie')!, [, end, sig] = /^nb_samples=(\d{13})\.([\w-]{43}); /.exec(c)!;
+  expect(r.status).toBe(200); expect(sig).toBe(createHmac('sha256', key).update(`samples.${end}`).digest('base64url'));
+  expect(Number(end) - Date.now()).toBeLessThanOrEqual(12 * 3600_000);
+  for (const w of ['HttpOnly', 'Secure', 'SameSite=Strict', 'Path=/samples']) expect(c).toContain(w);
+  for (const t of [token({ email: 'pat@example.com' }), token({ firebase: { sign_in_provider: 'password' } }), undefined]) { const n = await post({ token: t, action: 'samples' }); expect(n.status).toBeGreaterThan(400); expect(n.headers.get('set-cookie')).toBeNull(); }
+  expect((await post({ action: 'leave' })).headers.get('set-cookie')).toContain('nb_samples=; Path=/samples; Max-Age=0');
+  delete process.env.NB_SAMPLES_KEY; const off = await post({ token: token(), action: 'samples' }); expect(off.status).toBe(503); expect(off.headers.get('set-cookie')).toBeNull();
   expect(asked).toEqual([]);
 });
 test('a database problem gives one plain sentence and no key', async () => {

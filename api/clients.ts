@@ -3,22 +3,27 @@
  *   POST {"token":"<Firebase ID token>","action":"list"}                               200 {clients, services, changed_at, seen_at}
  *   POST {"token":…,"action":"tap","key":"<business>","tap":"yes|unyes|down|back"}      200 {"id":7}   (the Mac does it)
  *   POST {"token":…,"action":"result","id":7}                                          200 {"done":true,"ok":true}
+ *   POST {"token":…,"action":"samples"}                200 {"ok":true} + a 12-hour cookie that opens /samples
+ *   POST {"action":"leave"}                            200 {"ok":true}, that cookie removed (sign out)
  *
- * The answers hold clients' details: never cached, and logs carry none of it. Env: NB_OWNER_EMAILS, NB_TRACKER_KEY.
+ * The answers hold clients' details: never cached, and logs carry none of it. Env: NB_OWNER_EMAILS, NB_TRACKER_KEY, NB_SAMPLES_KEY.
  */
 import { AccountError } from '../lib/account.js';
 import { clientIp, overLimit } from '../lib/guard.js';
-import { tracker, verifyOwner } from '../lib/owner.js';
+import { NO_SAMPLES, samplesCookie, tracker, verifyOwner } from '../lib/owner.js';
 
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
+const withCookie = (cookie: string) => { const r = json({ ok: true }); r.headers.set('set-cookie', cookie); return r; };
 const TAPS = ['yes', 'unyes', 'down', 'back'];
 
 export async function POST(request: Request): Promise<Response> {
   if (overLimit('clients:ip', clientIp(request), 300, 600_000)) return json({ error: 'Too many tries. Please wait a few minutes.' }, 429);
   let b: Record<string, unknown>;
   try { b = await request.json(); } catch { return json({ error: 'Send JSON.' }, 400); }
+  if (b?.action === 'leave') return withCookie(NO_SAMPLES);
   try {
     await verifyOwner(b?.token);
+    if (b.action === 'samples') return process.env.NB_SAMPLES_KEY ? withCookie(samplesCookie()) : json({ error: 'The samples aren’t set up here yet.' }, 503);
     if (!process.env.NB_TRACKER_KEY) return json({ error: 'The tracker isn’t set up here yet.' }, 503);
     if (b.action === 'list') return json(await tracker('read'));
     if (b.action === 'tap' && typeof b.key === 'string' && b.key && b.key.length <= 200 && TAPS.includes(String(b.tap))) return json(await tracker('tap', { key: b.key, action: b.tap }));

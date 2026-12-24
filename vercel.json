@@ -140,6 +140,14 @@
       "destination": "/clients.html"
     },
     {
+      "source": "/samples",
+      "destination": "https://nb-samples.vercel.app/"
+    },
+    {
+      "source": "/samples/:path*",
+      "destination": "https://nb-samples.vercel.app/:path*"
+    },
+    {
       "source": "/desk",
       "destination": "/desk.html"
     },

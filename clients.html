@@ -38,6 +38,11 @@
   :focus-visible { outline:3px solid var(--talk); outline-offset:2px; }
   #said { min-height:1.5em; margin:8px 0 0; color:var(--mut); } #said.bad { color:var(--gone); }
   @media (max-width:680px) { .row { grid-template-columns:104px 1fr; } .row img { width:104px; height:78px; } .acts { grid-column:1/-1; justify-content:flex-start; } main { padding-top:24px; } }
+  #tabs { margin:0 0 26px; gap:24px; border-bottom:1px solid var(--line); }
+  #tabs button { border:0; border-radius:0; padding:8px 0; color:var(--mut); margin-bottom:-1px; border-bottom:2px solid transparent; }
+  #tabs button[aria-selected=true] { color:var(--fg); border-bottom-color:var(--fg); font-weight:600; }
+  body.samples main { max-width:none; padding:16px 0 0; } body.samples #tabs { margin:0; padding:0 20px; }
+  #samples { display:block; width:100%; height:calc(100dvh - 62px); border:0; background:#fff; } #samplesaid { margin:20px; }
   [hidden] { display:none !important; }
 </style>
 </head>
@@ -49,6 +54,8 @@
     <button id="google" type="button" hidden>Sign in with Google</button>
   </section>
   <div id="inside" hidden>
+    <nav id="tabs" role="tablist" aria-label="Pages"><button id="t-clients" type="button" role="tab" aria-selected="true" aria-controls="p-clients">Clients</button><button id="t-samples" type="button" role="tab" aria-selected="false" aria-controls="p-samples">Sample sites</button></nav>
+    <div id="p-clients" role="tabpanel" aria-labelledby="t-clients">
     <h1>Client tracker</h1>
     <p id="lead"></p>
     <div id="plans"></div>
@@ -57,6 +64,8 @@
     <p id="said" role="status"></p>
     <div id="services"></div>
     <div id="list"></div>
+    </div>
+    <div id="p-samples" role="tabpanel" aria-labelledby="t-samples" hidden><p id="samplesaid" role="status"></p><iframe id="samples" title="Sample sites" hidden></iframe></div>
   </div>
 </main>
 <script type="module" src="/clients.js"></script>

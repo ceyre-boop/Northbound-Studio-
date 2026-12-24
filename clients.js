@@ -111,10 +111,24 @@ async function tap(r, action) {
   await load(true).catch(() => { if (view) draw(); });
 }
 
-function door(text) { $('inside').hidden = true; $('door').hidden = false; $('google').hidden = false; $('doorsaid').textContent = text; document.title = 'Private page'; }
+/* Second tab: the sample sites, a private project shown at /samples. The server gives a 12-hour cookie first; #samples in
+   the address keeps the tab open after a reload. */
+async function tab(name) {
+  const s = name === 'samples', f = $('samples');
+  $('p-clients').hidden = s; $('p-samples').hidden = !s; document.body.classList.toggle('samples', s);
+  $('t-clients').setAttribute('aria-selected', String(!s)); $('t-samples').setAttribute('aria-selected', String(s));
+  history.replaceState(null, '', s ? '#samples' : location.pathname);
+  if (!s) return;
+  if (f.hidden) $('samplesaid').textContent = 'Opening.';
+  try { await api({ action: 'samples' }); if (f.hidden) { f.src = '/samples'; f.hidden = false; } $('samplesaid').textContent = ''; $('samplesaid').hidden = true; }
+  catch (e) { $('samplesaid').hidden = false; $('samplesaid').textContent = e.shown ? e.message : 'Can\'t open the samples. Check your internet and try again.'; }
+}
+$('t-clients').onclick = () => tab('clients'); $('t-samples').onclick = () => tab('samples');
+
+function door(text) { document.body.classList.remove('samples'); $('inside').hidden = true; $('door').hidden = false; $('google').hidden = false; $('doorsaid').textContent = text; document.title = 'Private page'; }
 async function enter() {
   if (!auth.currentUser) return door('Sign in to open it.');
-  try { await load(true); $('door').hidden = true; $('inside').hidden = false; document.title = 'Client tracker'; }
+  try { await load(true); $('door').hidden = true; $('inside').hidden = false; document.title = 'Client tracker'; if (location.hash === '#samples') void tab('samples'); }
   catch (e) { door(e.shown ? (e.code === 'private' ? 'This page is private. Sign in with the Google account that owns it.' : e.message) : 'Can\'t load it. Check your internet and reload the page.'); }
 }
 $('google').onclick = async () => {
@@ -122,7 +136,7 @@ $('google').onclick = async () => {
   try { await signInWithPopup(auth, p); $('doorsaid').textContent = 'Opening.'; await enter(); }
   catch (e) { if (!['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(e?.code)) $('doorsaid').textContent = e?.code === 'auth/popup-blocked' ? 'Your browser blocked the Google window. Allow pop-ups for this page and try again.' : 'Google sign-in did not work. Try again.'; }
 };
-$('out').onclick = async () => { await signOut(auth); view = svc = null; $('list').replaceChildren(); $('services').replaceChildren(); $('plans').replaceChildren(); door('Signed out.'); };
+$('out').onclick = async () => { await api({ action: 'leave' }).catch(() => {}); await signOut(auth); $('samples').removeAttribute('src'); $('samples').hidden = true; view = svc = null; $('list').replaceChildren(); $('services').replaceChildren(); $('plans').replaceChildren(); door('Signed out.'); };
 $('find').oninput = () => view && draw();
 /* Fresh again when he comes back to the tab, and every 5 minutes while he looks (never in the middle of a tap). */
 const again = () => { if (!busy && view && !document.hidden && !$('inside').hidden && !document.querySelector('.sure')) load().catch(() => {}); };

@@ -6,7 +6,9 @@
  * project, not expired. On top of that the email must be confirmed, so nobody can use an address that isn't theirs.
  *
  * The link between account and plan is one word on the Stripe customer: metadata nb_uid = the Firebase user id. One
- * key belongs to one account. To free a key claimed by the wrong account, clear nb_uid on the customer in Stripe.
+ * key belongs to one account. If the wrong person claimed a key, clearing nb_uid is not enough: a Mac that already
+ * has the key keeps checking with the key alone. In Stripe, also change nb_license, to the same new key on the
+ * customer AND its subscription, and send the customer that new key.
  */
 import { X509Certificate, verify, type KeyObject } from 'node:crypto';
 import { decide, findCustomer, noteDevice, stripe, subscriptionsFor, type Customer, type Payload } from './license.js';

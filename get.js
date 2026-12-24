@@ -107,7 +107,8 @@ $('f-email').addEventListener('submit', (ev) => { ev.preventDefault(); void step
 $('forgot').addEventListener('click', () => step(async () => {
   const email = $('email').value.trim();
   if (!email) { $('email').focus(); throw { code: 'auth/missing-email' }; }
-  await sendPasswordResetEmail(auth, email, { url: `${location.origin}/get` });
+  // Never say whether an address has an account: the answer below is the same either way.
+  try { await sendPasswordResetEmail(auth, email, { url: `${location.origin}/get` }); } catch (e) { if (e?.code !== 'auth/user-not-found') throw e; }
   say('If that email has an account, a link to choose a new password is on its way.');
 }));
 $('resend').addEventListener('click', () => step(async () => { await confirmMail(); say('Sent. It can take a minute, and it may land in spam.'); }));

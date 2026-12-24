@@ -12,18 +12,34 @@ const auth = getAuth(initializeApp({
   projectId: 'northbound-c659f', appId: '1:612391836995:web:8afbeee0b4bf6af5cc63f6',
 }));
 const $ = (id) => document.getElementById(id);
-const VIEWS = ['signin', 'confirm', 'link', 'ready'];
-const STEP = { signin: 0, confirm: 0, link: 1, ready: 2 };
+const VIEWS = ['signin', 'link', 'ready'];
+const STEP = { signin: 0, link: 1, ready: 2 };
 const HEAD = {
   signin: ['Get the Northbound app', 'Three short steps. You’ll need the license key from your Northbound email.'],
-  confirm: ['Check your email', 'Type the code we sent you, then we carry on.'],
   link: ['Add your key', 'This ties your plan to your account. You only do it once.'],
   ready: ['You’re all set', 'Download the app and sign in.'],
 };
 let justClaimed = ''; // this visit's key, in memory only: Stripe's search takes a moment to see a new link
 let linked = false;
-let proof = ''; // the server's word that the typed code was right; only the claim needs it
 let busy = false;
+
+/* Straight from paying: Stripe sends them here with ?paid=<session>, and that adds the plan with no key to type. Kept for
+   this tab only (a reload adds it again, which changes nothing), and out of the address bar. */
+let paid = new URLSearchParams(location.search).get('paid') || sessionStorage.getItem('nb-paid') || '';
+if (paid) { sessionStorage.setItem('nb-paid', paid); history.replaceState(null, '', location.pathname); }
+if (paid) HEAD.signin = ['Thank you. Let’s get you set up', 'Your payment went through. Sign in, and your plan is added for you.'];
+async function claimPaid() {
+  for (let tries = 0; ; tries++) {
+    try {
+      await api('claim', { paid });
+      linked = true; say(''); return;
+    } catch (e) {
+      if (e.api === 'not_yet' && tries < 6) { say('Setting up your plan…'); await new Promise((r) => setTimeout(r, 2500)); continue; }
+      if (['unknown_payment', 'key_taken'].includes(e.api)) { paid = ''; sessionStorage.removeItem('nb-paid'); } // the license key still works
+      throw e;
+    }
+  }
+}
 
 function say(text, bad = false) { $('msg').textContent = text; $('msg').classList.toggle('bad', bad); $('msg').hidden = !text; }
 function show(view) {
@@ -58,17 +74,7 @@ async function step(fn) {
   const buttons = [...document.querySelectorAll('button')];
   for (const b of buttons) b.disabled = true;
   try { await fn(); } catch (e) { if (!QUIET.includes(e?.code)) say(words(e), true); }
-  finally { busy = false; for (const b of buttons) b.disabled = false; cool(); }
-}
-
-/* "Send it again" rests for 45 seconds after a code goes out, and says so. */
-let coolUntil = 0, cooling = 0;
-function cool() {
-  clearTimeout(cooling);
-  const left = Math.ceil((coolUntil - Date.now()) / 1000);
-  if (left > 0) $('resend').disabled = true; else if (!busy) $('resend').disabled = false;
-  $('resend').textContent = left > 0 ? `Send it again (${left})` : 'Send it again';
-  if (left > 0) cooling = setTimeout(cool, 1000);
+  finally { busy = false; for (const b of buttons) b.disabled = false; }
 }
 
 async function api(action, extra = {}) {
@@ -88,25 +94,23 @@ function showLink() {
   $('link-user').value = auth.currentUser.email ?? '';
   show('link');
 }
-/** Where this person is: not confirmed, no plan yet, no password yet, or ready. */
+/** Where this person is: no plan yet, no password yet, or ready. Nobody is asked to confirm their email: that mail
+    landed in spam and locked people out, and it protected nothing (the key does; see lib/account.ts). */
 async function route() {
   const u = auth.currentUser;
-  if (!u) { linked = false; justClaimed = ''; proof = ''; coolUntil = 0; show('signin'); return; }
+  if (!u) { linked = false; justClaimed = ''; show('signin'); return; }
+  if (paid && !linked) try { await claimPaid(); } catch (e) { showLink(); throw e; }
   if (!linked) {
     try { await api('signin'); linked = true; } catch (e) { if (e.api !== 'no_plan') { showLink(); throw e; } }
   }
-  if (!linked && !u.emailVerified && !proof) { show('confirm'); if (!coolUntil) await sendCode(); return; }
   if (linked && hasPassword()) show('ready'); else showLink();
 }
-async function sendCode() { await api('sendcode'); coolUntil = Date.now() + 45_000; }
 
-async function google() {
+$('google').addEventListener('click', () => step(async () => {
   const p = new GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
   await signInWithPopup(auth, p);
   await route();
-}
-
-for (const id of ['google', 'google2']) $(id).addEventListener('click', () => step(google));
+}));
 $('f-email').addEventListener('submit', (ev) => { ev.preventDefault(); void step(async () => {
   const email = $('email').value.trim(), pw = $('pw').value;
   // One form for both: a new email makes an account, a known one signs in.
@@ -122,27 +126,20 @@ $('forgot').addEventListener('click', () => step(async () => {
   try { await sendPasswordResetEmail(auth, email, { url: `${location.origin}/get` }); } catch (e) { if (e?.code !== 'auth/user-not-found') throw e; }
   say('If that email has an account, a link to choose a new password is on its way.');
 }));
-$('resend').addEventListener('click', () => step(async () => { await sendCode(); $('code').focus(); say('Sent. It can take a minute, and it may land in spam.'); }));
-$('f-code').addEventListener('submit', (ev) => { ev.preventDefault(); void step(async () => {
-  proof = (await api('confirm', { code: $('code').value })).proof;
-  $('code').value = '';
-  await route();
-}); });
 $('f-link').addEventListener('submit', (ev) => { ev.preventDefault(); void step(async () => {
   if (!linked) {
     const key = $('key').value;
-    await api('claim', { key, ...(proof ? { proof } : {}) });
+    await api('claim', { key });
     linked = true; justClaimed = key; $('key').value = '';
   }
   if (!hasPassword()) {
-    // Not linkWithCredential: Firebase then marks a Google account's email as unconfirmed again (seen 2026-12-24).
     await updatePassword(auth.currentUser, $('newpw').value);
     $('newpw').value = '';
   }
   await route();
 }); });
 $('download').addEventListener('click', () => step(async () => {
-  const file = await api('download', justClaimed ? { key: justClaimed } : {});
+  const file = await api('download', paid ? { paid } : justClaimed ? { key: justClaimed } : {});
   say(`Your download has started (${file.name}).`);
   location.assign(file.url);
 }));

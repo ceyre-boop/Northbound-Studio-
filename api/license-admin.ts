@@ -60,10 +60,10 @@ const actions: Record<string, (b: Body) => Promise<Response>> = {
       'line_items[0][price]': price.id, 'line_items[0][quantity]': '1',
       ...Object.fromEntries(Object.entries(tags).flatMap(([k, v]) => [[`metadata[${k}]`, v], [`subscription_data[metadata][${k}]`, v]])),
       'restrictions[completed_sessions][limit]': '1',
-      'after_completion[type]': 'hosted_confirmation',
-      'after_completion[hosted_confirmation][custom_message]': process.env.NB_APP_DOWNLOAD_URL
-        ? 'Thank you! Your Northbound license key is on its way to your email, with the steps to get the app.'
-        : 'Thank you! Your Northbound license key is on its way to your email. Open the Northbound app and paste it in.',
+      // With the download open, paying leads straight to /get, which adds the plan itself: no waiting for an email.
+      ...(process.env.NB_APP_DOWNLOAD_URL
+        ? { 'after_completion[type]': 'redirect', 'after_completion[redirect][url]': `${process.env.NB_APP_DOWNLOAD_URL}?paid={CHECKOUT_SESSION_ID}` }
+        : { 'after_completion[type]': 'hosted_confirmation', 'after_completion[hosted_confirmation][custom_message]': 'Thank you! Your Northbound license key is on its way to your email. Open the Northbound app and paste it in.' }),
     });
     console.log('[license-admin] payment link made', { business, apps: appsText, monthly });
     return json({ url: link.url, payment_link: link.id, livemode: !!link.livemode, business, apps, monthly });

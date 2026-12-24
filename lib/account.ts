@@ -3,8 +3,8 @@
  * Customers sign in to Firebase (project northbound-c659f) with Google or an email and password. The password goes
  * from their page or app straight to Google: this server never sees one. What arrives here is Firebase's ID token,
  * and verifyIdToken checks it the way Google documents: RS256, signed by one of Google's current keys, for our
- * project, not expired. It also says whether the email is confirmed; api/app.ts won't tie a key to
- * an account whose email isn't (by Google, or by our own code: lib/confirm.ts).
+ * project, not expired. The email is NOT proof of anything (nobody confirms it): a plan
+ * opens only through its secret key and the nb_uid the claim writes. Never give an account something for its email alone.
  *
  * The link between account and plan is one word on the Stripe customer: metadata nb_uid = the Firebase user id. One
  * key belongs to one account. If the wrong person claimed a key, clearing nb_uid is not enough: a Mac that already
@@ -12,7 +12,7 @@
  * customer AND its subscription, and send the customer that new key.
  */
 import { X509Certificate, verify, type KeyObject } from 'node:crypto';
-import { decide, findCustomer, noteDevice, stripe, subscriptionsFor, type Customer, type Payload } from './license.js';
+import { decide, findCustomer, noteDevice, stripe, StripeError, subscriptionsFor, type Customer, type Payload } from './license.js';
 
 export const FIREBASE_PROJECT = 'northbound-c659f';
 export const CERTS_URL = 'https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com';
@@ -21,7 +21,6 @@ const SKEW_S = 60;
 const UID_RE = /^[A-Za-z0-9_-]{6,128}$/; // goes into a Stripe search, so nothing that could end the quote
 
 export type Account = { uid: string; email: string };
-export type SignedIn = Account & { confirmed: boolean };
 /** `code` is for the page and the app; `message` is for the customer to read. */
 export class AccountError extends Error { constructor(public code: string, message: string, public status: number) { super(message); } }
 
@@ -52,7 +51,7 @@ const part = (s: string): Record<string, unknown> => {
 };
 
 /** The account behind a Firebase ID token, or an AccountError. */
-export async function verifyIdToken(token: unknown, now = Date.now()): Promise<SignedIn> {
+export async function verifyIdToken(token: unknown, now = Date.now()): Promise<Account> {
   if (typeof token !== 'string' || token.length > 8000) throw BAD_TOKEN();
   const bits = token.split('.');
   if (bits.length !== 3) throw BAD_TOKEN();
@@ -66,7 +65,7 @@ export async function verifyIdToken(token: unknown, now = Date.now()): Promise<S
   if (p.aud !== FIREBASE_PROJECT || p.iss !== ISSUER || typeof p.exp !== 'number' || p.exp <= s || !past(p.iat) || !past(p.auth_time)) throw BAD_TOKEN();
   if (typeof p.sub !== 'string' || !UID_RE.test(p.sub)) throw BAD_TOKEN();
   if (typeof p.email !== 'string' || !p.email) throw BAD_TOKEN();
-  return { uid: p.sub, email: p.email, confirmed: p.email_verified === true };
+  return { uid: p.sub, email: p.email };
 }
 
 /* ---- the plan behind an account ---------------------------------------------------------------------------------- */
@@ -83,9 +82,23 @@ export async function planOf(customer: Customer, now = Date.now()): Promise<Payl
   return decide({ key, customer, subs, unpaidSince, now });
 }
 
-/** Tie a key to an account. The same account can do it again; anyone else is refused. */
-export async function claim(account: Account, key: string): Promise<Customer> {
-  const found = await findCustomer(key);
+/** Who made this payment, for someone who just came back from paying (their address bar carries the Stripe session, long
+    and random, known only to them). So a purchase email in spam locks nobody out, and Stripe's slow search isn't needed. */
+export async function paidCustomer(session: unknown, now = Date.now()): Promise<Customer> {
+  const id = String(session ?? '');
+  const lost = new AccountError('unknown_payment', 'We couldn’t match that payment. Use the license key from your email, or write to hello@northbound-dev.com.', 404);
+  if (!/^cs_(live|test)_[A-Za-z0-9]{10,250}$/.test(id)) throw lost;
+  const s = await stripe(`checkout/sessions/${id}`).catch((e) => { throw e instanceof StripeError && e.status === 404 ? lost : e; });
+  if (s.metadata?.nb_kind !== 'automations' || s.status !== 'complete' || s.payment_status === 'unpaid' || !(s.created * 1000 > now - 7 * 86_400_000)) throw lost;
+  const payer = typeof s.customer === 'string' ? s.customer : s.customer?.id;
+  const customer = payer ? await fresh(payer) : null;
+  if (!customer?.metadata?.nb_license) throw new AccountError('not_yet', 'Your payment went through. Your plan is being set up: try again in a minute.', 409); // the webhook makes it
+  return customer;
+}
+
+/** Tie a key to an account. The same account can do it again; anyone else is refused. `holder`: when we already know whose key it is. */
+export async function claim(account: Account, key: string, holder?: Customer): Promise<Customer> {
+  const found = holder ?? await findCustomer(key);
   if (!found) throw NO_KEY();
   const c = await fresh(found.id); // the search index runs behind; the customer itself never does
   if (c.deleted || c.metadata?.nb_license !== key) throw NO_KEY();
@@ -98,10 +111,11 @@ export async function claim(account: Account, key: string): Promise<Customer> {
 }
 
 /** The account's customer and plan; the best one when it holds several. `key` (just claimed) skips the search delay. */
-export async function planFor(account: Account, o: { key?: string; device?: string; now?: number } = {}): Promise<{ customer: Customer; payload: Payload } | null> {
+export async function planFor(account: Account, o: { key?: string; customer?: Customer; device?: string; now?: number } = {}): Promise<{ customer: Customer; payload: Payload } | null> {
   const mine = (c: Customer | null) => !!c && !c.deleted && c.metadata?.nb_uid === account.uid && !!c.metadata.nb_license;
   let list: Customer[] = [];
-  if (o.key) {
+  if (o.customer) list = [o.customer];
+  else if (o.key) {
     const c = await findCustomer(o.key);
     if (c) list = [await fresh(c.id)];
   } else {

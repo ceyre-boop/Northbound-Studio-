@@ -257,6 +257,13 @@ describe('api/license-admin', () => {
     const list = await (await admin({ action: 'list' })).json();
     expect(list.licenses).toEqual([expect.objectContaining({ key, business: 'Rivers Edge Landscaping', status: 'active' })]);
   });
+  test('with the download open, paying leads to /get with the payment on it; until then, to the email', async () => {
+    await admin({ action: 'sell', business: 'X', apps: 'all', monthly: 100 });
+    expect(JSON.stringify(links.at(-1))).toContain('on its way to your email');
+    process.env.NB_APP_DOWNLOAD_URL = 'https://northbound-dev.com/get';
+    try { await admin({ action: 'sell', business: 'X', apps: 'all', monthly: 100 }); } finally { delete process.env.NB_APP_DOWNLOAD_URL; }
+    expect(JSON.stringify(links.at(-1))).toContain('https://northbound-dev.com/get?paid={CHECKOUT_SESSION_ID}');
+  });
   test('bad input is refused before Stripe is asked', async () => {
     expect((await admin({ action: 'sell', business: 'X', apps: 'everything', monthly: 100 })).status).toBe(400);
     expect((await admin({ action: 'sell', business: 'X', apps: 'all', monthly: 99.5 })).status).toBe(400);

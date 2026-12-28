@@ -37,6 +37,7 @@
   button:hover { border-color:var(--fg); } button:disabled { opacity:.5; cursor:default; }
   button.go { border-color:var(--yes); color:var(--yes); } button.kill { border-color:var(--gone); color:var(--gone); } button.sure { border-color:var(--gone); background:var(--gone); color:var(--bg); }
   :focus-visible { outline:3px solid var(--talk); outline-offset:2px; }
+  .mail pre { white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; margin:8px 0 12px; padding:14px 16px; border:1px solid var(--line); border-radius:8px; max-width:68ch; } .mail details small { font-size:14px; }
   #said { min-height:1.5em; margin:8px 0 0; color:var(--mut); } #said.bad { color:var(--gone); }
   @media (max-width:680px) { .row { grid-template-columns:104px 1fr; } .row img { width:104px; height:78px; } .acts { grid-column:1/-1; justify-content:flex-start; } main { padding-top:24px; } }
   #tabs { margin:0 0 26px; gap:24px; border-bottom:1px solid var(--line); }
@@ -63,6 +64,7 @@
     <nav><input id="find" type="search" placeholder="Find a business or city" aria-label="Find a business or city"><button id="out" type="button">Sign out</button></nav>
     <p id="mac"></p>
     <p id="said" role="status"></p>
+    <div id="mails"></div>
     <div id="services"></div>
     <div id="list"></div>
     </div>

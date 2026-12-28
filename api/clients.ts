@@ -2,6 +2,8 @@
  *
  *   POST {"token":"<Firebase ID token>","action":"list"}                               200 {clients, services, changed_at, seen_at}
  *   POST {"token":…,"action":"tap","key":"<business>","tap":"yes|unyes|down|back|sent|unsent"}      200 {"id":7}   (the Mac does it)
+ *   POST {"token":…,"action":"tap","key":"<business>","tap":"send:<16 hex>"}             200 {"id":8}   his Send on a first email: the
+ *        16 characters are the fingerprint of the email the page showed him, and the Mac refuses to send anything else
  *   POST {"token":…,"action":"result","id":7}                                          200 {"done":true,"ok":true}
  *   POST {"token":…,"action":"samples"}                200 {"ok":true} + a 12-hour cookie that opens /samples
  *   POST {"action":"leave"}                            200 {"ok":true}, that cookie removed (sign out)
@@ -14,7 +16,7 @@ import { NO_SAMPLES, samplesCookie, tracker, verifyOwner } from '../lib/owner.js
 
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
 const withCookie = (cookie: string) => { const r = json({ ok: true }); r.headers.set('set-cookie', cookie); return r; };
-const TAPS = ['yes', 'unyes', 'down', 'back', 'sent', 'unsent'];
+const TAPS = ['yes', 'unyes', 'down', 'back', 'sent', 'unsent'], SEND = /^send:[0-9a-f]{16}$/;
 
 export async function POST(request: Request): Promise<Response> {
   if (overLimit('clients:ip', clientIp(request), 300, 600_000)) return json({ error: 'Too many tries. Please wait a few minutes.' }, 429);
@@ -26,7 +28,7 @@ export async function POST(request: Request): Promise<Response> {
     if (b.action === 'samples') return process.env.NB_SAMPLES_KEY ? withCookie(samplesCookie()) : json({ error: 'The samples aren’t set up here yet.' }, 503);
     if (!process.env.NB_TRACKER_KEY) return json({ error: 'The tracker isn’t set up here yet.' }, 503);
     if (b.action === 'list') return json(await tracker('read'));
-    if (b.action === 'tap' && typeof b.key === 'string' && b.key && b.key.length <= 200 && TAPS.includes(String(b.tap))) return json(await tracker('tap', { key: b.key, action: b.tap }));
+    if (b.action === 'tap' && typeof b.key === 'string' && b.key && b.key.length <= 200 && typeof b.tap === 'string' && (TAPS.includes(b.tap) || SEND.test(b.tap))) return json(await tracker('tap', { key: b.key, action: b.tap }));
     if (b.action === 'result' && Number.isSafeInteger(b.id)) return json(await tracker('result', { id: b.id }));
     return json({ error: 'Unknown action.' }, 400);
   } catch (e) {

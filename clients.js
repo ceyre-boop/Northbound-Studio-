@@ -41,6 +41,7 @@ function rowOf(r) {
     if (r.sent.note) mid.append(el('small', r.sent.warn ? 'warn' : '', r.sent.note));
   }
   for (const c of r.can) {
+    if (c === 'send') continue; // the Send button is with the email itself, under First emails
     const kill = c === 'down' && r.old, label = kill ? 'Kill it' : LABEL[c], b = el('button', c === 'yes' ? 'go' : kill ? 'kill' : '', label);
     if (c === 'down') twice(b, 'Sure? Tap again', () => tap(r, c)); else b.onclick = () => tap(r, c);
     b.setAttribute('aria-label', `${label}: ${r.name}`);
@@ -50,10 +51,47 @@ function rowOf(r) {
   d.append(img, mid, acts);
   return d;
 }
+/* First emails (the owner, 2026-12-28): each one as it would go out right now, put together on the Mac from the newest
+   script. Send is there once nothing is missing, and it sends what is shown here: the press carries the email's
+   fingerprint, and the Mac refuses an email that changed since. */
+function mailOf(r) {
+  const m = r.mail, d = el('div', 'row mail'), img = el('img'), mid = el('div'), acts = el('div', 'acts');
+  const on = m.at ? new Date(m.at).toLocaleDateString([], { month: 'long', day: 'numeric' }) : '';
+  img.src = r.logo; img.alt = `Rough draft logo for ${r.name}`; img.loading = 'lazy';
+  mid.append(el('strong', '', r.name), el('p', '', [r.city, m.state === 'sent' ? `Sent ${on}` : m.state === 'ready' ? 'Ready to send' : m.text ? 'Written, not ready to send' : 'No email yet'].filter(Boolean).join('. ') + '.'));
+  for (const w of m.why) mid.append(el('small', 'warn', w));
+  if (m.text) {
+    const box = el('details'), pre = el('pre');
+    pre.textContent = m.text;
+    box.append(el('summary', '', m.state === 'sent' ? 'Read what went out' : 'Read the email'), el('small', '', `To: ${m.to || 'no address yet'}`), el('small', '', `From: ${m.from}`), el('small', '', `Subject: ${m.subject}`), pre);
+    if (m.state !== 'sent' && m.draft) mid.append(el('small', 'warn', 'Claude wrote this one from their own website. Read it before you send it.'));
+    if (m.state !== 'sent' && m.note) mid.append(el('small', '', m.note));
+    /* Send sits under the words, so it can only be pressed with the email open in front of him. */
+    if (m.state === 'ready' && r.can.includes('send')) {
+      const b = el('button', 'go', 'Send this email');
+      b.setAttribute('aria-label', `Send this first email to ${r.name}`); b.disabled = busy || !awake;
+      twice(b, `Send to ${m.to}? Tap again`, () => tap(r, `send:${m.print}`)); box.append(b);
+    }
+    mid.append(box);
+  }
+  d.append(img, mid, acts);
+  return d;
+}
+function drawMails(q) {
+  const all = view.rows.filter((r) => r.mail), rows = all.filter((r) => !q || `${r.name} ${r.city}`.toLowerCase().includes(q));
+  if (!all.length) return $('mails').replaceChildren();
+  const of = (list, f) => list.filter((r) => f(r.mail)), ready = of(rows, (m) => m.state === 'ready'), sent = of(rows, (m) => m.state === 'sent'), written = of(rows, (m) => m.state === 'blocked' && m.text), bare = of(rows, (m) => m.state === 'blocked' && !m.text);
+  const n = (f) => of(all, f).length, sec = el('section', 'mails'), h = el('h2', '', 'First emails '), parts = [];
+  h.append(el('span', '', String(all.length)));
+  parts.push(`${n((m) => m.state === 'ready')} ready to send`, `${n((m) => m.state === 'blocked' && m.text)} written with something missing`, `${n((m) => m.state === 'blocked' && !m.text)} waiting for their own two sites`, `${n((m) => m.state === 'sent')} sent`);
+  sec.append(h, el('p', '', `${parts.join(', ')}. Each one is put together from the newest script when your Mac sends this list. Nothing goes out without your press on Send.`), ...ready.map(mailOf), ...written.map(mailOf), ...sent.map(mailOf));
+  if (bare.length) { const more = el('details'); more.append(el('summary', '', `${bare.length} waiting for their own two sites`), ...bare.map(mailOf)); sec.append(more); }
+  $('mails').replaceChildren(sec);
+}
 function draw() {
   const q = $('find').value.trim().toLowerCase(), list = $('list'), s = view.spots, n = (k) => view.rows.filter((r) => r.stage === k).length;
   $('lead').textContent = `${view.rows.length} businesses. ${n('yes')} said yes or wrote back. The ones worth the most to us are on top of each group. A free site with no answer in ${view.days} days comes down by itself.`;
-  list.replaceChildren();
+  list.replaceChildren(); drawMails(q);
   for (const [k, title] of Object.entries(GROUPS)) {
     const rows = view.rows.filter((r) => r.stage === k && (!q || `${r.name} ${r.city}`.toLowerCase().includes(q)));
     if (!rows.length && (q || !['yes', 'gift'].includes(k))) continue;
@@ -101,8 +139,9 @@ async function load(redo = false) {
 }
 async function tap(r, action) {
   if (busy) return;
-  busy = true; document.querySelectorAll('.acts button, .sent input').forEach((b) => { b.disabled = true; });
-  say(action === 'down' || action === 'back' ? 'Your Mac is working on it, this can take a minute.' : 'Sent to your Mac. This takes a few seconds.');
+  busy = true; document.querySelectorAll('.acts button, .mail button, .sent input').forEach((b) => { b.disabled = true; });
+  const act = action.split(':')[0];
+  say(act === 'send' ? `Your Mac checks both links, then sends the email to ${r.name}. This can take a minute.` : action === 'down' || action === 'back' ? 'Your Mac is working on it, this can take a minute.' : 'Sent to your Mac. This takes a few seconds.');
   let words = 'No answer from your Mac yet. Reload the page in a minute to see if it is done.', bad = true;
   try {
     const { id } = await api({ action: 'tap', key: r.key, tap: action });
@@ -110,7 +149,7 @@ async function tap(r, action) {
       await wait(3000);
       const j = await api({ action: 'result', id });
       if (!j?.done) continue;
-      bad = !j.ok; words = j.ok ? `${r.name}: ${{ yes: 'marked as a yes', unyes: 'back where it was', down: 'taken down', back: 'back online', sent: 'ticked', unsent: 'not ticked any more' }[action]}.` : j.error || 'That did not work. Try again.';
+      bad = !j.ok; words = j.ok ? `${r.name}: ${{ yes: 'marked as a yes', unyes: 'back where it was', down: 'taken down', back: 'back online', sent: 'ticked', unsent: 'not ticked any more', send: `the email went to ${r.mail && r.mail.to}` }[act]}.` : j.error || 'That did not work. Try again.';
       break;
     }
   } catch (e) { words = e.shown ? e.message : 'No internet connection. Reload the page and try again.'; }
@@ -143,7 +182,7 @@ $('google').onclick = async () => {
   try { await signInWithPopup(auth, p); $('doorsaid').textContent = 'Opening.'; await enter(); }
   catch (e) { if (!['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(e?.code)) $('doorsaid').textContent = e?.code === 'auth/popup-blocked' ? 'Your browser blocked the Google window. Allow pop-ups for this page and try again.' : 'Google sign-in did not work. Try again.'; }
 };
-$('out').onclick = async () => { await api({ action: 'leave' }).catch(() => {}); await signOut(auth); $('samples').removeAttribute('src'); $('samples').hidden = true; view = svc = null; $('list').replaceChildren(); $('services').replaceChildren(); $('plans').replaceChildren(); door('Signed out.'); };
+$('out').onclick = async () => { await api({ action: 'leave' }).catch(() => {}); await signOut(auth); $('samples').removeAttribute('src'); $('samples').hidden = true; view = svc = null; $('list').replaceChildren(); $('mails').replaceChildren(); $('services').replaceChildren(); $('plans').replaceChildren(); door('Signed out.'); };
 $('find').oninput = () => view && draw();
 /* Fresh again when he comes back to the tab, and every 5 minutes while he looks (never in the middle of a tap). */
 const again = () => { if (!busy && view && !document.hidden && !$('inside').hidden && !document.querySelector('.sure')) load().catch(() => {}); };

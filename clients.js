@@ -30,6 +30,7 @@ function rowOf(r) {
   const d = el('div', 'row'), img = el('img'), mid = el('div'), acts = el('div', 'acts');
   img.src = r.logo; img.alt = `Rough draft logo for ${r.name}`; img.loading = 'lazy';
   mid.append(el('strong', '', r.name), el('p', '', [r.city, r.now].filter(Boolean).join('. ')));
+  for (const x of r.did || []) mid.append(el('small', '', x));
   if (r.why) mid.append(el('small', '', r.why));
   if (r.reached !== undefined) mid.append(el('small', '', `You reached out ${ago(r.reached)}`));
   if (r.url && r.url.startsWith('https://')) { const a = el('a', '', 'Open their site'); a.href = r.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; mid.append(a); }

@@ -80,6 +80,14 @@ test('a repeat job: do it now, pause, resume, and nothing else; those three neve
   for (const [key, tap] of [['repeat:R1', 'remove'], ['repeat:R1', 'yes'], ['repeat:R1', 'send:0123456789abcdef'], ['a@b.co', 'run'], ['repeat:', 'run'], ['repeat:R1 x', 'run'], ['repeat:R1\n', 'run']]) expect([key, tap, (await post({ token: token(), action: 'tap', key, tap })).status]).toEqual([key, tap, 400]);
   expect(asked).toEqual([]);
 });
+test('Buddy\'s two files: saved with the version the page had open, and no other file or button', async () => {
+  const tap = 'save:0123456789abcdef', send = async (o: Obj) => (await post({ token: token(), action: 'tap', key: 'file:soul', tap, text: 'Be kind.', ...o })).status;
+  for (const key of ['file:soul', 'file:personality']) expect(await send({ key })).toBe(200);
+  expect(asked[0]).toEqual({ k: 'k-test', op: 'tap', arg: { key: 'file:soul', action: tap, text: 'Be kind.' } }); asked = [];
+  for (const o of [{ text: '' }, { text: ' \n' }, { text: undefined }, { text: ['x'] }, { text: 'x'.repeat(20_001) }, { tap: 'save' }, { tap: 'save:xyz' }, { tap: 'run' }, { tap: 'yes' }, { key: 'file:rules' }, { key: 'file:soul\n' }, { key: 'a@b.co' }]) expect([o, await send(o)]).toEqual([o, 400]);
+  expect((await post({ token: token({ email: 'pat@example.com' }), action: 'tap', key: 'file:soul', tap, text: 'Mine now.' })).status).toBe(403);
+  expect(asked).toEqual([]);
+});
 test('the samples tab: only the owner gets the cookie, and signing out takes it away', async () => {
   const key = process.env.NB_SAMPLES_KEY = 's'.repeat(40);
   const r = await post({ token: token(), action: 'samples' }), c = r.headers.get('set-cookie')!, [, end, sig] = /^nb_samples=(\d{13})\.([\w-]{43}); /.exec(c)!;

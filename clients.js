@@ -148,11 +148,66 @@ function drawBuddy() {
     return sec;
   }));
 }
+/* Top right (the owner, 2026-12-29): Buddy's soul.md and personality.md, to read and change here. The Mac keeps the files;
+   a save carries the version that was open, so a newer one is never written over. */
+const FILES = { soul: 'Who Buddy is: his job, the deal with you, how he works.', personality: 'How he sounds when he talks with you.' };
+let file = null; // { name, was, text } while one is open
+const unsaved = () => !!file && $('filetext').value.trim() !== file.text;
+const fileSay = (t, bad) => { $('filesaid').textContent = t; $('filesaid').className = bad ? 'bad' : ''; };
+function drawFiles() {
+  $('files').hidden = !view.files;
+  if (file && view.files && !unsaved() && !busy) { const f = view.files[file.name]; if (f.text !== file.text) $('filetext').value = f.text; file.was = f.print; file.text = f.text; }
+  fileButtons();
+}
+function fileButtons() {
+  $('file').hidden = !file;
+  for (const n of Object.keys(FILES)) $(`f-${n}`).setAttribute('aria-expanded', String(file?.name === n));
+  $('filesave').disabled = busy || !awake || !unsaved();
+  $('filetext').readOnly = busy;
+}
+function openFile(name) {
+  if (busy) return;
+  if (unsaved()) return fileSay(`${file.name}.md has changes you have not saved. Save them, or press Close twice to drop them.`, true);
+  if (file?.name === name) return closeFile();
+  const f = view.files[name];
+  file = { name, was: f.print, text: f.text };
+  $('filename').textContent = `${name}.md`; $('fileabout').textContent = `${FILES[name]} Change anything and press Save.`;
+  $('filetext').value = f.text; $('filetext').scrollTop = 0; fileSay(''); fileButtons();
+}
+function closeFile() { file = null; $('filetext').value = ''; fileSay(''); fileButtons(); }
+async function saveFile() {
+  if (busy || !unsaved()) return;
+  const { name, was } = file, text = $('filetext').value.replace(/\r\n?/g, '\n').trim();
+  busy = true; fileButtons(); fileSay('Saving. This takes a few seconds.');
+  let words = 'No answer from your Mac yet. Your words are still here. Press Save again in a minute.', bad = true;
+  try {
+    const { id } = await api({ action: 'tap', key: `file:${name}`, tap: `save:${was}`, text });
+    for (let n = 0; n < 40; n++) {
+      await wait(3000);
+      const j = await api({ action: 'result', id });
+      if (!j?.done) continue;
+      bad = !j.ok; words = j.ok ? 'Saved. Buddy uses it from his next answer.' : j.error || 'That did not work. Try again.';
+      if (j.ok) file.text = text;
+      break;
+    }
+  } catch (e) { words = e.shown ? e.message : 'No internet connection. Your words are still here. Try again.'; }
+  busy = false; await load(true).catch(() => {});
+  fileSay(words, bad); fileButtons();
+}
+$('f-soul').onclick = () => openFile('soul'); $('f-personality').onclick = () => openFile('personality');
+$('filetext').oninput = fileButtons; $('filesave').onclick = saveFile;
+$('fileclose').onclick = () => {
+  if (busy) return;
+  const b = $('fileclose'); if (!unsaved() || b.classList.contains('sure')) { b.classList.remove('sure'); b.textContent = 'Close'; return closeFile(); }
+  b.classList.add('sure'); b.textContent = 'Drop your changes? Press again';
+  setTimeout(() => { b.classList.remove('sure'); b.textContent = 'Close'; }, 5000);
+};
+addEventListener('beforeunload', (e) => { if (unsaved()) e.preventDefault(); });
 function drawRepeats() {
   const l = view.repeats, day = (t) => new Date(t).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
   const o = view.buddy, on = o && o.as_of ? `What he does and doesn't do, as of ${day(`${o.as_of}T12:00`)}.` : '';
   $('repeatlead').textContent = !l ? 'Your Mac has not sent this list yet.' : [l.length ? 'Buddy starts each repeat job himself on its day.' : '', on].filter(Boolean).join(' ') || 'Nothing on the list yet.';
-  drawBuddy();
+  drawBuddy(); drawFiles();
   $('repeats').replaceChildren(...(l ?? []).map((r) => {
     const d = el('div', 'row rep'), mid = el('div'), acts = el('div', 'acts'), t = { key: `repeat:${r.id}`, name: r.title };
     mid.append(el('strong', '', r.title), el('p', '', r.when),
@@ -179,6 +234,7 @@ async function load(redo = false) {
   const j = await api({ action: 'list' }), seen = Date.parse(j.seen_at ?? '');
   awake = Date.now() - seen < 120_000;
   $('mac').textContent = $('repeatmac').textContent = awake ? 'Up to date.' : `Your Mac is asleep or offline${seen ? ` since ${new Date(seen).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })}` : ''}. The buttons work again when it wakes up.`;
+  if (view) fileButtons();
   const same = view && shown === `${j.changed_at} ${awake}` && !redo;
   if (same) return; // nothing new: leave the page as he has it
   shown = `${j.changed_at} ${awake}`; view = j.clients; svc = j.services;
@@ -230,7 +286,7 @@ $('google').onclick = async () => {
   try { await signInWithPopup(auth, p); $('doorsaid').textContent = 'Opening.'; await enter(); }
   catch (e) { if (!['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(e?.code)) $('doorsaid').textContent = e?.code === 'auth/popup-blocked' ? 'Your browser blocked the Google window. Allow pop-ups for this page and try again.' : 'Google sign-in did not work. Try again.'; }
 };
-$('out').onclick = async () => { await api({ action: 'leave' }).catch(() => {}); await signOut(auth); $('samples').removeAttribute('src'); $('samples').hidden = true; view = svc = null; $('list').replaceChildren(); $('mails').replaceChildren(); $('services').replaceChildren(); $('repeats').replaceChildren(); $('buddy').replaceChildren(); $('plans').replaceChildren(); door('Signed out.'); };
+$('out').onclick = async () => { await api({ action: 'leave' }).catch(() => {}); await signOut(auth); $('samples').removeAttribute('src'); $('samples').hidden = true; view = svc = null; $('list').replaceChildren(); $('mails').replaceChildren(); $('services').replaceChildren(); $('repeats').replaceChildren(); $('buddy').replaceChildren(); closeFile(); $('files').hidden = true; $('plans').replaceChildren(); door('Signed out.'); };
 $('find').oninput = () => view && draw();
 /* Fresh again when he comes back to the tab, and every 5 minutes while he looks (never in the middle of a tap). */
 const again = () => { if (!busy && view && !document.hidden && !$('inside').hidden && !document.querySelector('.sure')) load().catch(() => {}); };

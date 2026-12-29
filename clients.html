@@ -49,6 +49,11 @@
   #tabs button[aria-selected=true] { color:var(--fg); border-bottom-color:var(--fg); font-weight:600; }
   body.samples main { max-width:none; padding:16px 0 0; } body.samples #tabs { margin:0; padding:0 20px; }
   #samples { display:block; width:100%; height:calc(100dvh - 62px); border:0; background:#fff; } #samplesaid { margin:20px; }
+  .top { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:8px 20px; margin:0 0 8px; } .top h1 { margin:0; }
+  #files { display:flex; gap:8px; } #files button[aria-expanded=true] { border-color:var(--fg); font-weight:600; }
+  #file { margin:12px 0 32px; } #file h2 { margin:0; } #fileabout { margin:2px 0 12px; color:var(--mut); max-width:68ch; }
+  #filetext { display:block; width:100%; height:min(62vh,640px); resize:vertical; font:inherit; color:var(--fg); background:transparent; border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin:0 0 12px; }
+  #filesaid { min-height:1.5em; margin:8px 0 0; color:var(--mut); } #filesaid.bad { color:var(--gone); }
   [hidden] { display:none !important; }
 </style>
 </head>
@@ -73,7 +78,14 @@
     <div id="list"></div>
     </div>
     <div id="p-repeat" role="tabpanel" aria-labelledby="t-repeat" hidden>
-    <h1>Buddy</h1>
+    <div class="top"><h1>Buddy</h1><div id="files" hidden><button id="f-soul" type="button" aria-expanded="false" aria-controls="file">soul.md</button><button id="f-personality" type="button" aria-expanded="false" aria-controls="file">personality.md</button></div></div>
+    <section id="file" aria-labelledby="filename" hidden>
+      <h2 id="filename"></h2>
+      <p id="fileabout"></p>
+      <textarea id="filetext" aria-labelledby="filename" spellcheck="true"></textarea>
+      <div class="acts"><button id="fileclose" type="button">Close</button><button id="filesave" class="go" type="button">Save</button></div>
+      <p id="filesaid" role="status"></p>
+    </section>
     <p id="repeatlead"></p>
     <p id="repeatmac"></p>
     <p id="repeatsaid" role="status"></p>

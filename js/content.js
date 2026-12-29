@@ -36,7 +36,7 @@ window.NB = {
     /* Saying "team" or "we, a collective of" would be the first lie on the
        page, and the whole site is an argument against telling it. */
     who: 'Design, engineering and brand under one roof.',
-    email: 'hello@northbound-dev.com'
+    email: 'support@northbound-dev.com'
   },
 
   /* Act I — the horizon. */

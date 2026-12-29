@@ -62,7 +62,7 @@ const WORDS = {
   'auth/network-request-failed': 'No internet connection. Check it and try again.',
   'auth/popup-blocked': 'Your browser blocked the Google window. Allow pop-ups for this page and try again.',
   'auth/requires-recent-login': 'For your safety, please sign out and sign in again, then set the password.',
-  'auth/user-disabled': 'This account is switched off. Write to hello@northbound-dev.com.',
+  'auth/user-disabled': 'This account is switched off. Write to support@northbound-dev.com.',
 };
 const QUIET = ['auth/popup-closed-by-user', 'auth/cancelled-popup-request'];
 const words = (e) => WORDS[e?.code] ?? (e?.shown ? e.message : 'Something went wrong. Please try again in a minute.');

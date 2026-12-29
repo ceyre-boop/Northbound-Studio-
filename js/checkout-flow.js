@@ -6,7 +6,7 @@
  * Nothing is charged for the website or for automations; only a domain we
  * register for them goes through Stripe.
  */
-const EMAIL = 'hello@northbound-dev.com';
+const EMAIL = 'support@northbound-dev.com';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const money = (cents) => '$' + (cents / 100).toFixed(2);

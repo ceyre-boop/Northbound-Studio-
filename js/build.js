@@ -19,7 +19,7 @@ import { BIZ, NOW, WANT, WORTH, ANSWERS, RUN, LOOKS, blank, build, encode, decod
 
 const KEY = 'nb-build-v1';
 const TOTAL = 8;
-const EMAIL = 'hello@northbound-dev.com';
+const EMAIL = 'support@northbound-dev.com';
 
 /* What the preview phone says for each kind of business. Mock copy for a
    mock, and labelled as an example inside the frame. */

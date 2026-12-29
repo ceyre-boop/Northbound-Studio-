@@ -71,7 +71,7 @@ export async function verifyIdToken(token: unknown, now = Date.now()): Promise<A
 /* ---- the plan behind an account ---------------------------------------------------------------------------------- */
 
 const NO_KEY = () => new AccountError('unknown_key', 'That license key isn’t recognised. If you just paid, give it a minute and try again; otherwise check the key in your email.', 404);
-const TAKEN = () => new AccountError('key_taken', 'That license key already belongs to another Northbound account. Sign in with the email you used the first time, or write to hello@northbound-dev.com.', 409);
+const TAKEN = () => new AccountError('key_taken', 'That license key already belongs to another Northbound account. Sign in with the email you used the first time, or write to support@northbound-dev.com.', 409);
 
 const fresh = async (id: string) => (await stripe(`customers/${encodeURIComponent(id)}`)) as Customer;
 
@@ -86,7 +86,7 @@ export async function planOf(customer: Customer, now = Date.now()): Promise<Payl
     and random, known only to them). So a purchase email in spam locks nobody out, and Stripe's slow search isn't needed. */
 export async function paidCustomer(session: unknown, now = Date.now()): Promise<Customer> {
   const id = String(session ?? '');
-  const lost = new AccountError('unknown_payment', 'We couldn’t match that payment. Use the license key from your email, or write to hello@northbound-dev.com.', 404);
+  const lost = new AccountError('unknown_payment', 'We couldn’t match that payment. Use the license key from your email, or write to support@northbound-dev.com.', 404);
   if (!/^cs_(live|test)_[A-Za-z0-9]{10,250}$/.test(id)) throw lost;
   const s = await stripe(`checkout/sessions/${id}`).catch((e) => { throw e instanceof StripeError && e.status === 404 ? lost : e; });
   if (s.metadata?.nb_kind !== 'automations' || s.status !== 'complete' || s.payment_status === 'unpaid' || !(s.created * 1000 > now - 7 * 86_400_000)) throw lost;

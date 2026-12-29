@@ -89,7 +89,7 @@ dashboard; nothing to back up, nothing to leak.
 
 ## Help
 
-A question about setup: hello@northbound-dev.com. Changing the engine for
+A question about setup: support@northbound-dev.com. Changing the engine for
 you is a commission, not support; northbound-dev.com says what those cost.
 
 License: LICENSE.md. One business, yours to keep and change, not yours to

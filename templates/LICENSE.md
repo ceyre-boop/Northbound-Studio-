@@ -19,7 +19,7 @@ license; they are included as the packages the template installs.
 **What we promise.** The source runs as described in README.md on the day
 it was built, and the README says which commit that was. Beyond that it is
 sold as it is, without warranty. If something in the README turns out to be
-wrong, email hello@northbound-dev.com and we will put it right in the
+wrong, email support@northbound-dev.com and we will put it right in the
 README.
 
 **Credit.** Not required. If you leave the "Built by Northbound" line in

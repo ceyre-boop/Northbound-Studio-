@@ -61,7 +61,7 @@ build".
 
 ## Help
 
-A question about setup: hello@northbound-dev.com. Changing the build for you
+A question about setup: support@northbound-dev.com. Changing the build for you
 is a commission, not support, and the site says what those cost.
 
 License: LICENSE.md, in this folder. Short version: one business, yours to

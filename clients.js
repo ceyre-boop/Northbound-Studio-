@@ -13,7 +13,7 @@ const GROUPS = { yes: 'Said yes or wrote back', gift: 'Free site is up', talking
 const LABEL = { yes: 'They said yes', unyes: 'Undo yes', down: 'Take it down', back: 'Put it back' };
 let view = null, busy = false, svc = null, awake = false;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
-const say = (t, bad) => { $('said').textContent = t; $('said').className = bad ? 'bad' : ''; };
+const say = (t, bad) => { for (const id of ['said', 'repeatsaid']) { $(id).textContent = t; $(id).className = bad ? 'bad' : ''; } };
 
 const ago = (n) => (n === 0 ? 'today' : n === 1 ? 'yesterday' : `${n} days ago`);
 /* Two taps to delete: the second within 5 seconds. */
@@ -117,6 +117,23 @@ function drawServices() {
   if (rest.length) { const more = el('details'); more.append(el('summary', '', rest.every((s) => s.keep) ? `${rest.length} services you are keeping` : `${rest.length} services: keepers, or under ${svc.days} days old`), ...rest.map(svcOf)); sec.append(more); }
   box.replaceChildren(sec);
 }
+/* Third tab (the owner, 2026-12-29): what Buddy does again and again, last done and next due. Always there, also when the
+   list is empty, so he can see where it goes. New ones are added by telling Buddy. */
+function drawRepeats() {
+  const l = view.repeats, day = (t) => new Date(t).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+  $('repeatlead').textContent = !l ? 'Your Mac has not sent this list yet.' : `${l.length ? 'Buddy starts each one himself on its day.' : 'Nothing on the list yet.'} To add one, tell Buddy in his chat, for example: "Every Monday, find 5 businesses worth calling."`;
+  $('repeats').replaceChildren(...(l ?? []).map((r) => {
+    const d = el('div', 'row rep'), mid = el('div'), acts = el('div', 'acts'), t = { key: `repeat:${r.id}`, name: r.title };
+    mid.append(el('strong', '', r.title), el('p', '', r.when),
+      el('small', '', `${r.last ? `${r.last.ok ? 'Last done' : 'Tried, not finished'} ${day(r.last.at)}` : 'Not done yet'}. ${r.running ? 'Doing it now.' : r.status === 'paused' ? 'Paused.' : r.next ? `Next: ${day(r.next)}.` : ''}`));
+    if (r.problem) mid.append(el('small', 'warn', r.problem));
+    for (const [act, label] of [...(r.running ? [] : [['run', 'Do it now']]), r.status === 'paused' ? ['resume', 'Resume'] : ['pause', 'Pause']]) {
+      const b = el('button', act === 'run' ? 'go' : '', label);
+      b.setAttribute('aria-label', `${label}: ${r.title}`); b.disabled = busy || !awake; b.onclick = () => tap(t, act); acts.append(b);
+    }
+    d.append(mid, acts); return d;
+  }));
+}
 
 async function api(body) {
   const token = await auth.currentUser.getIdToken();
@@ -130,11 +147,11 @@ let shown = '';
 async function load(redo = false) {
   const j = await api({ action: 'list' }), seen = Date.parse(j.seen_at ?? '');
   awake = Date.now() - seen < 120_000;
-  $('mac').textContent = awake ? 'Up to date.' : `Your Mac is asleep or offline${seen ? ` since ${new Date(seen).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })}` : ''}. The buttons work again when it wakes up.`;
+  $('mac').textContent = $('repeatmac').textContent = awake ? 'Up to date.' : `Your Mac is asleep or offline${seen ? ` since ${new Date(seen).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })}` : ''}. The buttons work again when it wakes up.`;
   const same = view && shown === `${j.changed_at} ${awake}` && !redo;
   if (same) return; // nothing new: leave the page as he has it
   shown = `${j.changed_at} ${awake}`; view = j.clients; svc = j.services;
-  if (view) draw(); else $('lead').textContent = 'Nothing here yet. Your Mac sends the list when it is on.';
+  if (view) { draw(); drawRepeats(); } else $('lead').textContent = $('repeatlead').textContent = 'Nothing here yet. Your Mac sends the list when it is on.';
   if (svc) drawServices();
 }
 async function tap(r, action) {
@@ -149,32 +166,32 @@ async function tap(r, action) {
       await wait(3000);
       const j = await api({ action: 'result', id });
       if (!j?.done) continue;
-      bad = !j.ok; words = j.ok ? `${r.name}: ${{ yes: 'marked as a yes', unyes: 'back where it was', down: 'taken down', back: 'back online', sent: 'ticked', unsent: 'not ticked any more', send: `the email went to ${r.mail && r.mail.to}` }[act]}.` : j.error || 'That did not work. Try again.';
+      bad = !j.ok; words = j.ok ? `${r.name}: ${{ yes: 'marked as a yes', unyes: 'back where it was', down: 'taken down', back: 'back online', sent: 'ticked', unsent: 'not ticked any more', send: `the email went to ${r.mail && r.mail.to}`, run: 'Buddy is on it', pause: 'paused', resume: 'back on' }[act]}.` : j.error || 'That did not work. Try again.';
       break;
     }
   } catch (e) { words = e.shown ? e.message : 'No internet connection. Reload the page and try again.'; }
   busy = false; say(words, bad);
-  await load(true).catch(() => { if (view) draw(); });
+  await load(true).catch(() => { if (view) { draw(); drawRepeats(); } });
 }
 
 /* Second tab: the sample sites, a private project shown at /samples. The server gives a 12-hour cookie first; #samples in
    the address keeps the tab open after a reload. */
 async function tab(name) {
   const s = name === 'samples', f = $('samples');
-  $('p-clients').hidden = s; $('p-samples').hidden = !s; document.body.classList.toggle('samples', s);
-  $('t-clients').setAttribute('aria-selected', String(!s)); $('t-samples').setAttribute('aria-selected', String(s));
-  history.replaceState(null, '', s ? '#samples' : location.pathname);
+  for (const n of ['clients', 'samples', 'repeat']) { $(`p-${n}`).hidden = n !== name; $(`t-${n}`).setAttribute('aria-selected', String(n === name)); }
+  document.body.classList.toggle('samples', s);
+  history.replaceState(null, '', name === 'clients' ? location.pathname : `#${name}`);
   if (!s) return;
   if (f.hidden) $('samplesaid').textContent = 'Opening.';
   try { await api({ action: 'samples' }); if (f.hidden) { f.src = '/samples'; f.hidden = false; } $('samplesaid').textContent = ''; $('samplesaid').hidden = true; }
   catch (e) { $('samplesaid').hidden = false; $('samplesaid').textContent = e.shown ? e.message : 'Can\'t open the samples. Check your internet and try again.'; }
 }
-$('t-clients').onclick = () => tab('clients'); $('t-samples').onclick = () => tab('samples');
+$('t-clients').onclick = () => tab('clients'); $('t-samples').onclick = () => tab('samples'); $('t-repeat').onclick = () => tab('repeat');
 
 function door(text) { document.body.classList.remove('samples'); $('inside').hidden = true; $('door').hidden = false; $('google').hidden = false; $('doorsaid').textContent = text; document.title = 'Private page'; }
 async function enter() {
   if (!auth.currentUser) return door('Sign in to open it.');
-  try { await load(true); $('door').hidden = true; $('inside').hidden = false; document.title = 'Client tracker'; if (location.hash === '#samples') void tab('samples'); }
+  try { await load(true); $('door').hidden = true; $('inside').hidden = false; document.title = 'Client tracker'; if (['#samples', '#repeat'].includes(location.hash)) void tab(location.hash.slice(1)); }
   catch (e) { door(e.shown ? (e.code === 'private' ? 'This page is private. Sign in with the Google account that owns it.' : e.message) : 'Can\'t load it. Check your internet and reload the page.'); }
 }
 $('google').onclick = async () => {
@@ -182,7 +199,7 @@ $('google').onclick = async () => {
   try { await signInWithPopup(auth, p); $('doorsaid').textContent = 'Opening.'; await enter(); }
   catch (e) { if (!['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(e?.code)) $('doorsaid').textContent = e?.code === 'auth/popup-blocked' ? 'Your browser blocked the Google window. Allow pop-ups for this page and try again.' : 'Google sign-in did not work. Try again.'; }
 };
-$('out').onclick = async () => { await api({ action: 'leave' }).catch(() => {}); await signOut(auth); $('samples').removeAttribute('src'); $('samples').hidden = true; view = svc = null; $('list').replaceChildren(); $('mails').replaceChildren(); $('services').replaceChildren(); $('plans').replaceChildren(); door('Signed out.'); };
+$('out').onclick = async () => { await api({ action: 'leave' }).catch(() => {}); await signOut(auth); $('samples').removeAttribute('src'); $('samples').hidden = true; view = svc = null; $('list').replaceChildren(); $('mails').replaceChildren(); $('services').replaceChildren(); $('repeats').replaceChildren(); $('plans').replaceChildren(); door('Signed out.'); };
 $('find').oninput = () => view && draw();
 /* Fresh again when he comes back to the tab, and every 5 minutes while he looks (never in the middle of a tap). */
 const again = () => { if (!busy && view && !document.hidden && !$('inside').hidden && !document.querySelector('.sure')) load().catch(() => {}); };

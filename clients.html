@@ -38,8 +38,9 @@
   button.go { border-color:var(--yes); color:var(--yes); } button.kill { border-color:var(--gone); color:var(--gone); } button.sure { border-color:var(--gone); background:var(--gone); color:var(--bg); }
   :focus-visible { outline:3px solid var(--talk); outline-offset:2px; }
   .mail pre { white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; margin:8px 0 12px; padding:14px 16px; border:1px solid var(--line); border-radius:8px; max-width:68ch; } .mail details small { font-size:14px; }
-  #said { min-height:1.5em; margin:8px 0 0; color:var(--mut); } #said.bad { color:var(--gone); }
-  @media (max-width:680px) { .row { grid-template-columns:104px 1fr; } .row img { width:104px; height:78px; } .acts { grid-column:1/-1; justify-content:flex-start; } main { padding-top:24px; } }
+  #said, #repeatsaid { min-height:1.5em; margin:8px 0 0; color:var(--mut); } #said.bad, #repeatsaid.bad { color:var(--gone); }
+  #repeatlead { margin:0 0 22px; color:var(--mut); max-width:64ch; } .row.rep { grid-template-columns:1fr auto; }
+  @media (max-width:680px) { .row.rep { grid-template-columns:1fr; } .row { grid-template-columns:104px 1fr; } .row img { width:104px; height:78px; } .acts { grid-column:1/-1; justify-content:flex-start; } main { padding-top:24px; } }
   #tabs { margin:0 0 26px; gap:24px; border-bottom:1px solid var(--line); }
   #tabs button { border:0; border-radius:0; padding:8px 0; color:var(--mut); margin-bottom:-1px; border-bottom:2px solid transparent; }
   #tabs button[aria-selected=true] { color:var(--fg); border-bottom-color:var(--fg); font-weight:600; }
@@ -56,7 +57,7 @@
     <button id="google" type="button" hidden>Sign in with Google</button>
   </section>
   <div id="inside" hidden>
-    <nav id="tabs" role="tablist" aria-label="Pages"><button id="t-clients" type="button" role="tab" aria-selected="true" aria-controls="p-clients">Clients</button><button id="t-samples" type="button" role="tab" aria-selected="false" aria-controls="p-samples">Sample sites</button></nav>
+    <nav id="tabs" role="tablist" aria-label="Pages"><button id="t-clients" type="button" role="tab" aria-selected="true" aria-controls="p-clients">Clients</button><button id="t-samples" type="button" role="tab" aria-selected="false" aria-controls="p-samples">Sample sites</button><button id="t-repeat" type="button" role="tab" aria-selected="false" aria-controls="p-repeat">Repeat jobs</button></nav>
     <div id="p-clients" role="tabpanel" aria-labelledby="t-clients">
     <h1>Client tracker</h1>
     <p id="lead"></p>
@@ -67,6 +68,13 @@
     <div id="mails"></div>
     <div id="services"></div>
     <div id="list"></div>
+    </div>
+    <div id="p-repeat" role="tabpanel" aria-labelledby="t-repeat" hidden>
+    <h1>Buddy's repeat jobs</h1>
+    <p id="repeatlead"></p>
+    <p id="repeatmac"></p>
+    <p id="repeatsaid" role="status"></p>
+    <div id="repeats"></div>
     </div>
     <div id="p-samples" role="tabpanel" aria-labelledby="t-samples" hidden><p id="samplesaid" role="status"></p><iframe id="samples" title="Sample sites" hidden></iframe></div>
   </div>

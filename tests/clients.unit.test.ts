@@ -74,6 +74,12 @@ test('only the four buttons and the checkbox can be asked for; there is no kill'
   for (const b of [{ action: 'tap', key: 'a', tap: 'kill' }, { action: 'tap', key: '', tap: 'yes' }, { action: 'tap', key: 'x'.repeat(201), tap: 'yes' }, { action: 'result', id: '1' }, { action: 'push' }, {}]) expect((await post({ token: token(), ...b })).status).toBe(400);
   expect(asked).toEqual([]);
 });
+test('a repeat job: do it now, pause, resume, and nothing else; those three never reach a business', async () => {
+  for (const tap of ['run', 'pause', 'resume']) expect((await post({ token: token(), action: 'tap', key: 'repeat:R1', tap })).status).toBe(200);
+  expect(asked[0]).toEqual({ k: 'k-test', op: 'tap', arg: { key: 'repeat:R1', action: 'run' } }); asked = [];
+  for (const [key, tap] of [['repeat:R1', 'remove'], ['repeat:R1', 'yes'], ['repeat:R1', 'send:0123456789abcdef'], ['a@b.co', 'run'], ['repeat:', 'run'], ['repeat:R1 x', 'run'], ['repeat:R1\n', 'run']]) expect([key, tap, (await post({ token: token(), action: 'tap', key, tap })).status]).toEqual([key, tap, 400]);
+  expect(asked).toEqual([]);
+});
 test('the samples tab: only the owner gets the cookie, and signing out takes it away', async () => {
   const key = process.env.NB_SAMPLES_KEY = 's'.repeat(40);
   const r = await post({ token: token(), action: 'samples' }), c = r.headers.get('set-cookie')!, [, end, sig] = /^nb_samples=(\d{13})\.([\w-]{43}); /.exec(c)!;

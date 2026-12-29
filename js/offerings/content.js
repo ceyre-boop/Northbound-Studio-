@@ -80,7 +80,7 @@ export const OFFERINGS = [
     name: 'Automated follow-up',
     package: null,
     addOn: 'Quoted separately',
-    owner: 'Every enquiry gets an answer within a minute, including the ones that arrive while you are on a roof.',
+    owner: 'Every enquiry gets a reply written for you within minutes, including the ones that arrive while you are on a roof. You just press send.',
     loop: 'A signal chasing a thread until it catches and lands'
   },
   {
@@ -126,7 +126,7 @@ export const OFFERINGS = [
     /* No package and no price. See the header. */
     package: null,
     addOn: 'Add-on — quoted per job',
-    owner: 'Enquiries get read, sorted and answered in your voice before you have opened the laptop.',
+    owner: 'Enquiries get read, sorted and a reply drafted in your voice before you have opened the laptop.',
     loop: 'A question folding into an answer and unfolding again'
   }
 ];

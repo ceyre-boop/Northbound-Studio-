@@ -40,12 +40,12 @@ const PART_COPY = {
   'Quote flow': 'People tell you what the job is before you drive out to look at it, so you quote the ones worth quoting.',
   'Payments': 'Customers pay you online, by card, without a phone call or an invoice to chase.',
   'Lead capture': 'The people who almost called you leave a name instead of leaving.',
-  'Automated follow-up': 'Every enquiry gets an answer within a minute, including the ones that arrive while you are on a roof.',
+  'Automated follow-up': 'Every enquiry gets a reply written for you within minutes, including the ones that arrive while you are on a roof. You just press send.',
   'Reminders': 'Fewer no-shows, because the appointment reminds them and not you.',
   'Review requests': 'The review gets asked for at the one moment the customer is happiest, every time, without you remembering.',
   'Owner dashboard': 'One screen that says where the calls came from and what they were worth, so you stop guessing which advert works.',
   'Local SEO': 'You turn up when someone two towns over searches for what you do.',
-  'AI intake': 'Enquiries get read, sorted and answered in your voice before you have opened the laptop.',
+  'AI intake': 'Enquiries get read, sorted and a reply drafted in your voice before you have opened the laptop.',
 };
 
 /* Buddy's script. `ask` is said when the step opens, `react` after an

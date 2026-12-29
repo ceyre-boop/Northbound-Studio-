@@ -117,11 +117,42 @@ function drawServices() {
   if (rest.length) { const more = el('details'); more.append(el('summary', '', rest.every((s) => s.keep) ? `${rest.length} services you are keeping` : `${rest.length} services: keepers, or under ${svc.days} days old`), ...rest.map(svcOf)); sec.append(more); }
   box.replaceChildren(sec);
 }
-/* Third tab (the owner, 2026-12-29): what Buddy does again and again, last done and next due. Always there, also when the
-   list is empty, so he can see where it goes. New ones are added by telling Buddy. */
+/* Third tab (the owner, 2026-12-29): what Buddy does again and again, last done and next due, and under it the owner's own
+   overview of Buddy. Its words come from his Mac with the list; none of them are in this file. */
+function copyOf(c) {
+  const box = el('div', 'copy'), pre = el('pre'), b = el('button', '', `Copy ${c.label}`);
+  pre.textContent = c.text; pre.tabIndex = 0;
+  b.onclick = async () => {
+    try { await navigator.clipboard.writeText(c.text); b.textContent = 'Copied'; }
+    catch { getSelection().selectAllChildren(pre); b.textContent = 'Selected. Press Command C'; }
+    setTimeout(() => { b.textContent = `Copy ${c.label}`; }, 2500);
+  };
+  box.append(b, pre); return box;
+}
+function drawBuddy() {
+  const o = view.buddy;
+  $('buddy').replaceChildren(...(o ? o.sections : []).map((s) => {
+    const sec = el('section'), h = el('h2', '', `${s.title} `);
+    if (s.count) h.append(el('span', '', String(s.count)));
+    sec.append(h, ...s.items.map((i) => {
+      const d = el('div', 'fact');
+      d.append(el('strong', '', i.name));
+      if (i.text) d.append(el('p', '', i.text));
+      if (i.link && i.link.startsWith('https://')) { const p = el('p'), a = el('a', '', i.link.replace('https://', '')); a.href = i.link; p.append(a); d.append(p); }
+      if (i.copy) d.append(copyOf(i.copy));
+      if (i.after) d.append(el('p', '', i.after));
+      if (i.rule) d.append(el('p', 'rule', i.rule));
+      if (i.note) d.append(el('small', '', i.note));
+      return d;
+    }));
+    return sec;
+  }));
+}
 function drawRepeats() {
   const l = view.repeats, day = (t) => new Date(t).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
-  $('repeatlead').textContent = !l ? 'Your Mac has not sent this list yet.' : `${l.length ? 'Buddy starts each one himself on its day.' : 'Nothing on the list yet.'} To add one, tell Buddy in his chat, for example: "Every Monday, find 5 businesses worth calling."`;
+  const o = view.buddy, on = o && o.as_of ? `What he does and doesn't do, as of ${day(`${o.as_of}T12:00`)}.` : '';
+  $('repeatlead').textContent = !l ? 'Your Mac has not sent this list yet.' : [l.length ? 'Buddy starts each repeat job himself on its day.' : '', on].filter(Boolean).join(' ') || 'Nothing on the list yet.';
+  drawBuddy();
   $('repeats').replaceChildren(...(l ?? []).map((r) => {
     const d = el('div', 'row rep'), mid = el('div'), acts = el('div', 'acts'), t = { key: `repeat:${r.id}`, name: r.title };
     mid.append(el('strong', '', r.title), el('p', '', r.when),
@@ -199,7 +230,7 @@ $('google').onclick = async () => {
   try { await signInWithPopup(auth, p); $('doorsaid').textContent = 'Opening.'; await enter(); }
   catch (e) { if (!['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(e?.code)) $('doorsaid').textContent = e?.code === 'auth/popup-blocked' ? 'Your browser blocked the Google window. Allow pop-ups for this page and try again.' : 'Google sign-in did not work. Try again.'; }
 };
-$('out').onclick = async () => { await api({ action: 'leave' }).catch(() => {}); await signOut(auth); $('samples').removeAttribute('src'); $('samples').hidden = true; view = svc = null; $('list').replaceChildren(); $('mails').replaceChildren(); $('services').replaceChildren(); $('repeats').replaceChildren(); $('plans').replaceChildren(); door('Signed out.'); };
+$('out').onclick = async () => { await api({ action: 'leave' }).catch(() => {}); await signOut(auth); $('samples').removeAttribute('src'); $('samples').hidden = true; view = svc = null; $('list').replaceChildren(); $('mails').replaceChildren(); $('services').replaceChildren(); $('repeats').replaceChildren(); $('buddy').replaceChildren(); $('plans').replaceChildren(); door('Signed out.'); };
 $('find').oninput = () => view && draw();
 /* Fresh again when he comes back to the tab, and every 5 minutes while he looks (never in the middle of a tap). */
 const again = () => { if (!busy && view && !document.hidden && !$('inside').hidden && !document.querySelector('.sure')) load().catch(() => {}); };

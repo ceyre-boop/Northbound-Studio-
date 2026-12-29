@@ -40,6 +40,9 @@
   .mail pre { white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; margin:8px 0 12px; padding:14px 16px; border:1px solid var(--line); border-radius:8px; max-width:68ch; } .mail details small { font-size:14px; }
   #said, #repeatsaid { min-height:1.5em; margin:8px 0 0; color:var(--mut); } #said.bad, #repeatsaid.bad { color:var(--gone); }
   #repeatlead { margin:0 0 22px; color:var(--mut); max-width:64ch; } .row.rep { grid-template-columns:1fr auto; }
+  .fact { padding:12px 0; border-top:1px solid var(--line); } .fact strong { font-size:17px; } .fact p { margin:2px 0 0; max-width:68ch; } .fact small { display:block; margin-top:6px; font-size:14px; color:var(--mut); max-width:68ch; }
+  .copy { margin:10px 0 12px; } .copy pre { white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; margin:8px 0 0; padding:14px 16px; border:1px solid var(--line); border-radius:8px; max-width:68ch; }
+  .fact .rule { margin:12px 0; padding:12px 16px; border:2px solid var(--gone); border-radius:8px; font-weight:600; }
   @media (max-width:680px) { .row.rep { grid-template-columns:1fr; } .row { grid-template-columns:104px 1fr; } .row img { width:104px; height:78px; } .acts { grid-column:1/-1; justify-content:flex-start; } main { padding-top:24px; } }
   #tabs { margin:0 0 26px; gap:24px; border-bottom:1px solid var(--line); }
   #tabs button { border:0; border-radius:0; padding:8px 0; color:var(--mut); margin-bottom:-1px; border-bottom:2px solid transparent; }
@@ -70,11 +73,12 @@
     <div id="list"></div>
     </div>
     <div id="p-repeat" role="tabpanel" aria-labelledby="t-repeat" hidden>
-    <h1>Buddy's repeat jobs</h1>
+    <h1>Buddy</h1>
     <p id="repeatlead"></p>
     <p id="repeatmac"></p>
     <p id="repeatsaid" role="status"></p>
     <div id="repeats"></div>
+    <div id="buddy"></div>
     </div>
     <div id="p-samples" role="tabpanel" aria-labelledby="t-samples" hidden><p id="samplesaid" role="status"></p><iframe id="samples" title="Sample sites" hidden></iframe></div>
   </div>

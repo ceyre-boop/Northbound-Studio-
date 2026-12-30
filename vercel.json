@@ -169,6 +169,10 @@
       "destination": "/desk.html"
     },
     {
+      "source": "/squarespace-domain",
+      "destination": "/squarespace-domain.html"
+    },
+    {
       "source": "/ai",
       "destination": "/ai.html"
     },

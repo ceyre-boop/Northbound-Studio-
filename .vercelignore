@@ -33,3 +33,6 @@ templates/
 # The booking engine is its own Vercel project and a product; its source stays out of the site's bundle.
 engines/
 reel-src/
+
+# Notes for Claude Code, not a page.
+CLAUDE.md

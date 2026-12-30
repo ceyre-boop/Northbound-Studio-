@@ -13,7 +13,7 @@ const GROUPS = { yes: 'Said yes or wrote back', gift: 'Free site is up', talking
 const LABEL = { yes: 'They said yes', unyes: 'Undo yes', down: 'Take it down', back: 'Put it back' };
 let view = null, busy = false, svc = null, awake = false;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
-const say = (t, bad) => { for (const id of ['said', 'repeatsaid']) { $(id).textContent = t; $(id).className = bad ? 'bad' : ''; } };
+const say = (t, bad) => { for (const id of ['said', 'repeatsaid', 'hotsaid']) { $(id).textContent = t; $(id).className = bad ? 'bad' : ''; } };
 
 const ago = (n) => (n === 0 ? 'today' : n === 1 ? 'yesterday' : `${n} days ago`);
 /* Two taps to delete: the second within 5 seconds. */
@@ -88,6 +88,30 @@ function drawMails(q) {
   sec.append(h, el('p', '', `${parts.join(', ')}. Each one is put together from the newest script when your Mac sends this list. Nothing goes out without your press on Send, or your tick on the samples page.`), ...ready.map(mailOf), ...written.map(mailOf), ...sent.map(mailOf));
   if (bare.length) { const more = el('details'); more.append(el('summary', '', `${bare.length} waiting for their own two sites`), ...bare.map(mailOf)); sec.append(more); }
   $('mails').replaceChildren(sec);
+}
+/* Only work that waits on nothing but him: a business that answered, an email ready to send, two sites ready to tick. */
+function drawHot() {
+  const yes = view.rows.filter((r) => r.stage === 'yes'), ready = view.rows.filter((r) => r.mail?.state === 'ready');
+  const sites = (view.samples ?? []).filter((b) => !b.on && !b.locked), total = yes.length + ready.length + sites.length;
+  $('hotlead').textContent = total ? 'Ready for you right now, closest to money first.' : 'Nothing is ready right now.';
+  const part = (title, rows) => {
+    if (!rows.length) return [];
+    const sec = el('section', 'mails'), h = el('h2', '', `${title} `);
+    h.append(el('span', '', String(rows.length))); sec.append(h, ...rows);
+    return [sec];
+  };
+  const line = (name, words, extra) => {
+    const d = el('div', 'row rep'), mid = el('div'), acts = el('div', 'acts');
+    mid.append(el('strong', '', name), el('p', '', words));
+    if (extra) acts.append(extra);
+    d.append(mid, acts);
+    return d;
+  };
+  const tick = () => { const b = el('button', 'go', 'Open the sample sites'); b.type = 'button'; b.onclick = () => tab('samples'); return b; };
+  $('hot').replaceChildren(
+    ...part('Said yes or wrote back', yes.map((r) => line(r.name, [r.city, r.now].filter(Boolean).join('. ')))),
+    ...part('Emails ready to send', ready.map(mailOf)),
+    ...part('Two sites built, waiting for your tick', sites.map((b) => line(b.name, b.line, tick()))));
 }
 function draw() {
   const q = $('find').value.trim().toLowerCase(), list = $('list'), s = view.spots, n = (k) => view.rows.filter((r) => r.stage === k).length;
@@ -239,7 +263,7 @@ async function load(redo = false) {
   const same = view && shown === `${j.changed_at} ${awake}` && !redo;
   if (same) return; // nothing new: leave the page as he has it
   shown = `${j.changed_at} ${awake}`; view = j.clients; svc = j.services; boxes();
-  if (view) { draw(); drawRepeats(); } else $('lead').textContent = $('repeatlead').textContent = 'Nothing here yet. Your Mac sends the list when it is on.';
+  if (view) { draw(); drawHot(); drawRepeats(); } else $('lead').textContent = $('repeatlead').textContent = 'Nothing here yet. Your Mac sends the list when it is on.';
   if (svc) drawServices();
 }
 async function tap(r, action) {
@@ -259,7 +283,7 @@ async function tap(r, action) {
     }
   } catch (e) { words = e.shown ? e.message : 'No internet connection. Reload the page and try again.'; }
   busy = false; say(words, bad);
-  await load(true).catch(() => { if (view) { draw(); drawRepeats(); } });
+  await load(true).catch(() => { if (view) { draw(); drawHot(); drawRepeats(); } });
   boxes();
 }
 
@@ -287,7 +311,7 @@ addEventListener('message', async (e) => {
    the address keeps the tab open after a reload. */
 async function tab(name) {
   const s = name === 'samples', f = $('samples');
-  for (const n of ['clients', 'samples', 'repeat']) { $(`p-${n}`).hidden = n !== name; $(`t-${n}`).setAttribute('aria-selected', String(n === name)); }
+  for (const n of ['clients', 'hottogo', 'samples', 'repeat']) { $(`p-${n}`).hidden = n !== name; $(`t-${n}`).setAttribute('aria-selected', String(n === name)); }
   document.body.classList.toggle('samples', s);
   history.replaceState(null, '', name === 'clients' ? location.pathname : `#${name}`);
   if (!s) return;
@@ -295,12 +319,12 @@ async function tab(name) {
   try { await api({ action: 'samples' }); if (f.hidden) { f.src = '/samples'; f.hidden = false; } $('samplesaid').textContent = ''; $('samplesaid').hidden = true; }
   catch (e) { $('samplesaid').hidden = false; $('samplesaid').textContent = e.shown ? e.message : 'Can\'t open the samples. Check your internet and try again.'; }
 }
-$('t-clients').onclick = () => tab('clients'); $('t-samples').onclick = () => tab('samples'); $('t-repeat').onclick = () => tab('repeat');
+$('t-clients').onclick = () => tab('clients'); $('t-samples').onclick = () => tab('samples'); $('t-repeat').onclick = () => tab('repeat'); $('t-hottogo').onclick = () => tab('hottogo');
 
 function door(text) { document.body.classList.remove('samples'); $('inside').hidden = true; $('door').hidden = false; $('google').hidden = false; $('doorsaid').textContent = text; document.title = 'Private page'; }
 async function enter() {
   if (!auth.currentUser) return door('Sign in to open it.');
-  try { await load(true); $('door').hidden = true; $('inside').hidden = false; document.title = 'Client tracker'; if (['#samples', '#repeat'].includes(location.hash)) void tab(location.hash.slice(1)); }
+  try { await load(true); $('door').hidden = true; $('inside').hidden = false; document.title = 'Client tracker'; if (['#hottogo', '#samples', '#repeat'].includes(location.hash)) void tab(location.hash.slice(1)); }
   catch (e) { door(e.shown ? (e.code === 'private' ? 'This page is private. Sign in with the Google account that owns it.' : e.message) : 'Can\'t load it. Check your internet and reload the page.'); }
 }
 $('google').onclick = async () => {
@@ -308,7 +332,7 @@ $('google').onclick = async () => {
   try { await signInWithPopup(auth, p); $('doorsaid').textContent = 'Opening.'; await enter(); }
   catch (e) { if (!['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(e?.code)) $('doorsaid').textContent = e?.code === 'auth/popup-blocked' ? 'Your browser blocked the Google window. Allow pop-ups for this page and try again.' : 'Google sign-in did not work. Try again.'; }
 };
-$('out').onclick = async () => { await api({ action: 'leave' }).catch(() => {}); await signOut(auth); $('samples').removeAttribute('src'); $('samples').hidden = true; view = svc = null; $('list').replaceChildren(); $('mails').replaceChildren(); $('services').replaceChildren(); $('repeats').replaceChildren(); $('buddy').replaceChildren(); closeFile(); $('files').hidden = true; $('plans').replaceChildren(); door('Signed out.'); };
+$('out').onclick = async () => { await api({ action: 'leave' }).catch(() => {}); await signOut(auth); $('samples').removeAttribute('src'); $('samples').hidden = true; view = svc = null; $('list').replaceChildren(); $('mails').replaceChildren(); $('services').replaceChildren(); $('repeats').replaceChildren(); $('hot').replaceChildren(); $('buddy').replaceChildren(); closeFile(); $('files').hidden = true; $('plans').replaceChildren(); door('Signed out.'); };
 $('find').oninput = () => view && draw();
 /* Fresh again when he comes back to the tab, and every 5 minutes while he looks (never in the middle of a tap). */
 const again = () => { if (!busy && view && !document.hidden && !$('inside').hidden && !document.querySelector('.sure')) load().catch(() => {}); };

@@ -38,8 +38,8 @@
   button.go { border-color:var(--yes); color:var(--yes); } button.kill { border-color:var(--gone); color:var(--gone); } button.sure { border-color:var(--gone); background:var(--gone); color:var(--bg); }
   :focus-visible { outline:3px solid var(--talk); outline-offset:2px; }
   .mail pre { white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; margin:8px 0 12px; padding:14px 16px; border:1px solid var(--line); border-radius:8px; max-width:68ch; } .mail details small { font-size:14px; }
-  #said, #repeatsaid { min-height:1.5em; margin:8px 0 0; color:var(--mut); } #said.bad, #repeatsaid.bad { color:var(--gone); }
-  #repeatlead { margin:0 0 22px; color:var(--mut); max-width:64ch; } .row.rep { grid-template-columns:1fr auto; }
+  #said, #repeatsaid, #hotsaid { min-height:1.5em; margin:8px 0 0; color:var(--mut); } #said.bad, #repeatsaid.bad, #hotsaid.bad { color:var(--gone); }
+  #repeatlead, #hotlead { margin:0 0 22px; color:var(--mut); max-width:64ch; } .row.rep { grid-template-columns:1fr auto; }
   .fact { padding:12px 0; border-top:1px solid var(--line); } .fact strong { font-size:17px; } .fact p { margin:2px 0 0; max-width:68ch; } .fact small { display:block; margin-top:6px; font-size:14px; color:var(--mut); max-width:68ch; }
   .copy { margin:10px 0 12px; } .copy pre { white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; margin:8px 0 0; padding:14px 16px; border:1px solid var(--line); border-radius:8px; max-width:68ch; }
   .fact .rule { margin:12px 0; padding:12px 16px; border:2px solid var(--gone); border-radius:8px; font-weight:600; }
@@ -65,7 +65,7 @@
     <button id="google" type="button" hidden>Sign in with Google</button>
   </section>
   <div id="inside" hidden>
-    <nav id="tabs" role="tablist" aria-label="Pages"><button id="t-clients" type="button" role="tab" aria-selected="true" aria-controls="p-clients">Clients</button><button id="t-samples" type="button" role="tab" aria-selected="false" aria-controls="p-samples">Sample sites</button><button id="t-repeat" type="button" role="tab" aria-selected="false" aria-controls="p-repeat">Repeat jobs</button></nav>
+    <nav id="tabs" role="tablist" aria-label="Pages"><button id="t-clients" type="button" role="tab" aria-selected="true" aria-controls="p-clients">Clients</button><button id="t-hottogo" type="button" role="tab" aria-selected="false" aria-controls="p-hottogo">Hot to go</button><button id="t-samples" type="button" role="tab" aria-selected="false" aria-controls="p-samples">Sample sites</button><button id="t-repeat" type="button" role="tab" aria-selected="false" aria-controls="p-repeat">Repeat jobs</button></nav>
     <div id="p-clients" role="tabpanel" aria-labelledby="t-clients">
     <h1>Client tracker</h1>
     <p id="lead"></p>
@@ -76,6 +76,12 @@
     <div id="mails"></div>
     <div id="services"></div>
     <div id="list"></div>
+    </div>
+    <div id="p-hottogo" role="tabpanel" aria-labelledby="t-hottogo" hidden>
+    <h1>Hot to go</h1>
+    <p id="hotlead"></p>
+    <p id="hotsaid" role="status"></p>
+    <div id="hot"></div>
     </div>
     <div id="p-repeat" role="tabpanel" aria-labelledby="t-repeat" hidden>
     <div class="top"><h1>Buddy</h1><div id="files" hidden><button id="f-soul" type="button" aria-expanded="false" aria-controls="file">soul.md</button><button id="f-personality" type="button" aria-expanded="false" aria-controls="file">personality.md</button></div></div>

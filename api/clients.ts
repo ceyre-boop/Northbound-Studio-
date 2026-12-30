@@ -19,7 +19,7 @@ import { NO_SAMPLES, samplesCookie, tracker, verifyOwner } from '../lib/owner.js
 
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
 const withCookie = (cookie: string) => { const r = json({ ok: true }); r.headers.set('set-cookie', cookie); return r; };
-const TAPS = ['yes', 'unyes', 'down', 'back', 'sent', 'unsent'], SEND = /^send:[0-9a-f]{16}$/, REPEAT = /^repeat:R\d{1,4}$/, REPEAT_TAPS = ['run', 'pause', 'resume'], FILE = /^file:(soul|personality)$/, SAVE = /^save:[0-9a-f]{16}$/, FILE_MAX = 20_000;
+const TAPS = ['yes', 'unyes', 'down', 'back', 'sent', 'unsent'], SEND = /^send:[0-9a-f]{16}$/, TICK = /^(approve:[a-z0-9-]{1,40}:[0-9a-f]{16}|unapprove:[a-z0-9-]{1,40})$/, REPEAT = /^repeat:R\d{1,4}$/, REPEAT_TAPS = ['run', 'pause', 'resume'], FILE = /^file:(soul|personality)$/, SAVE = /^save:[0-9a-f]{16}$/, FILE_MAX = 20_000;
 
 export async function POST(request: Request): Promise<Response> {
   if (overLimit('clients:ip', clientIp(request), 300, 600_000)) return json({ error: 'Too many tries. Please wait a few minutes.' }, 429);
@@ -36,7 +36,7 @@ export async function POST(request: Request): Promise<Response> {
       if (b.text.length > FILE_MAX) return json({ error: `That is too long: ${b.text.length} characters, and ${FILE_MAX} is the most.` }, 400);
       return json(await tracker('tap', { key: b.key, action: b.tap, text: b.text }));
     }
-    if (b.action === 'tap' && typeof b.key === 'string' && b.key && b.key.length <= 200 && typeof b.tap === 'string' && (REPEAT.test(b.key) ? REPEAT_TAPS.includes(b.tap) : TAPS.includes(b.tap) || SEND.test(b.tap))) return json(await tracker('tap', { key: b.key, action: b.tap }));
+    if (b.action === 'tap' && typeof b.key === 'string' && b.key && b.key.length <= 200 && typeof b.tap === 'string' && (REPEAT.test(b.key) ? REPEAT_TAPS.includes(b.tap) : TAPS.includes(b.tap) || SEND.test(b.tap) || TICK.test(b.tap))) return json(await tracker('tap', { key: b.key, action: b.tap }));
     if (b.action === 'result' && Number.isSafeInteger(b.id)) return json(await tracker('result', { id: b.id }));
     return json({ error: 'Unknown action.' }, 400);
   } catch (e) {

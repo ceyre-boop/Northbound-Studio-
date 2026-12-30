@@ -85,7 +85,7 @@ function drawMails(q) {
   const n = (f) => of(all, f).length, sec = el('section', 'mails'), h = el('h2', '', 'First emails '), parts = [];
   h.append(el('span', '', String(all.length)));
   parts.push(`${n((m) => m.state === 'ready')} ready to send`, `${n((m) => m.state === 'blocked' && m.text)} written with something missing`, `${n((m) => m.state === 'blocked' && !m.text)} waiting for their own two sites`, `${n((m) => m.state === 'sent')} sent`);
-  sec.append(h, el('p', '', `${parts.join(', ')}. Each one is put together from the newest script when your Mac sends this list. Nothing goes out without your press on Send.`), ...ready.map(mailOf), ...written.map(mailOf), ...sent.map(mailOf));
+  sec.append(h, el('p', '', `${parts.join(', ')}. Each one is put together from the newest script when your Mac sends this list. Nothing goes out without your press on Send, or your tick on the samples page.`), ...ready.map(mailOf), ...written.map(mailOf), ...sent.map(mailOf));
   if (bare.length) { const more = el('details'); more.append(el('summary', '', `${bare.length} waiting for their own two sites`), ...bare.map(mailOf)); sec.append(more); }
   $('mails').replaceChildren(sec);
 }
@@ -238,7 +238,7 @@ async function load(redo = false) {
   if (view) fileButtons();
   const same = view && shown === `${j.changed_at} ${awake}` && !redo;
   if (same) return; // nothing new: leave the page as he has it
-  shown = `${j.changed_at} ${awake}`; view = j.clients; svc = j.services;
+  shown = `${j.changed_at} ${awake}`; view = j.clients; svc = j.services; boxes();
   if (view) { draw(); drawRepeats(); } else $('lead').textContent = $('repeatlead').textContent = 'Nothing here yet. Your Mac sends the list when it is on.';
   if (svc) drawServices();
 }
@@ -254,13 +254,33 @@ async function tap(r, action) {
       await wait(3000);
       const j = await api({ action: 'result', id });
       if (!j?.done) continue;
-      bad = !j.ok; words = j.ok ? `${r.name}: ${{ yes: 'marked as a yes', unyes: 'back where it was', down: 'taken down', back: 'back online', sent: 'ticked', unsent: 'not ticked any more', send: `the email went to ${r.mail && r.mail.to}`, run: 'Buddy is on it', pause: 'paused', resume: 'back on' }[act]}.` : j.error || 'That did not work. Try again.';
+      bad = !j.ok; words = j.ok ? `${r.name}: ${{ yes: 'marked as a yes', unyes: 'back where it was', down: 'taken down', back: 'back online', sent: 'ticked', unsent: 'not ticked any more', approve: 'ticked. Its two sites go online now and its email waits for its turn', unapprove: 'not ticked any more. No email goes out, and its links come down', send: `the email went to ${r.mail && r.mail.to}`, run: 'Buddy is on it', pause: 'paused', resume: 'back on' }[act]}.` : j.error || 'That did not work. Try again.';
       break;
     }
   } catch (e) { words = e.shown ? e.message : 'No internet connection. Reload the page and try again.'; }
   busy = false; say(words, bad);
   await load(true).catch(() => { if (view) { draw(); drawRepeats(); } });
+  boxes();
 }
+
+/* The tick boxes on the samples page. That page is a frame without his sign-in: it says which box he ticked, and the tap
+   goes from here. The business and the fingerprint of its two sites come from his Mac's own list, never from the frame. */
+function boxes(problem = '') {
+  const w = $('samples').contentWindow;
+  if (w && view?.samples && !$('samples').hidden) w.postMessage({ nb: 'samples', awake, busy, problem, boxes: view.samples.map(({ slug, on, locked, line, print }) => ({ slug, on, locked, line, print })) }, location.origin);
+}
+addEventListener('message', async (e) => {
+  if (e.origin !== location.origin || e.source !== $('samples').contentWindow || !e.data) return;
+  if (e.data.nb === 'samples-ready') return boxes();
+  const b = e.data.nb === 'samples-tap' && view?.samples?.find((x) => x.slug === e.data.slug);
+  if (!b || busy || b.locked) return boxes();
+  // The sites he saw when he ticked must be the ones on the list now; otherwise the box goes back and shows why.
+  if (e.data.on && e.data.print !== b.print) return boxes('The sites changed while this page was open. Look again, then tick it.');
+  const done = tap({ key: b.key, name: b.name }, e.data.on ? `approve:${b.slug}:${b.print}` : `unapprove:${b.slug}`);
+  boxes();
+  await done;
+  if ($('said').className === 'bad') boxes($('said').textContent); // that line is on the other tab, so the box shows it too
+});
 
 /* Second tab: the sample sites, a private project shown at /samples. The server gives a 12-hour cookie first; #samples in
    the address keeps the tab open after a reload. */

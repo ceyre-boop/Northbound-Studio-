@@ -71,6 +71,12 @@ test('only the four buttons and the checkbox can be asked for; there is no kill'
   expect((await post({ token: token(), action: 'tap', key: 'a@b.co', tap: 'send:0123456789abcdef' })).status).toBe(200);
   expect(asked).toEqual([{ k: 'k-test', op: 'tap', arg: { key: 'a@b.co', action: 'send:0123456789abcdef' } }]); asked = [];
   for (const tap of ['send', 'send:', 'send:xyz', 'send:0123456789abcde', 'send:0123456789abcdef0', 'send:0123456789ABCDEF', 'send:0123456789abcdef:again', ' send:0123456789abcdef', 'send:0123456789abcdef\n', ['send:0123456789abcdef']]) expect([tap, (await post({ token: token(), action: 'tap', key: 'a@b.co', tap })).status]).toEqual([tap, 400]);
+  // The tick on the samples page: the business, and the fingerprint of the two sites he looked at. An untick needs no fingerprint.
+  for (const tap of ['approve:north-winds:0123456789abcdef', 'unapprove:north-winds']) expect((await post({ token: token(), action: 'tap', key: 'a@b.co', tap })).status).toBe(200);
+  expect(asked.map((a) => (a.arg as Obj).action)).toEqual(['approve:north-winds:0123456789abcdef', 'unapprove:north-winds']); asked = [];
+  for (const tap of ['approve', 'approve:x', 'approve:x:', 'approve:../x:0123456789abcdef', 'approve:X:0123456789abcdef', 'approve:x:0123456789abcdef\n', 'unapprove:', 'unapprove:x:0123456789abcdef', 'unapprove:x y', `unapprove:${'x'.repeat(41)}`]) expect([tap, (await post({ token: token(), action: 'tap', key: 'a@b.co', tap })).status]).toEqual([tap, 400]);
+  expect((await post({ token: token({ email: 'pat@example.com' }), action: 'tap', key: 'a@b.co', tap: 'approve:x:0123456789abcdef' })).status).toBe(403);
+  expect(asked).toEqual([]);
   for (const b of [{ action: 'tap', key: 'a', tap: 'kill' }, { action: 'tap', key: '', tap: 'yes' }, { action: 'tap', key: 'x'.repeat(201), tap: 'yes' }, { action: 'result', id: '1' }, { action: 'push' }, {}]) expect((await post({ token: token(), ...b })).status).toBe(400);
   expect(asked).toEqual([]);
 });

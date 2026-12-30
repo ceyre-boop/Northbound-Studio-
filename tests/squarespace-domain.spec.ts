@@ -1,4 +1,4 @@
-// add-us.html: a client can't get past a screen without the right click, and nothing they type leaves the page.
+// squarespace-domain.html: a client can't get past a screen without the right click, and nothing they type leaves the page.
 import { test, expect, type Page } from '@playwright/test';
 
 const EMAIL = 'ceyre@northbound-dev.com';
@@ -25,7 +25,7 @@ for (const width of [375, 1280]) test.describe(`${width} wide`, () => {
     page.on('request', (r) => { if (r.method() !== 'GET' || r.url().includes('squarespace.com')) posts.push(r.url()); });
     page.on('pageerror', (e) => bad.push(String(e)));
     page.on('response', (r) => { if (r.status() >= 400) bad.push(r.url()); });
-    await page.goto('/add-us.html');
+    await page.goto('/squarespace-domain.html');
     await page.getByRole('button', { name: /Only for my domain/ }).click();
     await pass(page, 'yourbusiness.com');
     await pass(page, 'Permissions');
@@ -49,7 +49,7 @@ for (const width of [375, 1280]) test.describe(`${width} wide`, () => {
   });
 
   test('website path: Manage domains must be on, and nothing else', async ({ page }) => {
-    await page.goto('/add-us.html');
+    await page.goto('/squarespace-domain.html');
     await page.getByRole('button', { name: /For my website too/ }).click();
     await pass(page, 'Permissions & Ownership');
     await pass(page, 'Invite Contributor');
@@ -67,6 +67,6 @@ for (const width of [375, 1280]) test.describe(`${width} wide`, () => {
 });
 
 test('a link into the middle still starts at the beginning', async ({ page }) => {
-  await page.goto('/add-us.html#step-4');
+  await page.goto('/squarespace-domain.html#step-4');
   await expect(title(page)).toHaveText('Let us put your new site on your domain.');
 });

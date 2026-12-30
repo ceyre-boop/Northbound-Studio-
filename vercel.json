@@ -72,7 +72,7 @@
       ]
     },
     {
-      "source": "/add-us(.html)?",
+      "source": "/squarespace-domain(.html)?",
       "headers": [
         {
           "key": "X-Robots-Tag",

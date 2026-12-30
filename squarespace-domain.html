@@ -56,6 +56,8 @@
   .nudge { animation: nudge .3s; }
   @keyframes nudge { 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
   @media (prefers-reduced-motion: reduce) { .nudge { animation: none; } }
+  video { display: block; width: auto; height: min(58svh, 460px); aspect-ratio: 9 / 16; margin: 18px auto 10px; border-radius: 14px; background: #f3e6cb; }
+  .vid { font-size: 15px; text-align: center; }
   ol { padding-left: 22px; margin: 0 0 20px; } li { margin-bottom: 9px; }
   figure { margin: 26px 0; } figure img { width: 100%; height: auto; border-radius: 10px; display: block; }
   figcaption { margin-bottom: 10px; }
@@ -120,6 +122,8 @@ function draw(html) {
 function start() {
   draw(`<h1>Let us put your new site on your domain.</h1>
     <p class="dim">Practice here first. Nothing on this page is real, so you can't break anything. When you get every click right, we'll show you the real one.</p>
+    <video controls playsinline preload="metadata" width="720" height="1280" poster="brand/squarespace-domain.jpg" src="brand/squarespace-domain.mp4" aria-label="A 30-second cartoon: Buddy the robot is locked out until you let him in"></video>
+    <p class="dim vid">In the video: click your domain, click Permissions, click Invite domain manager, type us in and send. You're still the owner.</p>
     <p><b>How do you use Squarespace?</b></p>
     <button class="big" data-path="domain">Only for my domain<small>My website is somewhere else, or I don't have one.</small></button>
     <button class="big" data-path="website">For my website too<small>My current website is made with Squarespace.</small></button>`);

@@ -20,6 +20,20 @@ async function pass(p: Page, right: string) {
 for (const width of [375, 1280]) test.describe(`${width} wide`, () => {
   test.use({ viewport: { width, height: 800 } });
 
+  test('the video waits to be pressed, then plays, and leaves the buttons alone', async ({ page }) => {
+    await page.goto('/squarespace-domain.html');
+    const v = page.locator('video');
+    await expect(v).toBeVisible();
+    expect(await v.evaluate((e: HTMLVideoElement) => e.paused && !e.autoplay && e.controls)).toBe(true);
+    expect((await page.request.get('/brand/squarespace-domain.jpg')).status()).toBe(200);
+    // the test browser may come without H.264; then only the file itself can be checked here
+    if (await v.evaluate((e: HTMLVideoElement) => e.canPlayType('video/mp4; codecs="avc1.64002a"'))) {
+      await v.evaluate((e: HTMLVideoElement) => { e.muted = true; return e.play(); });
+      await expect.poll(() => v.evaluate((e: HTMLVideoElement) => e.currentTime)).toBeGreaterThan(0.3);
+    } else expect((await page.request.get('/brand/squarespace-domain.mp4')).status()).toBe(200);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+
   test('domain path: only the right clicks and the right address get to the end', async ({ page }) => {
     const posts: string[] = [], bad: string[] = [];
     page.on('request', (r) => { if (r.method() !== 'GET' || r.url().includes('squarespace.com')) posts.push(r.url()); });

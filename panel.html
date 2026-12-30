@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Private page</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<!-- The owner's Mac control panel. This file holds no details: panel.js asks /api/panel for them after a Google sign-in
+     that only the owner passes (lib/owner.ts). Not linked from anywhere, on purpose. -->
+<style>
+  :root { color-scheme:light dark; --bg:#f6f7f9; --fg:#1f2228; --mut:#5b616d; --line:#d9dde4; --on:#1b7a3d; --off:#b3261e; --focus:#2a5db0; }
+  @media (prefers-color-scheme:dark) { :root { --bg:#15171b; --fg:#eceef2; --mut:#a3a9b5; --line:#30343c; --on:#7fdc9d; --off:#ff9b92; --focus:#9dbdf5; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.5 system-ui,-apple-system,sans-serif; }
+  main { max-width:640px; margin:0 auto; padding:24px 16px 80px; }
+  h1 { font-size:28px; line-height:1.2; margin:0 0 4px; }
+  #mac, #said { margin:4px 0; color:var(--mut); min-height:1.5em; } .bad#mac, .bad#said { color:var(--off); }
+  .acts { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+  button { font:inherit; color:var(--fg); background:transparent; border:1px solid var(--line); border-radius:8px; padding:8px 14px; min-height:44px; cursor:pointer; }
+  button:disabled { opacity:.45; cursor:default; } button.sure { border-color:var(--off); background:var(--off); color:var(--bg); }
+  button.sw { min-width:64px; font-weight:600; color:var(--mut); } button.sw[aria-pressed=true] { color:var(--on); border-color:var(--on); }
+  :focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
+  details { border-top:1px solid var(--line); } summary { cursor:pointer; padding:14px 0; font-size:19px; font-weight:600; } summary span { font-weight:400; color:var(--mut); font-size:16px; }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:8px 0; border-top:1px solid var(--line); }
+  .row span { overflow-wrap:anywhere; } .row small { display:block; color:var(--mut); font-size:13px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <section id="door">
+    <h1>Private page</h1>
+    <p id="doorsaid" role="status">Loading.</p>
+    <button id="google" type="button" hidden>Sign in with Google</button>
+  </section>
+  <div id="inside" hidden>
+    <h1>Your Mac</h1>
+    <p id="mac"></p>
+    <p id="said" role="status"></p>
+    <div class="acts"><button id="kill" type="button">Stop everything</button><button id="restore" type="button">Bring it back</button><button id="out" type="button">Sign out</button></div>
+    <div id="groups"></div>
+  </div>
+</main>
+<script type="module" src="/panel.js"></script>
+</body>
+</html>

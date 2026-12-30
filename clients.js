@@ -264,7 +264,8 @@ async function tap(r, action) {
 }
 
 /* The tick boxes on the samples page. That page is a frame without his sign-in: it says which box he ticked, and the tap
-   goes from here. The business and the fingerprint of its two sites come from his Mac's own list, never from the frame. */
+   goes from here. The business comes from his Mac's own list. The fingerprint is the one built into the page he is looking at: his Mac
+   refuses it when that is not what it has. */
 function boxes(problem = '') {
   const w = $('samples').contentWindow;
   if (w && view?.samples && !$('samples').hidden) w.postMessage({ nb: 'samples', awake, busy, problem, boxes: view.samples.map(({ slug, on, locked, line, print }) => ({ slug, on, locked, line, print })) }, location.origin);
@@ -274,9 +275,9 @@ addEventListener('message', async (e) => {
   if (e.data.nb === 'samples-ready') return boxes();
   const b = e.data.nb === 'samples-tap' && view?.samples?.find((x) => x.slug === e.data.slug);
   if (!b || busy || b.locked) return boxes();
-  // The sites he saw when he ticked must be the ones on the list now; otherwise the box goes back and shows why.
-  if (e.data.on && e.data.print !== b.print) return boxes('The sites changed while this page was open. Look again, then tick it.');
-  const done = tap({ key: b.key, name: b.name }, e.data.on ? `approve:${b.slug}:${b.print}` : `unapprove:${b.slug}`);
+  const print = String(e.data.print);
+  if (e.data.on && (!/^[0-9a-f]{16}$/.test(print) || print !== b.print)) return boxes('This page does not show the newest build of these two sites. Reload it, look again, then tick it.');
+  const done = tap({ key: b.key, name: b.name }, e.data.on ? `approve:${b.slug}:${print}` : `unapprove:${b.slug}`);
   boxes();
   await done;
   if ($('said').className === 'bad') boxes($('said').textContent); // that line is on the other tab, so the box shows it too

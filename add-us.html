@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Practice: add us to your domain — Northbound Studio</title>
+<meta name="description" content="Practice the clicks that let Northbound put your new website on your own domain.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1F2228">
+<link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
+<!--
+  A practice run for clients: add Northbound as domain manager at Squarespace (Colin, 2026-12-29:
+  "won't let them skip until they do it correctly"). Only the right click moves on. The screens are
+  our own simple drawings, marked as practice; nothing typed here is sent or saved anywhere.
+  Steps follow Squarespace's help pages "Add or remove domain managers" and "Invite a contributor".
+  The address clients invite is INVITE below.
+-->
+<style>
+  @font-face { font-family: 'Fraunces'; src: url('fonts/fraunces.woff2') format('woff2'); font-weight: 400 600; font-display: swap; }
+  @font-face { font-family: 'Inter'; src: url('fonts/inter.woff2') format('woff2'); font-weight: 400 600; font-display: swap; }
+  :root { --ink: #1F2228; --ink-2: #2A2E36; --line: #3a3f4a; --paper: #ECEEF2; --paper-dim: #B4B9C2; --aurora: #9DBAF7; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { background: var(--ink); }
+  body { margin: 0; min-height: 100svh; padding: 28px 20px 56px; color: var(--paper); font: 400 17px/1.5 'Inter', system-ui, sans-serif; }
+  main { max-width: 620px; margin: 0 auto; }
+  img.mark { display: block; margin-bottom: 24px; }
+  h1 { font: 500 clamp(28px, 7vw, 38px)/1.15 'Fraunces', Georgia, serif; margin: 0 0 10px; }
+  h1:focus { outline: none; }
+  p { margin: 0 0 16px; }
+  .dim { color: var(--paper-dim); }
+  .count { font-weight: 600; color: var(--aurora); margin-bottom: 6px; }
+  button { font: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--aurora); outline-offset: 2px; }
+  .big { display: block; width: 100%; min-height: 56px; padding: 12px 16px; margin-bottom: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--ink-2); color: var(--paper); text-align: left; font-weight: 600; }
+  .big small { display: block; font-weight: 400; color: var(--paper-dim); font-size: 15px; }
+  a.go { display: block; padding: 15px; border-radius: 12px; background: var(--aurora); color: var(--ink); font-weight: 600; text-align: center; text-decoration: none; margin: 20px 0; }
+  .copy { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 10px 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--ink-2); margin-bottom: 8px; }
+  .copy span { overflow-wrap: anywhere; }
+  .copy button { flex: none; min-height: 40px; padding: 0 14px; border: 0; border-radius: 8px; background: var(--aurora); color: var(--ink); font-weight: 600; }
+  .win { background: #fff; color: #111; border-radius: 14px; overflow: hidden; margin: 18px 0 0; }
+  .win .bar { background: #E4E7EC; color: #333; font-size: 14px; padding: 9px 16px; font-weight: 600; }
+  .win .in { padding: 20px 16px 22px; }
+  .win h2 { font: 600 21px/1.3 'Inter', sans-serif; margin: 0 0 14px; }
+  .win button.row { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 52px; padding: 10px 4px; border: 0; border-bottom: 1px solid #ddd; background: none; color: #111; text-align: left; }
+  .win button.row::after { content: '›'; font-size: 22px; color: #666; }
+  .win button.act { min-height: 48px; padding: 0 20px; margin-top: 16px; border: 0; background: #111; color: #fff; font-weight: 600; }
+  .win label { display: block; font-weight: 600; font-size: 15px; margin-bottom: 14px; }
+  .win input[type=text], .win input[type=email] { display: block; width: 100%; min-height: 48px; margin-top: 5px; padding: 8px 12px; border: 1px solid #888; border-radius: 4px; background: #fff; color: #111; font: 400 17px 'Inter', sans-serif; }
+  .win label.sw { display: flex; justify-content: space-between; align-items: center; min-height: 48px; border-bottom: 1px solid #ddd; margin: 0; font-weight: 400; font-size: 17px; }
+  .win label.sw input { width: 24px; height: 24px; accent-color: #111; }
+  .win :focus-visible { outline-color: #2F5FD0; }
+  .say { min-height: 54px; margin: 14px 0 0; padding: 13px 16px; border-radius: 12px; background: var(--ink-2); }
+  .say.no { background: #FFD9A8; color: #2b1a00; }
+  .show { box-shadow: 0 0 0 4px #2F5FD0; border-radius: 4px; }
+  .nudge { animation: nudge .3s; }
+  @keyframes nudge { 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
+  @media (prefers-reduced-motion: reduce) { .nudge { animation: none; } }
+  ol { padding-left: 22px; margin: 0 0 20px; } li { margin-bottom: 9px; }
+  figure { margin: 26px 0; } figure img { width: 100%; height: auto; border-radius: 10px; display: block; }
+  figcaption { margin-bottom: 10px; }
+  .end { font: 500 22px/1.3 'Fraunces', Georgia, serif; margin-top: 32px; }
+</style>
+</head>
+<body>
+<main>
+  <img class="mark" src="brand/wordmark.svg" alt="Northbound Studio" width="148" height="24">
+  <div id="app"></div>
+  <noscript><p>This practice page needs JavaScript. Reply to our email and we'll send you the steps in writing.</p></noscript>
+</main>
+<script>
+const INVITE = { name: 'Northbound', email: 'ceyre@northbound-dev.com' };
+
+// hit = the one thing that moves on. Everything else on the screen gets a hint.
+const FORM = { form: true, title: 'Type us in and send it.', look: 'Copy our name and email into the two boxes.' };
+const PATHS = {
+  domain: {
+    url: 'https://account.squarespace.com/domains', open: 'Open my Squarespace domains',
+    steps: [
+      { title: 'Click your domain.', look: "Look for your own web address. Here it's yourbusiness.com.",
+        h: 'Domains', rows: ['yourbusiness.com'], acts: ['Get a new domain'], hit: 'yourbusiness.com', hint: "You already own a domain, so there's nothing to buy. Click yourbusiness.com." },
+      { title: 'Click Permissions.', look: 'Permissions is where you choose who can help with your domain.',
+        h: 'yourbusiness.com', rows: ['DNS', 'Email', 'Permissions'], hit: 'Permissions', hint: 'Not that one. Look for the word Permissions.' },
+      { title: 'Click Invite domain manager.', look: 'A domain manager can connect your website. They can’t see your card or delete your domain.',
+        h: 'Permissions', rows: ['Owner: you'], acts: ['Invite domain manager'], hit: 'Invite domain manager', hint: "That's you, and it stays that way. Click Invite domain manager." },
+      { ...FORM, h: 'Invite domain manager', send: 'Send invitation' },
+    ],
+    real: ['Sign in and click your domain.', 'Click <b>Permissions</b>.', 'Click <b>Invite domain manager</b>.', 'Paste in our name and email.', 'Click <b>Send invitation</b>.'],
+  },
+  website: {
+    url: 'https://account.squarespace.com/project-picker', open: 'Open my Squarespace account',
+    steps: [
+      { title: 'Open Permissions & Ownership.', look: 'This is where you choose who can help with your website and its domain.',
+        h: 'Your website', rows: ['Billing', 'Permissions & Ownership', 'Domains'], hit: 'Permissions & Ownership', hint: 'Not that one. Look for Permissions & Ownership.' },
+      { title: 'Click Invite Contributor.', look: 'You stay the owner. You’re only adding a helper.',
+        h: 'Permissions & Ownership', rows: ['Owner: you'], acts: ['Invite Contributor'], hit: 'Invite Contributor', hint: "That's you, and it stays that way. Click Invite Contributor." },
+      { ...FORM, look: 'Copy our name and email into the boxes, then switch on Manage domains only.', h: 'Invite Contributor', send: 'Invite', switches: ['Billing', 'Manage domains'], need: 'Manage domains' },
+    ],
+    real: ['Sign in and open <b>Permissions & Ownership</b> for your website.', 'Click <b>Invite Contributor</b>.', 'Paste in our name and email.', 'Switch on <b>Manage domains</b>.', 'Click <b>Invite</b>.'],
+  },
+};
+
+const app = document.getElementById('app');
+const esc = (s) => s.replace(/&/g, '&amp;');
+const copies = () => ['name', 'email'].map((k) =>
+  `<div class="copy"><span>${INVITE[k]}</span><button type="button" data-copy="${k}" aria-label="Copy our ${k}">Copy</button></div>`).join('');
+
+function draw(html) {
+  app.innerHTML = html;
+  const h = app.querySelector('h1');
+  h.tabIndex = -1;
+  h.focus({ preventScroll: true });
+  scrollTo(0, 0);
+  for (const b of app.querySelectorAll('[data-copy]')) b.onclick = async () => {
+    try { await navigator.clipboard.writeText(INVITE[b.dataset.copy]); b.textContent = 'Copied'; }
+    catch { getSelection().selectAllChildren(b.previousElementSibling); b.textContent = 'Selected'; }
+  };
+}
+
+function start() {
+  draw(`<h1>Let us put your new site on your domain.</h1>
+    <p class="dim">Practice here first. Nothing on this page is real, so you can't break anything. When you get every click right, we'll show you the real one.</p>
+    <p><b>How do you use Squarespace?</b></p>
+    <button class="big" data-path="domain">Only for my domain<small>My website is somewhere else, or I don't have one.</small></button>
+    <button class="big" data-path="website">For my website too<small>My current website is made with Squarespace.</small></button>`);
+  for (const b of app.querySelectorAll('[data-path]')) b.onclick = () => step(PATHS[b.dataset.path], 0);
+}
+
+function step(path, i) {
+  const s = path.steps[i];
+  if (!s) return done(path);
+  let misses = 0;
+  const body = s.form
+    ? `<form novalidate><label>Name<input type="text" name="n" autocomplete="off"></label>
+       <label>Email address<input type="email" name="e" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+       ${(s.switches || []).map((w) => `<label class="sw">${w}<input type="checkbox" value="${w}"></label>`).join('')}
+       <button class="act">${s.send}</button></form>`
+    : (s.rows || []).map((r) => `<button type="button" class="row" data-hit="${esc(r)}">${esc(r)}</button>`).join('')
+      + (s.acts || []).map((r) => `<button type="button" class="act" data-hit="${esc(r)}">${esc(r)}</button>`).join('');
+  draw(`<p class="count">Step ${i + 1} of ${path.steps.length}</p><h1>${esc(s.title)}</h1><p class="dim">${s.look}</p>
+    ${s.form ? copies() : ''}
+    <section class="win" aria-label="Practice screen"><div class="bar">Practice screen, drawn by Northbound</div><div class="in"><h2>${esc(s.h)}</h2>${body}</div></section>
+    <p class="say" role="status">${s.form ? 'Fill it in, then click ' + s.send + '.' : 'Your turn. Click it on the practice screen.'}</p>`);
+  const say = app.querySelector('.say'), win = app.querySelector('.win');
+  const miss = (text, target) => {
+    misses++;
+    say.className = 'say no';
+    say.textContent = text;
+    win.classList.remove('nudge'); void win.offsetWidth; win.classList.add('nudge');
+    app.querySelectorAll('.show').forEach((x) => x.classList.remove('show'));
+    if (misses > 1 && target) target.classList.add('show');
+  };
+  if (!s.form) {
+    const right = [...win.querySelectorAll('[data-hit]')].find((b) => b.dataset.hit === s.hit);
+    for (const b of win.querySelectorAll('[data-hit]')) b.onclick = () => b === right ? step(path, i + 1) : miss(s.hint, right);
+    return;
+  }
+  const f = app.querySelector('form');
+  f.onsubmit = (ev) => {
+    ev.preventDefault();
+    if (f.n.value.trim().toLowerCase() !== INVITE.name.toLowerCase()) return miss(`The name should be ${INVITE.name}.`, f.n);
+    if (f.e.value.trim().toLowerCase() !== INVITE.email) return miss('The email isn’t right yet. Press Copy next to our email and paste it in.', f.e);
+    const on = [...f.querySelectorAll('[type=checkbox]:checked')].map((x) => x.value);
+    if (s.need && !on.includes(s.need)) return miss(`Switch on ${s.need}, or we can’t connect your site.`, f.querySelector(`[value="${s.need}"]`));
+    if (on.some((w) => w !== s.need)) return miss(`Switch on ${s.need} only. We don’t need the other one.`);
+    step(path, i + 1);
+  };
+}
+
+function done(path) {
+  draw(`<p class="count">Practice done</p><h1>You got it. Now do the real one.</h1>
+    <p class="dim">Same clicks, on your own Squarespace account. Your screen may show a few more buttons than ours.</p>
+    <ol>${path.real.map((r) => `<li>${r.replace(/ & /g, ' &amp; ')}</li>`).join('')}</ol>
+    ${copies()}
+    <a class="go" href="${path.url}" target="_blank" rel="noopener">${path.open}</a>
+    <p>Then reply to our email with <b>"I added you"</b>. We never need your password, so please don't send it.</p>
+    <figure><figcaption class="dim">This is the page we'll work on after that. You don't have to touch it.</figcaption>
+      <img src="brand/squarespace-dns-records.webp" alt="The Custom records part of a Squarespace domain page" width="900" height="264"></figure>
+    <button class="big" id="again">Practice again</button>
+    <p class="end">Northbound - we make things easier</p>`);
+  document.getElementById('again').onclick = start;
+}
+start();
+</script>
+</body>
+</html>

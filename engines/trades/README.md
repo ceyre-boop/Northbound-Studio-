@@ -9,7 +9,8 @@ pay up front (an estimate, say) come through as a request instead, and you
 confirm by phone.
 
 It is one HTML page, one config file and two small server functions. No
-framework, no database, no monthly plugin. It runs on Vercel's free tier.
+framework, no database, no monthly plugin. It runs on Vercel. A business needs
+Vercel's paid plan: the free one is for personal, non-commercial use.
 
 `NORTHBOUND.txt` in this folder says which commit it was built from.
 
@@ -43,7 +44,7 @@ key `today`; that is the one the after-hours fee is tied to.
 ## Thirty minutes to live
 
 1. **Put this folder in a Git repository** of its own and import it at
-   vercel.com. The free tier is enough. Deploy once and the page is up. It
+   vercel.com. Use a paid plan for a business. Deploy once and the page is up. It
    takes requests once `NOTIFY_TO` and `RESEND_API_KEY` are set; until then it
    asks people to call.
 2. **Set the environment variables** in the Vercel project (Settings,

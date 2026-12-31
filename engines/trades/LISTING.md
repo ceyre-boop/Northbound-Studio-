@@ -28,7 +28,7 @@ Your customers already know what's wrong. This gives them somewhere to say it at
 - Two small server functions: one creates the Stripe checkout for the price in *your* config (nothing a customer types can change it), one verifies the payment with Stripe and sends the two emails.
 - A thirty-minute setup guide and a plain-language licence.
 
-**What it needs.** A free Vercel account to host it, a Stripe account for the card page, and a free Resend account for the emails. Five settings to paste in. The guide walks you through each one, including a test booking with Stripe's test card before you take real money.
+**What it needs.** A paid Vercel plan to host it (the free one is not for business use), a Stripe account for the card page, and a free Resend account for the emails. Five settings to paste in. The guide walks you through each one, including a test booking with Stripe's test card before you take real money.
 
 **What it is not.** It is not a scheduling calendar. It takes the customer's preferred day and time window and you confirm the slot by phone, which is how most trades actually run. It stores nothing but what lands in your inbox and your Stripe dashboard.
 

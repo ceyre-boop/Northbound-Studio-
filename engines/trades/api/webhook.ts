@@ -79,7 +79,7 @@ export async function POST(request: Request): Promise<Response> {
     return new Response('bad signature', { status: 400 });
   }
 
-  let event: { type?: string; data?: { object?: { id?: string; metadata?: Meta; amount_total?: number; payment_status?: string } } };
+  let event: { type?: string; data?: { object?: { id?: string; metadata?: Meta; amount_total?: number; payment_status?: string; customer_details?: { email?: string } } } };
   try { event = JSON.parse(payload); } catch { return new Response('bad json', { status: 400 }); }
   if (event.type !== 'checkout.session.completed') return Response.json({ received: true, ignored: event.type });
 
@@ -87,20 +87,22 @@ export async function POST(request: Request): Promise<Response> {
   const md = s.metadata ?? {};
   const paid = typeof s.amount_total === 'number' ? s.amount_total : Number(md.e_due ?? '0');
   const total = Number(md.e_total ?? '0');
-  const body = lines(md);
+  // The form's email is optional; Stripe's card page always collects one.
+  const email = md.e_email || s.customer_details?.email || '';
+  const body = lines({ ...md, e_email: email });
 
   if (!key || !to) { console.error('[webhook] RESEND_API_KEY or NOTIFY_TO not set; paid booking not emailed', { session: s.id }); return new Response('email not configured', { status: 500 }); }
 
   const owner = await send(key, {
-    from: sender(), to: [to], reply_to: md.e_email || undefined,
+    from: sender(), to: [to], reply_to: email || undefined,
     subject: `PAID booking: ${md.e_name ?? ''} — ${md.e_service ?? ''} (${money(paid)})`,
     text: ['Deposit paid via Stripe.', '', ...body, '', `Paid now:  ${money(paid)}`, total > paid ? `Balance:   ${money(total - paid)} when the job is done` : '', `Stripe:    ${s.id ?? ''}`].filter(Boolean).join('\n'),
   });
   if (!owner.ok) { console.error('[webhook] owner email failed', owner.error, { session: s.id }); return new Response('owner email failed', { status: 500 }); }
 
-  if (md.e_email) {
+  if (email) {
     const customer = await send(key, {
-      from: sender(), to: [md.e_email],
+      from: sender(), to: [email],
       subject: `Your visit is booked — ${config.business.name}`,
       text: [`Hi ${(md.e_name ?? '').split(' ')[0]},`, '', `Your spot is held. We have your ${money(paid)}${total > paid ? `; the balance of ${money(total - paid)} is due when we're done` : ''}.`, '', ...body, '', `We'll call ${md.e_phone ?? ''} to confirm the time.`, '', `${config.business.name} · ${config.business.phone}`].join('\n'),
     });

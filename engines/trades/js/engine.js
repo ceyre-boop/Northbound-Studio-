@@ -43,7 +43,7 @@ const STEPS = [
   { name: "What's going on", valid: () => !!A.service },
   { name: 'Where', valid: () => !!A.property && A.address.trim().length > 3 },
   { name: 'How soon', valid: () => !!A.urgency },
-  { name: 'When', valid: () => !!A.window },
+  { name: 'When', valid: () => !!A.window && (A.urgency !== 'week' || A.day.trim().length > 1) },
   { name: 'Who', valid: () => A.name.trim().length > 1 && A.phone.replace(/\D/g, '').length >= 7 && (!A.email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(A.email)) },
   { name: 'Confirm', valid: () => true },
 ];
@@ -74,7 +74,7 @@ function screen() {
         ${opts(cfg.urgency, A.urgency, (u) => `<span><b>${esc(u.label)}</b>${u.note ? `<small>${esc(u.note)}</small>` : ''}</span>`)}`;
     case 4:
       return `<h1 class="q">When works?</h1><p class="hint">${esc(cfg.business.hours)}.</p>
-        ${field('f-day', 'Which day', 'day', 'text', A.day, 'placeholder="e.g. Tuesday, or the 14th"')}
+        ${A.urgency === 'today' ? '' : field('f-day', A.urgency === 'week' ? 'Which day' : 'Which day <span>(optional)</span>', 'day', 'text', A.day, 'placeholder="e.g. Tuesday, or the 14th"')}
         <p class="hint" style="margin-top:14px">Time of day</p>
         ${opts(cfg.windows, A.window, (w) => `<span><b>${esc(w)}</b></span>`)}`;
     case 5:
@@ -147,7 +147,7 @@ document.addEventListener('click', (e) => {
     const v = t.dataset.value;
     if (step === 1) A.service = v;
     else if (step === 2) A.property = v;
-    else if (step === 3) A.urgency = v;
+    else if (step === 3) { A.urgency = v; if (v === 'today') A.day = ''; }
     else if (step === 4) A.window = v;
     save();
     t.closest('.opts').querySelectorAll('.opt').forEach((b) => b.setAttribute('aria-pressed', String(b === t)));

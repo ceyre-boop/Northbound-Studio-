@@ -7,7 +7,7 @@
  * Session and the customer pays on Stripe's page (api/webhook.ts emails you
  * when they have). A service with nothing due, free text, or a Stripe that
  * is not set up becomes a visit request: you get the email now and confirm
- * by phone. Nothing a customer types can make a booking vanish.
+ * by phone. If that email cannot be sent, the customer is told to call.
  *
  * Env: STRIPE_SECRET_KEY (payments; without it every booking is a request),
  *      RESEND_API_KEY and NOTIFY_TO (the emails), FROM (optional, a sender on
@@ -114,10 +114,10 @@ export function sender(): string {
 }
 
 /* The request path: an email to you now, and one to them if they left an address. */
-async function emailRequest(b: Booking, p: Priced, why: string): Promise<void> {
+async function emailRequest(b: Booking, p: Priced, why: string): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
   const to = process.env.NOTIFY_TO;
-  if (!key || !to) { console.error('[book] RESEND_API_KEY or NOTIFY_TO not set; request not delivered', { name: b.name, phone: b.phone }); return; }
+  if (!key || !to) { console.error('[book] RESEND_API_KEY or NOTIFY_TO not set; request not delivered', { name: b.name, phone: b.phone }); return false; }
   const lines = describe(b, p);
   const owner = await send(key, {
     from: sender(), to: [to], reply_to: b.email || undefined,
@@ -133,6 +133,13 @@ async function emailRequest(b: Booking, p: Priced, why: string): Promise<void> {
     });
     if (!customer.ok) console.error('[book] customer email failed', customer.error);
   }
+  return owner.ok;
+}
+
+/* Never say "we got it" for a request nobody was told about. */
+function undelivered(request: Request): Response {
+  const call = wantsJson(request) ? '' : ` Please call ${config.business.phone} and we'll book it by phone.`;
+  return refuse(request, 503, `We couldn't send your request.${call}`);
 }
 
 function stripeForm(params: Record<string, string>): string {
@@ -195,10 +202,11 @@ export async function POST(request: Request): Promise<Response> {
       return answer(request, session.url);
     }
     console.error('[book] stripe refused; keeping the booking as a request', session.error, { name: b.name });
-    await emailRequest(b, p, `PAYMENT DID NOT START (${session.error}). Take the ${money(p.due)} by phone.`);
+    if (!(await emailRequest(b, p, `PAYMENT DID NOT START (${session.error}). Take the ${money(p.due)} by phone.`))) return undelivered(request);
     return answer(request, `${origin}/requested.html?pay=later`);
   }
 
-  await emailRequest(b, p, p.due > 0 ? `Stripe is not set up yet, so this ${money(p.due)} booking came through as a request. Take payment by phone.` : 'New visit request.');
+  const told = await emailRequest(b, p, p.due > 0 ? `Stripe is not set up yet, so this ${money(p.due)} booking came through as a request. Take payment by phone.` : 'New visit request.');
+  if (!told) return undelivered(request);
   return answer(request, `${origin}/requested.html`);
 }

@@ -43,8 +43,9 @@ key `today`; that is the one the after-hours fee is tied to.
 ## Thirty minutes to live
 
 1. **Put this folder in a Git repository** of its own and import it at
-   vercel.com. The free tier is enough. Deploy once; it works as a
-   request-only booking page immediately.
+   vercel.com. The free tier is enough. Deploy once and the page is up. It
+   takes requests once `NOTIFY_TO` and `RESEND_API_KEY` are set; until then it
+   asks people to call.
 2. **Set the environment variables** in the Vercel project (Settings,
    Environment Variables), then redeploy:
 

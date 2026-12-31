@@ -85,9 +85,13 @@ function drawMails(q) {
   const n = (f) => of(all, f).length, sec = el('section', 'mails'), h = el('h2', '', 'First emails '), parts = [];
   h.append(el('span', '', String(all.length)));
   parts.push(`${n((m) => m.state === 'ready')} ready to send`, `${n((m) => m.state === 'blocked' && m.text)} written with something missing`, `${n((m) => m.state === 'blocked' && !m.text)} waiting for their own two sites`, `${n((m) => m.state === 'sent')} sent`);
-  sec.append(h, el('p', '', `${parts.join(', ')}. Each one is put together from the newest script when your Mac sends this list. Nothing goes out without your press on Send, or your tick on the samples page.`), ...ready.map(mailOf), ...written.map(mailOf), ...sent.map(mailOf));
+  sec.append(h, el('p', '', `${parts.join(', ')}. Each one is put together from the newest script when your Mac sends this list. Nothing goes out without your press on Send, or your tick on the samples page.`), ...ready.map(mailOf), ...written.map(mailOf));
   if (bare.length) { const more = el('details'); more.append(el('summary', '', `${bare.length} waiting for their own two sites`), ...bare.map(mailOf)); sec.append(more); }
-  $('mails').replaceChildren(sec);
+  /* What has gone out comes first, newest on top (the owner, 2026-12-30: he couldn't find it under the unsent ones). */
+  const gone = el('section', 'mails'), gh = el('h2', '', 'Sent ');
+  gh.append(el('span', '', String(n((m) => m.state === 'sent'))));
+  gone.append(gh, ...[...sent].sort((a, b) => String(b.mail.at).localeCompare(String(a.mail.at))).map(mailOf));
+  $('mails').replaceChildren(...(sent.length ? [gone] : []), sec);
 }
 /* Only work that waits on nothing but him: a business that answered, an email ready to send, two sites ready to tick. */
 function drawHot() {

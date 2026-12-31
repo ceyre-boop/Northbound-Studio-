@@ -164,6 +164,14 @@ describe('booking with nothing due', () => {
     expect(stripeCalls().length).toBe(0);
     expect(emails()[0].text).toContain('furnace is clicking');
   });
+  test('if the owner cannot be emailed, the customer is not told it went through', async () => {
+    delete process.env.RESEND_API_KEY;
+    const res = await post(booking({ service: 'install' }));
+    expect(res.status).toBe(503);
+    expect((await res.json()).ok).toBe(false);
+    const form = await post({ name: 'Sam', phone: '5550199', issue: 'no heat' }, false);
+    expect(await form.text()).toContain(config.business.phone);
+  });
   test('the honeypot swallows bots: says yes, sends nothing', async () => {
     await post({ ...booking(), nb_hp: 'spam' });
     expect(calls.length).toBe(0);
@@ -205,6 +213,11 @@ describe('the webhook', () => {
     expect(owner.text).toContain('$199.00');
     expect(customer.to[0]).toBe('pat@example.com');
     expect(customer.text).toContain('Your spot is held');
+  });
+  test('a customer who left the email box empty is confirmed at the address they gave Stripe', async () => {
+    const payload = JSON.stringify({ type: 'checkout.session.completed', data: { object: { id: 'cs_test_2', amount_total: 10000, metadata: { ...META, e_email: '' }, customer_details: { email: 'card@example.com' } } } });
+    await webhook(new Request('https://book.example.com/api/webhook', { method: 'POST', headers: { 'stripe-signature': await sign(SECRET, payload) }, body: payload }));
+    expect(emails()[1].to[0]).toBe('card@example.com');
   });
   test('other events are acknowledged and ignored', async () => {
     const payload = JSON.stringify({ type: 'payment_intent.created', data: { object: {} } });

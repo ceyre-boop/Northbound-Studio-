@@ -28,8 +28,12 @@ async function walk(page: Page, service: string, urgency: string) {
   await page.locator('#panel [data-nav="next"]').click();
   await page.locator(`#panel [data-value="${urgency}"]`).click();
   await page.locator('#panel [data-nav="next"]').click();
-  await page.fill('#f-day', 'Tuesday');
   await page.locator(`#panel [data-value="${cfg.windows[0]}"]`).click();
+  if (urgency === 'today') await expect(page.locator('#f-day')).toHaveCount(0); // today needs no day
+  else {
+    if (urgency === 'week') await expect(page.locator('#panel [data-nav="next"]')).toBeDisabled();
+    await page.fill('#f-day', 'Tuesday');
+  }
   await page.locator('#panel [data-nav="next"]').click();
   await page.fill('#f-name', 'Pat Lee');
   await page.fill('#f-phone', '5550100');
